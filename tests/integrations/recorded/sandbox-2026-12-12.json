@@ -1,0 +1,31 @@
+{
+  "_note": "Recorded from the Safaricom Daraja SANDBOX on 2026-12-12 (callbacks from 196.201.214.200, Safaricom Limited). Shared sandbox initiator was locked, so both results are ResultCode 8006.",
+  "b2cResult": {
+    "Result": {
+      "ResultType": 0,
+      "ResultCode": 8006,
+      "ResultDesc": "The security credential is locked.",
+      "OriginatorConversationID": "sbx-23d6f7f7-3177-4228",
+      "ConversationID": "AG_20261212_010010030jkzzg3wtho3",
+      "TransactionID": "ULC030GV22",
+      "ReferenceData": { "ReferenceItem": { "Key": "QueueTimeoutURL", "Value": "https://internalsandbox.safaricom.co.ke/mpesa/b2cresults/v1/submit" } }
+    }
+  },
+  "statusAck": {
+    "OriginatorConversationID": "4e7d-425c-aa3e-9b62f1dcf8a23312002",
+    "ConversationID": "AG_20261212_010010030jnav3o551am",
+    "ResponseCode": "0",
+    "ResponseDescription": "Accept the service request successfully."
+  },
+  "statusResult": {
+    "Result": {
+      "ResultType": 0,
+      "ResultCode": 8006,
+      "ResultDesc": "The security credential is locked.",
+      "OriginatorConversationID": "4e7d-425c-aa3e-9b62f1dcf8a23312002",
+      "ConversationID": "AG_20261212_010010030jnav3o551am",
+      "TransactionID": "ULC1000000",
+      "ReferenceData": { "ReferenceItem": { "Key": "Occasion", "Value": "Urithi" } }
+    }
+  }
+}

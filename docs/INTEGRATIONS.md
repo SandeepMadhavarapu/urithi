@@ -54,6 +54,16 @@ Set `DARAJA_INITIATOR_PASSWORD` before the first command; it prints the Security
 store as `DARAJA_SECURITY_CREDENTIAL`. The second needs the variables listed at the top of
 `scripts/daraja-sandbox-check.mjs`, a public HTTPS tunnel for callbacks, and refuses production.
 
+**Sandbox run, 12 December 2026.** OAuth, the B2C request and the Transaction Status query were all
+accepted by the Daraja sandbox, and both results were delivered to our callback paths from
+196.201.214.200 (Safaricom Limited). Both carried ResultCode 8006, "The security credential is
+locked": the sandbox's shared test initiator was locked, so no test payment completed. Urithi
+handled it as designed: the failure report was not trusted alone, the status check agreed, and
+the payout ended as failed with no ledger entry. The real payloads are kept as test fixtures in
+`tests/integrations/recorded/`. Still to see: a successful result, to confirm the success
+field names (`TransactionReceipt`, `TransactionAmount`, and the status check's `ReceiptNo`,
+`Amount`, `TransactionStatus`).
+
 **Still open before production:** a Safaricom shortcode and B2C go-live, confirming the Transaction
 Status result field names against a real sandbox run (`readStatusResult`), the source IP ranges
 (`DARAJA_CALLBACK_CIDRS`), staff authentication before any route can trigger a send, and the
