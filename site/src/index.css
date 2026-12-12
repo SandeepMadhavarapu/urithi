@@ -2529,6 +2529,11 @@ time,
 
 .film-length { color: var(--sand); font-variant-numeric: tabular-nums; margin-left: 6px; }
 .film-dialog {
+  margin: auto;
+  position: fixed;
+  inset: 0;
+  height: fit-content;
+  max-height: calc(100vh - 32px);
   width: min(1100px, calc(100vw - 32px));
   padding: 0;
   border: 1px solid var(--line);
