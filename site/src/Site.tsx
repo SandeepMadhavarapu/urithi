@@ -103,7 +103,7 @@ function AmountSentence({
   );
 }
 
-/** Opens the 1:53 story film (film.mp4, served next to this page) in a dialog. */
+/** Opens the 1:52 story film (film.mp4, served next to this page) in a dialog. */
 function FilmButton() {
   const { t } = useLanguage();
   const dialog = useRef<HTMLDialogElement | null>(null);
@@ -122,12 +122,12 @@ function FilmButton() {
           void video.current?.play().catch(() => undefined);
         }}
       >
-        {t("Watch the film")} <span className="film-length">1:53</span>
+        {t("Watch the film")} <span className="film-length">1:52</span>
       </button>
       <dialog
         ref={dialog}
         className="film-dialog"
-        aria-label={t("Baba’s last gift, a 1 minute 53 second film")}
+        aria-label={t("Baba’s last gift, a 1 minute 52 second film")}
         onClick={(event) => event.target === dialog.current && close()}
         onClose={() => video.current?.pause()}
       >

@@ -2,7 +2,7 @@ export const swahili: Readonly<Record<string, string>> = {
   Evidence: "Ushahidi",
   Close: "Funga",
   "Watch the film": "Tazama filamu",
-  "Baba’s last gift, a 1 minute 53 second film": "Zawadi ya mwisho ya Baba, filamu ya dakika 1 na sekunde 53",
+  "Baba’s last gift, a 1 minute 52 second film": "Zawadi ya mwisho ya Baba, filamu ya dakika 1 na sekunde 52",
   "Security lab report": "Ripoti ya maabara ya usalama",
   "Family lab report": "Ripoti ya maabara ya familia",
   "Recorded Daraja sandbox callbacks": "Majibu halisi ya majaribio ya Daraja",
