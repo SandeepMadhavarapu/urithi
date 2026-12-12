@@ -25,3 +25,6 @@
 npm-debug.log*
 dist/
 tsconfig.tsbuildinfo
+
+site/node_modules
+site/dist
