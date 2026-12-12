@@ -5,6 +5,16 @@ import {
   RouterProvider,
   ScrollRestoration,
 } from "react-router";
+import { LanguageProvider, useLanguage } from "./language";
+
+function RouteLoading() {
+  const { t } = useLanguage();
+  return (
+    <main className="wrap route-loading" role="status">
+      {t("Opening Urithi…")}
+    </main>
+  );
+}
 
 const router = createHashRouter([
   {
@@ -14,13 +24,10 @@ const router = createHashRouter([
         <ScrollRestoration />
       </>
     ),
-    hydrateFallbackElement: (
-      <main className="wrap route-loading" role="status">
-        Opening Urithi…
-      </main>
-    ),
+    hydrateFallbackElement: <RouteLoading />,
     children: [
       { index: true, lazy: async () => ({ Component: (await import("./Site")).default }) },
+      { path: "/logo", lazy: async () => ({ Component: (await import("./LogoStudio")).default }) },
       { path: "/app", element: <Navigate to="/app/welcome" replace /> },
       {
         path: "/app/:screen",
@@ -32,5 +39,9 @@ const router = createHashRouter([
 ]);
 
 export default function App() {
-  return <RouterProvider router={router} />;
+  return (
+    <LanguageProvider>
+      <RouterProvider router={router} />
+    </LanguageProvider>
+  );
 }

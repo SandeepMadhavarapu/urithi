@@ -1,4 +1,7 @@
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { type ReactNode } from "react";
+import LogoMark, { VerifiedSeal } from "./LogoMark";
+import { useLanguage } from "./language";
+import { estateTotal, payoutToGrace, protectedAmount, sampleClaim } from "./sample-claim";
 
 const images = import.meta.glob("./assets/*.webp", { eager: true, query: "?url", import: "default" }) as Record<string, string>;
 export const asset = (name: string) => images[`./assets/${name}.webp`] ?? "";
@@ -77,53 +80,8 @@ export function Icon({ name, size = 20 }: { name: keyof typeof icons; size?: num
 export function Brand({ small = false }: { small?: boolean }) {
   return (
     <span className={`brand${small ? " brand-small" : ""}`}>
-      <svg aria-hidden="true" width="30" height="32" viewBox="0 0 30 32" fill="currentColor">
-        <path d="M2 5.5 8.5 9v9.2c0 4.3 2.5 7.2 6.5 9.1 4-1.9 6.5-4.8 6.5-9.1V9L28 5.5v12c0 6.7-4.8 11.7-13 14.3C6.8 29.2 2 24.2 2 17.5Z" />
-        <path d="M15 0c.9 3.5 2.1 4.8 5.3 6C17.1 7.2 15.9 8.5 15 12c-.9-3.5-2.1-4.8-5.3-6 3.2-1.2 4.4-2.5 5.3-6Z" />
-      </svg>
+      <LogoMark size={small ? 18 : 28} />
       Urithi
-    </span>
-  );
-}
-
-function CountMoney({ total }: { total: number }) {
-  const [amount, setAmount] = useState(total);
-  const ref = useRef<HTMLSpanElement>(null);
-  useEffect(() => {
-    if (
-      matchMedia("(prefers-reduced-motion: reduce)").matches ||
-      typeof IntersectionObserver === "undefined"
-    ) {
-      setAmount(total);
-      return;
-    }
-    const el = ref.current;
-    if (!el) return;
-    let frame = 0;
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (!entry.isIntersecting) return;
-        observer.disconnect();
-        const start = performance.now();
-        const tick = (now: number) => {
-          const progress = Math.min((now - start) / 1450, 1);
-          setAmount(Math.round(total * (1 - 0.28 * (1 - progress) ** 3)));
-          if (progress < 1) frame = requestAnimationFrame(tick);
-        };
-        frame = requestAnimationFrame(tick);
-      },
-      { threshold: 0.6 },
-    );
-    observer.observe(el);
-    return () => {
-      observer.disconnect();
-      cancelAnimationFrame(frame);
-    };
-  }, [total]);
-  return (
-    <span className="amount amount-accent" ref={ref}>
-      <span className="sr-only">{money(total)}</span>
-      <span aria-hidden="true">{money(amount)}</span>
     </span>
   );
 }
@@ -150,22 +108,23 @@ export function BabaCard({
   progress: number;
   accent?: "estate" | "progress" | "none";
 }) {
+  const { t } = useLanguage();
   return (
     <div className="baba-card">
       <div className="baba-person">
-        <img src={asset("baba")} alt="" />
+        <img src={asset("baba")} alt={t("Sample portrait of Josephat")} />
         <div>
-          <small>In memory of Baba</small>
-          <strong>Josephat Kamau Mwangi</strong>
+          <small>{t("In memory of Baba")}</small>
+          <strong>{sampleClaim.deceased}</strong>
         </div>
         <div className="baba-estate">
-          <small>Estate</small>
+          <small>{t("Estate")}</small>
           <span className={`amount${accent === "estate" ? " amount-accent" : ""}`}>
             {money(estateTotal)}
           </span>
         </div>
       </div>
-      <ol className="baba-progress" aria-label="Claim progress">
+      <ol className="baba-progress" aria-label={t("Claim progress")}>
         {["Record", "ID", "Family", "Review"].map((name, i) => (
           <li
             key={name}
@@ -176,8 +135,8 @@ export function BabaCard({
             }
           >
             <i aria-hidden="true" />
-            {name}
-            {i < progress && <span className="sr-only"> complete</span>}
+            {t(name)}
+            {i < progress && <span className="sr-only"> {t("complete")}</span>}
           </li>
         ))}
       </ol>
@@ -186,38 +145,89 @@ export function BabaCard({
 }
 
 function Protected() {
+  const { t } = useLanguage();
   return (
     <div className="protected">
       <span className="protected-icon">
         <Icon name="lock" size={16} />
       </span>
       <div>
-        <strong>Protected for Peter</strong>
-        <small>Set aside for school fees</small>
+        <strong>{t("Protected for Peter")}</strong>
+        <small>{t("Set aside for school fees")}</small>
       </div>
       <span className="amount">{money(protectedAmount)}</span>
     </div>
   );
 }
 
+function PayoutSeal() {
+  const { t } = useLanguage();
+  return (
+    <div className="payout-seal">
+      <VerifiedSeal />
+      <span>{t("Urithi · Sample verification seal")}</span>
+    </div>
+  );
+}
+
+function PayoutReceipt() {
+  const { t } = useLanguage();
+  return (
+    <details className="payout-receipt">
+      <summary>{t("View payout receipt")}</summary>
+      <div className="receipt-body">
+        <h3>{t("Payout receipt")}</h3>
+        <dl>
+          <div>
+            <dt>{t("Claim reference")}</dt>
+            <dd>{sampleClaim.reference}</dd>
+          </div>
+          <div>
+            <dt>{t("Estate total")}</dt>
+            <dd className="amount">{money(estateTotal)}</dd>
+          </div>
+          <div>
+            <dt>{t("Sent to {claimant}", sampleClaim)}</dt>
+            <dd className="amount">{money(payoutToGrace)}</dd>
+          </div>
+          <div>
+            <dt>{t("Protected for Peter")}</dt>
+            <dd className="amount">{money(protectedAmount)}</dd>
+          </div>
+        </dl>
+        <small>{t("This transfer includes Grace’s, Wanjiru’s and Daniel’s shares.")}</small>
+        <PayoutSeal />
+        <small>{t("Sample receipt · No money moved")}</small>
+      </div>
+    </details>
+  );
+}
+
 export function Payout({ hero = false }: { hero?: boolean }) {
+  const { t } = useLanguage();
   return (
     <div className={`payout ${hero ? "payout-hero" : ""}`}>
       <div className="payout-photo">
-        <img src={asset("school")} alt="Peter walking through his school gate" />
+        <img src={asset("school")} alt={t("Peter walking through his school gate")} />
         <span>
-          <Icon name="check" size={12} /> Payout confirmed
+          <Icon name="check" size={12} /> {t("Sample payout confirmed")}
         </span>
       </div>
       <div className="payout-copy">
-        <h2>Light passed on safely.</h2>
-        <p>Baba’s savings have reached the family.</p>
+        <h2>{t("Light passed on safely.")}</h2>
         <div className="payout-value">
-          <CountMoney total={estateTotal - protectedAmount} />
-          <span className="payout-recipient">sent to Grace</span>
+          <span className="amount amount-accent">{money(payoutToGrace)}</span>
+          <span className="payout-recipient">{t("sent to Grace")}</span>
         </div>
+        <p>{t("Includes the shares for Grace, Wanjiru and Daniel.")}</p>
       </div>
       <Protected />
+      {!hero && (
+        <div className="payout-verification">
+          <PayoutSeal />
+          <PayoutReceipt />
+        </div>
+      )}
     </div>
   );
 }
@@ -280,14 +290,6 @@ export const journey = [
 ] as const;
 
 export const payoutSteps = ["Prepared", "Sent once", "Result received", "Status confirmed", "Paid"];
-const protectedAmount = 4500;
-export const shares = [
-  { name: "Grace", role: "Daughter · Claimant", amount: 4500 },
-  { name: "Wanjiru", role: "Spouse", amount: 6000 },
-  { name: "Daniel", role: "Son", amount: 3450 },
-  { name: "Peter", role: "Son · Protected for Peter", amount: protectedAmount },
-];
-export const estateTotal = shares.reduce((total, share) => total + share.amount, 0);
 
 export function Timeline({
   items,
@@ -300,6 +302,7 @@ export function Timeline({
   active?: number;
   highlight?: boolean;
 }) {
+  const { t } = useLanguage();
   return (
     <ol className="timeline">
       {items.map((item, i) => (
@@ -310,7 +313,7 @@ export function Timeline({
           }
         >
           <i aria-hidden="true">{i < active && <Icon name="check" size={12} />}</i>
-          <span>{item}</span>
+          <span>{t(item)}</span>
           {times && <small>{times[i]}</small>}
         </li>
       ))}

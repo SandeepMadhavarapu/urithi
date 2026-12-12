@@ -17,14 +17,22 @@ export function KangaBand({ className = "" }: { className?: string; flip?: boole
   );
 }
 
-/** The Urithi mark: a small gold point of light. */
+/** The Urithi mark: a U cradling a living flame, in brass. */
 export function Orb({ size = 28, pulse = false }: { size?: number; pulse?: boolean }) {
   return (
-    <span
+    <svg
       aria-hidden="true"
-      className={`relative inline-block shrink-0 rounded-full ${pulse ? "animate-pulse" : ""}`}
-      style={{ width: size * 0.42, height: size * 0.42, background: "radial-gradient(circle at 35% 30%, #F2E3C4, #B8925A 70%)", boxShadow: `0 0 ${size * 0.6}px rgba(184,146,90,.7)` }}
-    />
+      viewBox="0 0 96 96"
+      width={size * 0.9}
+      height={size * 0.9}
+      fill="#B8925A"
+      className={`shrink-0 ${pulse ? "animate-pulse" : ""}`}
+    >
+      <g transform="translate(0 -6)">
+        <path d="M15 24h7.5a3 3 0 0 1 3 3v26a22.5 22.5 0 0 0 45 0V27a3 3 0 0 1 3-3H81a3 3 0 0 1 3 3v26a36 36 0 0 1-72 0V27a3 3 0 0 1 3-3Z" />
+        <path d="M55 12C44 18 38 27 40 35c1 4-3 8-3 13 0 3.6 1.8 6.5 4.4 9h12.9c3-3.2 4.7-7.1 4.7-11.2 0-8.3-8.9-12.4-9.6-20-.4-4.7 2-9.2 5.6-13.8Z" />
+      </g>
+    </svg>
   );
 }
 

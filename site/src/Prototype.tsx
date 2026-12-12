@@ -1,18 +1,8 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Link, Navigate, useParams } from "react-router";
-import {
-  asset,
-  BabaCard,
-  Brand,
-  estateTotal,
-  Icon,
-  money,
-  Payout,
-  shares,
-  StatusBar,
-  Tag,
-  Timeline,
-} from "./urithi";
+import { LanguageToggle, useLanguage } from "./language";
+import { estateTotal, payoutToGrace, protectedAmount, sampleClaim, shares } from "./sample-claim";
+import { asset, BabaCard, Brand, Icon, money, Payout, StatusBar, Tag, Timeline } from "./urithi";
 
 const screens = [
   [
@@ -20,7 +10,7 @@ const screens = [
     "Welcome",
     0,
     "We’re sorry for your loss.",
-    "We’ll help you claim a loved one’s mobile-money balance. You can take this one step at a time.",
+    "Try a sample claim for a loved one’s mobile-money balance. You can take it one step at a time.",
     "Start a claim",
   ],
   [
@@ -36,7 +26,7 @@ const screens = [
     "Balance range",
     0,
     "About how much was on his phone?",
-    "An estimate is enough. This service is for balances up to KSh 30,000.",
+    "An estimate is enough. The prototype is for balances up to KSh 30,000.",
     "Continue",
   ],
   [
@@ -60,7 +50,7 @@ const screens = [
     "ID and live selfie",
     1,
     "Verify your identity.",
-    "Compare a sample national ID and live selfie. No camera or real ID is needed in this demo.",
+    "Compare sample ID and selfie photos. The demo does not use your camera or a real ID.",
     "Use sample ID and selfie",
   ],
   [
@@ -76,15 +66,15 @@ const screens = [
     "Family notice",
     2,
     "Let the family know.",
-    "We’ll send a free SMS so relatives can speak up before any money moves.",
+    "In the demo, a sample SMS shows how relatives could speak up before any payout. No actual messages are sent.",
     "Send demo notices",
   ],
   [
     "submitted",
     "Submitted",
     3,
-    "Your claim is in.",
-    "You don’t need to visit a shop. Save the reference so you can check back when you’re ready.",
+    "Sample claim submitted.",
+    "Use the sample reference to follow this claim. No real claim was filed.",
     "Track the claim",
   ],
   [
@@ -100,7 +90,7 @@ const screens = [
     "Relative’s SMS objection",
     3,
     "Does this look right?",
-    "Wanjiru received a free SMS about Grace’s claim. She can raise a concern and ask Urithi to pause it.",
+    "This sample SMS tells Wanjiru about Grace’s claim. She can ask for the simulated claim to be paused.",
     "Continue to staff demo",
   ],
   [
@@ -125,15 +115,15 @@ const screens = [
     3,
     "Two people, always.",
     "In this simulation, Amina prepares the decision and David independently checks it.",
-    "View confirmed payout",
+    "View sample payout",
   ],
-  ["payout", "Payout confirmed", 4, "", "", "See the impact"],
+  ["payout", "Sample payout confirmed", 4, "", "", "See the impact"],
   [
     "impact",
     "Impact dashboard",
     4,
     "What Baba’s savings made possible.",
-    "The family received his savings, with Peter’s share protected for school fees.",
+    "In this example, Grace receives the combined adult shares. Peter’s share is protected for school fees.",
     "Restart the demo",
   ],
 ] as const;
@@ -149,6 +139,7 @@ function Choices({
   onChange: (value: string) => void;
   label: string;
 }) {
+  const { t } = useLanguage();
   return (
     <fieldset className="choices">
       <legend className="sr-only">{label}</legend>
@@ -160,7 +151,7 @@ function Choices({
             checked={value === option}
             onChange={() => onChange(option)}
           />
-          {option}
+          {t(option)}
           {value === option && <Icon name="check" size={17} />}
         </label>
       ))}
@@ -169,9 +160,10 @@ function Choices({
 }
 
 function DemoRow({ label, children }: { label: string; children: ReactNode }) {
+  const { t } = useLanguage();
   return (
     <div className="demo-row">
-      <span>{label}</span>
+      <span>{t(label)}</span>
       <strong>{children}</strong>
     </div>
   );
@@ -188,13 +180,14 @@ function Screen({
   claim: CaseState;
   setClaim: (next: CaseState) => void;
 }) {
+  const { t } = useLanguage();
   const [choice, setChoice] = useState("");
   const [declared, setDeclared] = useState(false);
   const { blocked, signed } = claim;
   const [id, label, progress, title, intro, action] = screens[index];
   const payoutHeld = blocked && (id === "payout" || id === "impact");
   const advance = payoutHeld ? "staff-review" : (screens[index + 1]?.[0] ?? "welcome");
-  const nextLabel = payoutHeld ? "Return to staff review" : action;
+  const nextLabel = t(payoutHeld ? "Return to staff review" : action);
   const heading = useRef<HTMLHeadingElement>(null);
   useEffect(() => {
     if (heading.current) heading.current.focus({ preventScroll: true });
@@ -216,16 +209,19 @@ function Screen({
       <div className="app-chrome">
         <StatusBar />
         <div className="app-top">
-          <Link
-            to={index > 0 ? `/app/${screens[index - 1][0]}` : "/"}
-            aria-label={index > 0 ? "Previous screen" : "Back to product site"}
-          >
-            <Icon name="back" />
-          </Link>
+          <div className="app-top-back">
+            <Link
+              to={index > 0 ? `/app/${screens[index - 1][0]}` : "/"}
+              aria-label={t(index > 0 ? "Previous screen" : "Back to product site")}
+            >
+              <Icon name="back" />
+            </Link>
+            <span>
+              {index + 1} / {screens.length}
+            </span>
+          </div>
           <Brand small />
-          <span>
-            {index + 1} / {screens.length}
-          </span>
+          <LanguageToggle />
         </div>
         <BabaCard
           progress={blocked ? Math.min(progress, 3) : progress}
@@ -234,38 +230,39 @@ function Screen({
       </div>
       <div className="app-body">
         {id === "welcome" && (
-          <img className="app-scene" src={asset("grace")} alt="Grace at home in Nairobi" />
+          <img className="app-scene" src={asset("grace")} alt={t("Grace at home in Nairobi")} />
         )}
         {payoutHeld ? (
           <>
-            <div className="app-label">Claim on hold</div>
+            <div className="app-label">{t("Claim on hold")}</div>
             <h1 tabIndex={-1} ref={heading}>
-              This payout is paused.
+              {t("This payout is paused.")}
             </h1>
             <p className="app-intro">
-              A relative raised a concern. Staff must resolve it before either reviewer can approve
-              the claim.
+              {t(
+                "A relative raised a concern. Staff must resolve it before either reviewer can approve the claim.",
+              )}
             </p>
           </>
         ) : id === "payout" ? (
           <>
             <h1 className="sr-only" tabIndex={-1} ref={heading}>
-              Payout confirmed
+              {t("Sample payout confirmed")}
             </h1>
             <Payout />
           </>
         ) : (
           <>
-            <div className="app-label">{label}</div>
+            <div className="app-label">{t(label)}</div>
             <h1 tabIndex={-1} ref={heading}>
-              {title}
+              {t(title)}
             </h1>
-            <p className="app-intro">{intro}</p>
+            <p className="app-intro">{t(intro)}</p>
           </>
         )}
         {needsChoice && (
           <Choices
-            label={title}
+            label={t(title)}
             value={choice}
             onChange={setChoice}
             options={
@@ -284,20 +281,20 @@ function Screen({
         {id === "record-match" && (
           <div className="demo-card">
             <Tag>
-              <Icon name="check" size={14} /> Record verified
+              <Icon name="check" size={14} /> {t("Record verified")}
             </Tag>
-            <DemoRow label="Full name">Josephat Kamau Mwangi</DemoRow>
+            <DemoRow label="Full name">{sampleClaim.deceased}</DemoRow>
             <DemoRow label="County">Kiambu</DemoRow>
           </div>
         )}
         {id === "verify" && (
           <div className="verify-demo">
             <div className="face-ring">
-              <img src={asset("grace")} alt="Sample selfie of Grace" />
+              <img src={asset("grace")} alt={t("Sample selfie of Grace")} />
             </div>
             <div>
-              <strong>Sample face capture</strong>
-              <small>Camera off · Demo only</small>
+              <strong>{t("Sample face capture")}</strong>
+              <small>{t("Camera off · Demo only")}</small>
             </div>
           </div>
         )}
@@ -309,38 +306,40 @@ function Screen({
               onChange={(e) => setDeclared(e.target.checked)}
             />
             <span>
-              I confirm that the details I gave are true and that I have listed the family members
-              who should be included.
+              {t(
+                "I confirm that the details I gave are true and that I have listed the family members who should be included.",
+              )}
             </span>
           </label>
         )}
         {id === "family-notice" && (
           <div className="demo-card">
-            <DemoRow label="Wanjiru">Free SMS</DemoRow>
-            <DemoRow label="Daniel">Free SMS</DemoRow>
-            <DemoRow label="Peter">
-              <Icon name="lock" size={14} /> Protected share
+            <DemoRow label="Wanjiru">{t("Free SMS")}</DemoRow>
+            <DemoRow label="Daniel">{t("Free SMS")}</DemoRow>
+            <DemoRow label="Protected for Peter">
+              <Icon name="lock" size={14} />{" "}
+              <span className="amount">{money(protectedAmount)}</span>
             </DemoRow>
           </div>
         )}
         {id === "submitted" && (
           <div className="demo-card">
             <Tag>
-              <Icon name="check" size={14} /> Claim received
+              <Icon name="check" size={14} /> {t("Sample claim received")}
             </Tag>
-            <DemoRow label="Claim reference">UR-02481</DemoRow>
-            <DemoRow label="Next step">Family response window</DemoRow>
+            <DemoRow label="Claim reference">{sampleClaim.reference}</DemoRow>
+            <DemoRow label="Next step">{t("Family response window")}</DemoRow>
           </div>
         )}
         {id === "tracker" && (
           <div className="demo-card">
-            {blocked && <Tag variant="warning">Paused for family review</Tag>}
+            {blocked && <Tag variant="warning">{t("Paused for family review")}</Tag>}
             <Timeline
               items={[
                 "Record and ID checked",
                 "Family notified",
                 "Staff review",
-                "Payout confirmed",
+                "Sample payout confirmed",
               ]}
               active={2}
               highlight
@@ -351,24 +350,28 @@ function Screen({
           <div className="demo-card objection-card">
             {blocked ? (
               <div role="status">
-                <Tag variant="warning">Claim paused</Tag>
+                <Tag variant="warning">{t("Claim paused")}</Tag>
                 <p>
-                  We’ve recorded the concern in this demo. In the live service, staff would resolve
-                  it before any payout.
+                  {t(
+                    "We’ve recorded the concern in this demo. Staff must resolve it before the simulated payout.",
+                  )}
                 </p>
               </div>
             ) : (
               <>
                 <p>
-                  <strong>Claim UR-02481</strong>
+                  <strong>{t("Claim {reference}", sampleClaim)}</strong>
                   <br />
-                  Josephat Kamau Mwangi
+                  {sampleClaim.deceased}
                 </p>
                 <button
                   className="button button-outline"
-                  onClick={() => setClaim({ blocked: true, signed: 0 })}
+                  onClick={() => {
+                    heading.current?.focus({ preventScroll: true });
+                    setClaim({ blocked: true, signed: 0 });
+                  }}
                 >
-                  Raise a demo concern
+                  {t("Raise a demo concern")}
                 </button>
               </>
             )}
@@ -377,14 +380,19 @@ function Screen({
         {id === "staff-queue" && (
           <div className="demo-card">
             <Link className="queue-row selected" to="/app/staff-review">
-              <strong>Grace Mwangi</strong>
+              <strong>{sampleClaim.claimant}</strong>
               <small className={blocked ? "warning-text" : undefined}>
-                {blocked ? "UR-02481 · Family concern raised" : "UR-02481 · Ready for review"}
+                {t(
+                  blocked
+                    ? "{reference} · Family concern raised"
+                    : "{reference} · Ready for review",
+                  sampleClaim,
+                )}
               </small>
             </Link>
             <div className="queue-row">
-              <strong>Unverified claimant</strong>
-              <small className="warning-text">UR-02483 · Blocked</small>
+              <strong>{t("Unverified claimant")}</strong>
+              <small className="warning-text">{t("UR-02483 · Blocked")}</small>
             </div>
           </div>
         )}
@@ -392,32 +400,36 @@ function Screen({
           <>
             {blocked && (
               <div className="demo-card objection-card review-hold">
-                <Tag variant="warning">Family concern</Tag>
+                <Tag variant="warning">{t("Family concern")}</Tag>
                 <p>
-                  In this demo, staff can mark the concern resolved after speaking with Wanjiru.
-                  That clears the hold, but does not approve the payout.
+                  {t(
+                    "In this demo, staff can mark the concern resolved after speaking with Wanjiru. That clears the hold, but does not approve the payout.",
+                  )}
                 </p>
                 <button
                   className="button button-outline"
-                  onClick={() => setClaim({ blocked: false, signed: 0 })}
+                  onClick={() => {
+                    heading.current?.focus();
+                    setClaim({ blocked: false, signed: 0 });
+                  }}
                 >
-                  Resolve demo concern
+                  {t("Resolve demo concern")}
                 </button>
               </div>
             )}
             <div className="demo-card">
               <div className="match-photos">
                 <figure>
-                  <img src={asset("grace")} alt="Grace’s sample ID photo" />
-                  <figcaption>National ID</figcaption>
+                  <img src={asset("grace")} alt={t("Grace’s sample ID photo")} />
+                  <figcaption>{t("National ID")}</figcaption>
                 </figure>
                 <figure>
-                  <img src={asset("grace")} alt="Grace’s sample selfie" />
-                  <figcaption>Live selfie</figcaption>
+                  <img src={asset("grace")} alt={t("Grace’s sample selfie")} />
+                  <figcaption>{t("Live selfie")}</figcaption>
                 </figure>
               </div>
               <Tag variant="good">
-                <Icon name="check" size={14} /> 97% demo match
+                <Icon name="check" size={14} /> {t("97% demo match")}
               </Tag>
             </div>
           </>
@@ -431,21 +443,24 @@ function Screen({
             />
             {blocked ? (
               <div>
-                <Tag variant="warning">Claim paused</Tag>
+                <Tag variant="warning">{t("Claim paused")}</Tag>
                 <Link className="text-link" to="/app/staff-review">
-                  Return to staff review <Icon name="chevron" size={16} />
+                  {t("Return to staff review")} <Icon name="chevron" size={16} />
                 </Link>
               </div>
             ) : signed < 2 ? (
               <button
                 className="button button-outline"
-                onClick={() => setClaim({ blocked: false, signed: signed + 1 })}
+                onClick={() => {
+                  if (signed === 1) heading.current?.focus({ preventScroll: true });
+                  setClaim({ blocked: false, signed: signed + 1 });
+                }}
               >
-                {signed === 0 ? "Sign as demo maker" : "Sign as demo checker"}
+                {t(signed === 0 ? "Sign as demo maker" : "Sign as demo checker")}
               </button>
             ) : (
               <div role="status">
-                <Tag>Both decisions signed</Tag>
+                <Tag>{t("Both decisions signed")}</Tag>
               </div>
             )}
           </div>
@@ -455,11 +470,14 @@ function Screen({
             <DemoRow label="Estate total">
               <span className="amount amount-accent">{money(estateTotal)}</span>
             </DemoRow>
-            {shares.map(({ name, amount }) => (
-              <DemoRow key={name} label={name === "Peter" ? "Protected for Peter" : name}>
+            {shares.map(({ name, amount, protected: isProtected }) => (
+              <DemoRow key={name} label={isProtected ? "Protected for Peter" : name}>
                 <span className="amount">{money(amount)}</span>
               </DemoRow>
             ))}
+            <DemoRow label="Combined transfer to Grace">
+              <span className="amount">{money(payoutToGrace)}</span>
+            </DemoRow>
           </div>
         )}
       </div>
@@ -479,13 +497,14 @@ function Screen({
             {nextLabel}
           </Link>
         )}
-        <span>Synthetic data · No money moves</span>
+        <span>{t("Synthetic data · No money moves")}</span>
       </div>
     </div>
   );
 }
 
 export default function Prototype() {
+  const { t } = useLanguage();
   const { screen } = useParams();
   const [claim, setClaim] = useState<CaseState>({ blocked: false, signed: 0 });
   const index = screens.findIndex(([id]) => id === screen);
@@ -494,35 +513,36 @@ export default function Prototype() {
     <div className="prototype-page">
       <header className="site-header prototype-header">
         <div className="wrap nav">
-          <Link to="/" aria-label="Urithi home">
+          <Link to="/" aria-label={t("Urithi home")}>
             <Brand />
           </Link>
           <Link className="button button-outline nav-cta" to="/">
-            <Icon name="back" size={16} /> Product site
+            <Icon name="back" size={16} /> {t("Product site")}
           </Link>
         </div>
       </header>
       <main className="wrap app-layout">
         <aside className="app-aside">
-          <div className="kicker">Urithi / Live prototype</div>
-          <h2>Light passed on safely.</h2>
+          <div className="kicker">{t("Urithi / Concept prototype")}</div>
+          <h2>{t("Light passed on safely.")}</h2>
           <p>
-            Walk through Grace’s claim, from the first family notice to the money set aside for
-            Peter.
+            {t(
+              "Walk through Grace’s claim, from the first family notice to the money set aside for Peter.",
+            )}
           </p>
           <figure>
-            <img src={asset("tea")} alt="Morning light over a Kenyan tea farm" />
-            <figcaption>A story about what families carry forward.</figcaption>
+            <img src={asset("tea")} alt={t("Morning light over a Kenyan tea farm")} />
+            <figcaption>{t("A story about what families carry forward.")}</figcaption>
           </figure>
         </aside>
         <Screen key={screen} index={index} claim={claim} setClaim={setClaim} />
         <details open className="screen-index">
-          <summary>Prototype screens</summary>
-          <nav aria-label="Prototype screens">
+          <summary>{t("Prototype screens")}</summary>
+          <nav aria-label={t("Prototype screens")}>
             {screens.map(([id, title], i) => (
               <Link key={id} to={`/app/${id}`} aria-current={id === screen ? "step" : undefined}>
                 <span>{String(i + 1).padStart(2, "0")}</span>
-                {title}
+                {t(title)}
               </Link>
             ))}
           </nav>

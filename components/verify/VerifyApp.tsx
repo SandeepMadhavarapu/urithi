@@ -79,7 +79,7 @@ export default function VerifyApp() {
         <div className="grid gap-5 py-7 sm:py-10 md:grid-cols-[auto_minmax(0,1fr)] md:items-end md:gap-12">
           <h2 className="flex items-center gap-3 font-display text-[40px] font-semibold leading-[.95] tracking-[-0.03em] sm:text-[56px]">
             <Orb size={36} />
-            Try it yourself
+            The full engine
           </h2>
           <div className="max-w-xl">
             <p className="text-[19px] font-medium leading-snug sm:text-[21px]">Claim a loved one’s mobile money from your phone, safely, without the queue.</p>
