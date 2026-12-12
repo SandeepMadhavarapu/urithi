@@ -24,6 +24,9 @@ import { BalanceBand, Claim, DeathRecordCheck, Relationship, TransitionError } f
 import { nextClaimId } from "@/lib/verify/store";
 import { AppBar, PhoneFrame, PrimaryButton, SecondaryButton, SimNote, Steps, TrustLine, ksh } from "./ui";
 import { BabaCard } from "./BabaCard";
+import { simulatedSources } from "@/lib/integrations/identity";
+
+const SOURCES = simulatedSources();
 import { SELFIE_PHOTO, WELCOME_PHOTO } from "./photos";
 
 const STEPS = ["Relationship", "Balance", "Death record", "Your ID", "Declaration", "Family notice"];
@@ -114,11 +117,22 @@ export function FamilyFlow({ claims, now, onSave, onDone }: Props) {
 
   const existing = record?.outcome === "matched" ? openClaimForDeceased(claims, record.deceasedNationalId) : undefined;
 
-  function runRecordCheck() {
+  async function runRecordCheck() {
     setError(null);
     setRecord(null);
     setChecking(1);
-    const result = lookupDeathRecord(entryNo, deceasedId, now());
+    // Goes through the same adapter interface a live registry connection would use.
+    const t = now();
+    const answer = await SOURCES.deathRegister.verify({ entryNumber: entryNo, deceasedNationalId: deceasedId }, t);
+    if (answer.status === "unavailable" || answer.status === "rejected") {
+      setChecking(0);
+      setError(`${answer.source.name} could not be reached. Nothing has been assumed; please try again shortly.`);
+      return;
+    }
+    const result: DeathRecordCheck =
+      answer.status === "match"
+        ? { entryNo, deceasedNationalId: deceasedId, outcome: "matched", deceasedName: answer.data!.deceasedName, dateOfDeath: answer.data!.dateOfDeath, checkedAt: t }
+        : lookupDeathRecord(entryNo, deceasedId, t);
     [2, 3, 4].forEach((n, i) => setTimeout(() => setChecking(n), 450 * (i + 1)));
     setTimeout(() => setRecord(result), 1400);
   }
@@ -272,7 +286,9 @@ export function FamilyFlow({ claims, now, onSave, onDone }: Props) {
             A claim for {record?.deceasedName} is already open ({existing.id}). Only one claim per person can be open at a time.
           </p>
         )}
-        <SimNote>the death register is demo data. Try entry DR 0881 2345 with ID 12650934.</SimNote>
+        <SimNote>
+          checked against: {SOURCES.deathRegister.source.name} ({SOURCES.deathRegister.source.mode}). Try entry DR 0881 2345 with ID 12650934.
+        </SimNote>
         <div className="mt-auto pt-2">
           <PrimaryButton disabled={record?.outcome !== "matched" || Boolean(existing)} onClick={() => setStep(3)}>
             Yes, this is them

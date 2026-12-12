@@ -17,7 +17,27 @@ function generateNonce(): string {
  * script-src blocks hydration and the app renders but never becomes interactive.
  * (Pages are rendered dynamically — see `dynamic = "force-dynamic"` in app/layout.tsx.)
  */
+/** The two self-contained lab pages (public/labs) carry their own inline script and styles. */
+const LAB_CSP = [
+  "default-src 'none'",
+  "script-src 'unsafe-inline'",
+  "style-src 'unsafe-inline'",
+  "img-src data:",
+  "font-src data:",
+  "connect-src 'none'",
+  "frame-ancestors 'none'",
+  "base-uri 'none'",
+  "form-action 'none'",
+].join("; ");
+
 export function middleware(request: NextRequest) {
+  if (request.nextUrl.pathname.startsWith("/labs/")) {
+    const res = NextResponse.next();
+    res.headers.set("Content-Security-Policy", LAB_CSP);
+    res.headers.set("X-Content-Type-Options", "nosniff");
+    res.headers.set("Referrer-Policy", "no-referrer");
+    return res;
+  }
   const nonce = generateNonce();
   const isDev = process.env.NODE_ENV !== "production";
 

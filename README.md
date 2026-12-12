@@ -50,6 +50,20 @@ Accounts and syncing across devices. The code and schema are in the repo, clearl
 - `supabase/functions/purge-expired` — deletes closed cases and their files 90 days after closure (crypto-shredding), keeping the audit trail.
 - `tests/rls/rls.test.sql` — cross-user isolation, MFA gate, audit immutability and aggregate privacy checks (run against a local Supabase stack).
 
+## Integration-ready layer
+
+- **Payouts (Daraja B2C):** server-only adapter and payout service. Every instruction is stored
+  before it is sent, sent once, never resent when the outcome is unknown, and confirmed only by a
+  Transaction Status check, because Daraja callbacks are unsigned. See `lib/payouts/` and
+  `app/api/payouts/daraja/`. Off unless configured; a sandbox check script is in `scripts/`.
+- **Records and identity:** adapters for the death register, the national ID registry (through a
+  licensed KYC provider), SIM-swap (GSMA CAMARA) and liveness, each with a simulated twin that the
+  demo uses and a stated outage behaviour. See `lib/integrations/identity.ts`.
+- **Labs:** `labs/security` (V3) and `labs/family` (V5: several heirs, a protected minor).
+  Open `/labs/family.html` and `/labs/security-report.html` when running the app.
+
+Details, contracts and sources: [docs/INTEGRATIONS.md](docs/INTEGRATIONS.md).
+
 ## The rules
 
 All rules live in one versioned file: [`rules/ke-mpesa-succession.v1.json`](rules/ke-mpesa-succession.v1.json). Each rule carries its official source URL and the date it was last checked. See [`docs/SOURCES.md`](docs/SOURCES.md).

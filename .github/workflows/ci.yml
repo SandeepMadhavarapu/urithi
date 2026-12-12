@@ -41,3 +41,20 @@ jobs:
       - run: npx playwright install --with-deps chromium
       - name: Playwright E2E (builds and serves the production bundle)
         run: npm run test:e2e
+
+  labs:
+    # The security and family labs use node:sqlite and node:test-style scripts: Node 24.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - name: Security lab (unchanged files + 15 checks)
+        working-directory: labs/security
+        run: |
+          node verify.mjs
+          node run.mjs
+      - name: Family lab (8 checks)
+        working-directory: labs/family
+        run: node run.cjs
