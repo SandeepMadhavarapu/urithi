@@ -5,7 +5,7 @@ import { sealAudit } from "@/lib/verify/audit";
 import { buildStory, StoryEvent } from "@/lib/verify/story";
 import { Glow, Orb } from "../ui";
 import { BabaCard } from "../BabaCard";
-import { SCHOOL_PHOTO } from "../photos";
+import { SCHOOL_PHOTO, WELCOME_PHOTO } from "../photos";
 
 type Assets = typeof import("./assets");
 
@@ -271,13 +271,15 @@ function Screen({ beat, p, a }: { beat: number; p: number; a: Assets | null }) {
     case 3:
       return (
         <div className="absolute inset-0 flex flex-col">
-          <StatusBar time="10:12" />
-          <AppHeader />
-          <div className="mx-5 mt-4 grid h-32 place-items-center rounded-3xl bg-gradient-to-b from-ug-indigo to-ug-deep">
-            <Orb size={56} />
+          <div className="absolute inset-x-0 top-0 h-[330px] overflow-hidden [mask-image:linear-gradient(to_bottom,black_45%,transparent)]">
+            <img src={WELCOME_PHOTO} alt="" className="h-full w-full object-cover object-[60%_30%]" style={{ transform: `scale(${1.06 - 0.06 * p})` }} />
+            <div className="absolute inset-0 bg-gradient-to-b from-ug-cotton/60 to-transparent to-30%" />
           </div>
-          <h3 className="px-5 pt-5 text-[23px] font-bold leading-tight">We’re sorry for your loss. Let’s help you claim what they left behind.</h3>
-          <p className="px-5 pt-3 text-[14px] text-ug-muted">Apply in about 15 minutes. Paid in about 7 days, after your family has been told.</p>
+          <div className="relative"><StatusBar time="10:12" /></div>
+          <div className="relative h-[270px]" />
+          <h3 className="relative px-5 text-[34px] font-semibold leading-none tracking-tight">Urithi</h3>
+          <p className="relative px-5 pt-3 text-[16px] leading-snug text-ug-ink/90">We’re sorry for your loss. We’ll help you claim what they left behind, safely.</p>
+          <p className="relative px-5 pt-3 text-[13px] text-ug-muted">Apply in about 15 minutes. Paid in about 7 days, after your family has been told.</p>
           <div className="mt-auto px-5 pb-16">
             <Btn pressed={p > 0.74 && p < 0.84}>Start my claim →</Btn>
           </div>
@@ -943,3 +945,6 @@ function PayoutHero({ k, p }: { k: number; p: number }) {
     </div>
   );
 }
+
+/** Building blocks re-used by the film capture script (scripts outside the app render the same scenes frame by frame). */
+export { ActorCard, Feed, PH, PW, Screen };

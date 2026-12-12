@@ -12,7 +12,8 @@ const out = path.join(root, "dist");
 mkdirSync(out, { recursive: true });
 
 const js = await build({
-  entryPoints: [path.join(root, "demo/standalone.tsx")],
+  entryPoints: [process.env.DEMO_ENTRY ?? path.join(root, "demo/standalone.tsx")],
+  nodePaths: [path.join(root, "node_modules")],
   bundle: true,
   minify: true,
   format: "iife",
@@ -28,7 +29,7 @@ const cssPath = path.join(out, "verify.css");
 execFileSync(
   path.join(root, "node_modules/.bin/tailwindcss"),
   ["-c", path.join(root, "tailwind.config.ts"), "-i", path.join(root, "app/globals.css"), "-o", cssPath, "--minify",
-   "--content", `${root}/components/verify/**/*.tsx,${root}/demo/**/*.tsx`],
+   "--content", `${root}/components/verify/**/*.tsx,${root}/demo/**/*.tsx${process.env.DEMO_CONTENT ? "," + process.env.DEMO_CONTENT : ""}`],
   { stdio: "inherit" },
 );
 const fonts = await build({
@@ -48,7 +49,7 @@ const html = `<!DOCTYPE html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Urithi Verify prototype</title>
-<meta name="claude:search" content="Interactive concept prototype of an online claim for a deceased relative's small mobile-money balance in Kenya. Visitors walk through the family claim, a relative's objection link, a basic-phone menu and a staff review console with fraud flags and two-person approval. Dark navy phone screens with gold and green accents; all data is simulated.">
+<meta name="claude:search" content="Interactive concept prototype of an online claim for a deceased relative's small mobile-money balance in Kenya. Visitors walk through the family claim, a relative's objection link, a basic-phone menu and a staff review console with fraud flags and two-person approval. Dark indigo screens with frosted glass and gold for money; all data is simulated.">
 <style>${css}</style>
 </head>
 <body>
@@ -57,5 +58,5 @@ const html = `<!DOCTYPE html>
 </body>
 </html>
 `;
-writeFileSync(path.join(out, "urithi-verify-demo.html"), html);
+writeFileSync(path.join(out, process.env.DEMO_OUT ?? "urithi-verify-demo.html"), html);
 console.log(`dist/urithi-verify-demo.html  ${(html.length / 1024).toFixed(0)} KB`);
