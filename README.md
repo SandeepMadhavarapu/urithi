@@ -1,3 +1,5 @@
+Live site: https://urithi-ke.vercel.app
+
 # Urithi — claim a loved one's M-PESA money
 
 > *Urithi* is Kiswahili for "inheritance".
