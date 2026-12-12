@@ -1,0 +1,322 @@
+{
+  "version": "1.1.0",
+  "jurisdiction": "KE",
+  "last_verified": "2026-12-10",
+  "source_urls": [
+    "https://www.safaricom.co.ke/personal/m-pesa/m-pesa-legal/m-pesa-next-of-kin-claim",
+    "https://ufaa.go.ke/faqs/",
+    "https://www.ufaa.go.ke/claiming-instructions/"
+  ],
+  "dormancy": {
+    "id": "ke-dormancy-ufaa-2yr",
+    "years_until_remittance": 2,
+    "amber_threshold_days": 183,
+    "ufaa_ussd": "*361#",
+    "ufaa_portal_label": "UFAA website 'Find & Claim'",
+    "beneficiary_processing_days": 90,
+    "original_owner_processing_days": 30,
+    "source_url": "https://ufaa.go.ke/faqs/",
+    "last_verified": "2026-12-10",
+    "notes": "Funds dormant for 2 years are remitted to UFAA. After remittance, Safaricom cannot pay the claim. UFAA has no deadline to claim."
+  },
+  "safety_rules": [
+    {
+      "id": "safety-no-pin-withdrawal",
+      "severity": "critical",
+      "title": "Do not withdraw using the deceased person's PIN or SIM",
+      "message": "Using another person's M-PESA PIN or SIM after their death is unauthorized access and is treated as a crime. Any loans (such as Fuliza or M-Shwari loans) are not inherited by family members.",
+      "source_url": "https://www.safaricom.co.ke/personal/m-pesa/m-pesa-legal/m-pesa-next-of-kin-claim",
+      "last_verified": "2026-12-10",
+      "notes": "Hard safety rule shown as a red warning card on every claim plan."
+    },
+    {
+      "id": "safety-never-asks-pin",
+      "severity": "critical",
+      "title": "Urithi will NEVER ask for your M-PESA PIN, OTP, or password",
+      "message": "Urithi does not connect to M-PESA and never sends links by SMS. If anyone asks for a PIN or one-time code while claiming to represent Urithi, Safaricom, or UFAA, stop immediately.",
+      "source_url": "https://www.safaricom.co.ke/personal/m-pesa/m-pesa-legal/m-pesa-next-of-kin-claim",
+      "last_verified": "2026-12-10",
+      "notes": "Anti-phishing control."
+    },
+    {
+      "id": "safety-perjury-warning",
+      "severity": "warning",
+      "title": "Impersonating a claimant is perjury",
+      "message": "Urithi provides public process information only. Filing a false affidavit or impersonating a next of kin is perjury and fraud under Kenyan law.",
+      "source_url": "https://www.safaricom.co.ke/personal/m-pesa/m-pesa-legal/m-pesa-next-of-kin-claim",
+      "last_verified": "2026-12-10",
+      "notes": "Abuse-case control against fraudulent claims."
+    }
+  ],
+  "documents": {
+    "safaricom_nok_form": {
+      "id": "safaricom_nok_form",
+      "name": "Filled Safaricom next-of-kin claims form",
+      "what_it_is": "The official form used to report the death and request release of funds.",
+      "where_to_get_it": "Any Safaricom retail centre or the Safaricom website.",
+      "typical_issuer": "Safaricom PLC",
+      "bring_as": "Filled form"
+    },
+    "death_certificate": {
+      "id": "death_certificate",
+      "name": "Original death certificate",
+      "what_it_is": "Official civil registration certificate confirming the customer's death.",
+      "where_to_get_it": "Civil Registration Services (CRS) office in the sub-county where the death was registered.",
+      "typical_issuer": "Civil Registration Services (Kenya)",
+      "bring_as": "Original + 1 photocopy"
+    },
+    "claimant_id": {
+      "id": "claimant_id",
+      "name": "Claimant's original registration document",
+      "what_it_is": "Your original National ID, Alien ID, valid passport, or military ID.",
+      "where_to_get_it": "Your personal identification document (originals are inspected at the counter).",
+      "typical_issuer": "National Registration Bureau / Department of Immigration",
+      "bring_as": "Original + 1 photocopy"
+    },
+    "affidavit_claimant": {
+      "id": "affidavit_claimant",
+      "name": "Sworn affidavit identifying the claimant",
+      "what_it_is": "A signed statement confirming your relationship to the deceased, sworn before a Commissioner for Oaths.",
+      "where_to_get_it": "Drafted and commissioned by an Advocate / Commissioner for Oaths.",
+      "typical_issuer": "Commissioner for Oaths / Advocate",
+      "bring_as": "Original, commissioned"
+    },
+    "chief_letter": {
+      "id": "chief_letter",
+      "name": "Letter from Chief or Assistant Chief",
+      "what_it_is": "Official introductory letter confirming the deceased's family and next of kin.",
+      "where_to_get_it": "Local Chief's or Assistant Chief's office in the deceased's area of residence.",
+      "typical_issuer": "Area Chief / Assistant Chief",
+      "bring_as": "Original, stamped"
+    },
+    "dcc_cc_letter": {
+      "id": "dcc_cc_letter",
+      "name": "Letter from Deputy County Commissioner (DCC) or County Commissioner (CC)",
+      "what_it_is": "Administrative letter confirming the rightful claimant for the estate.",
+      "where_to_get_it": "Sub-county (DCC) or County Commissioner's office.",
+      "typical_issuer": "Deputy County Commissioner / County Commissioner",
+      "bring_as": "Original, stamped"
+    },
+    "public_trustee_letter": {
+      "id": "public_trustee_letter",
+      "name": "Letter from the Public Trustee",
+      "what_it_is": "Official letter from the Office of the Public Trustee authorizing release of funds.",
+      "where_to_get_it": "Office of the Public Trustee (Attorney General's regional office).",
+      "typical_issuer": "Office of the Public Trustee",
+      "bring_as": "Original"
+    },
+    "grant_or_letters_of_admin": {
+      "id": "grant_or_letters_of_admin",
+      "name": "Letters of Administration or Grant of Probate",
+      "what_it_is": "Court-issued legal authority to administer the deceased's estate (Grant of Probate if there is a will; Letters of Administration if there is no will).",
+      "where_to_get_it": "High Court or Magistrate's Court (Probate & Administration registry).",
+      "typical_issuer": "Judiciary of Kenya (High Court / Magistrate's Court)",
+      "bring_as": "Original or certified copy"
+    },
+    "ufaa_form_4b": {
+      "id": "ufaa_form_4b",
+      "name": "UFAA Form 4B (commissioned by a lawyer)",
+      "what_it_is": "UFAA beneficiary claim form for deceased-owner assets, commissioned by an Advocate / Commissioner for Oaths.",
+      "where_to_get_it": "Download from ufaa.go.ke and have it commissioned by a lawyer.",
+      "typical_issuer": "Unclaimed Financial Assets Authority (UFAA) & Advocate",
+      "bring_as": "Original, commissioned"
+    },
+    "ufaa_form_5": {
+      "id": "ufaa_form_5",
+      "name": "UFAA Indemnity Agreement (Form 5)",
+      "what_it_is": "Signed indemnity agreement protecting UFAA against competing claims.",
+      "where_to_get_it": "Download from ufaa.go.ke.",
+      "typical_issuer": "Unclaimed Financial Assets Authority (UFAA)",
+      "bring_as": "Original, commissioned"
+    },
+    "certified_id_copy": {
+      "id": "certified_id_copy",
+      "name": "Certified copy of claimant's ID",
+      "what_it_is": "Photocopy of your National ID or passport certified as a true copy.",
+      "where_to_get_it": "Certified by an Advocate / Commissioner for Oaths or authorized officer.",
+      "typical_issuer": "Advocate / Commissioner for Oaths",
+      "bring_as": "Certified copy"
+    },
+    "kra_pin_certificate": {
+      "id": "kra_pin_certificate",
+      "name": "Claimant's KRA PIN certificate",
+      "what_it_is": "Your Kenya Revenue Authority Personal Identification Number certificate.",
+      "where_to_get_it": "Download from the KRA iTax portal (itax.kra.go.ke).",
+      "typical_issuer": "Kenya Revenue Authority (KRA)",
+      "bring_as": "Printed copy"
+    },
+    "certificate_confirmation_grant": {
+      "id": "certificate_confirmation_grant",
+      "name": "Certificate of Confirmation of Grant (High Court)",
+      "what_it_is": "High Court certificate confirming the grant of representation and beneficiaries.",
+      "where_to_get_it": "High Court Probate & Administration registry.",
+      "typical_issuer": "High Court of Kenya",
+      "bring_as": "Certified copy"
+    },
+    "certificate_summary_admin": {
+      "id": "certificate_summary_admin",
+      "name": "Certificate of Summary Administration",
+      "what_it_is": "Summary administration certificate for qualifying estates.",
+      "where_to_get_it": "Office of the Public Trustee or Deputy County Commissioner.",
+      "typical_issuer": "Public Trustee / Deputy County Commissioner",
+      "bring_as": "Certified copy"
+    },
+    "name_discrepancy_affidavit": {
+      "id": "name_discrepancy_affidavit",
+      "name": "Affidavit explaining name differences (if applicable)",
+      "what_it_is": "Sworn statement confirming that slightly different spellings/names across documents refer to the same person.",
+      "where_to_get_it": "Commissioned by an Advocate / Commissioner for Oaths (only needed if names differ across documents).",
+      "typical_issuer": "Commissioner for Oaths / Advocate",
+      "bring_as": "Original, commissioned"
+    },
+    "ufaa_payment_details_form": {
+      "id": "ufaa_payment_details_form",
+      "name": "UFAA payment details form",
+      "what_it_is": "Form providing the bank or payout details where UFAA should remit the approved claim.",
+      "where_to_get_it": "Download from ufaa.go.ke.",
+      "typical_issuer": "Unclaimed Financial Assets Authority (UFAA)",
+      "bring_as": "Filled form"
+    }
+  },
+  "deceased_safaricom": {
+    "id": "ke-safaricom-nok-deceased",
+    "source_url": "https://www.safaricom.co.ke/personal/m-pesa/m-pesa-legal/m-pesa-next-of-kin-claim",
+    "last_verified": "2026-12-10",
+    "notes": "Submit in person at any Safaricom retail centre. Account is frozen once death is reported. Payout is strictly to the beneficiary's registered M-PESA account.",
+    "always_required": [
+      "safaricom_nok_form",
+      "death_certificate",
+      "claimant_id"
+    ],
+    "office_name": "Any Safaricom retail centre",
+    "office_action": "Submit your originals and completed next-of-kin claims form in person.",
+    "payout_note": "Payout is only made to the beneficiary's registered M-PESA account — no other form of payout is used. The deceased's account is frozen once the death is reported.",
+    "tiers": {
+      "le_30k": {
+        "id": "ke-safaricom-nok-tier-le-30k",
+        "label": "KSh 1 – 30,000",
+        "max_ksh": 30000,
+        "source_url": "https://www.safaricom.co.ke/personal/m-pesa/m-pesa-legal/m-pesa-next-of-kin-claim",
+        "last_verified": "2026-12-10",
+        "notes": "Any ONE of the four supporting document options is acceptable.",
+        "options": [
+          {
+            "option_id": "affidavit_plus_chief",
+            "label": "Option A: Sworn affidavit + Chief/Assistant Chief letter",
+            "document_ids": [
+              "affidavit_claimant",
+              "chief_letter"
+            ]
+          },
+          {
+            "option_id": "dcc_or_cc_letter",
+            "label": "Option B: Letter from Deputy County Commissioner or County Commissioner",
+            "document_ids": [
+              "dcc_cc_letter"
+            ]
+          },
+          {
+            "option_id": "public_trustee_letter",
+            "label": "Option C: Letter from the Public Trustee",
+            "document_ids": [
+              "public_trustee_letter"
+            ]
+          },
+          {
+            "option_id": "grant_or_letters",
+            "label": "Option D: Letters of Administration or Grant of Probate",
+            "document_ids": [
+              "grant_or_letters_of_admin"
+            ]
+          }
+        ]
+      },
+      "30k_to_200k": {
+        "id": "ke-safaricom-nok-tier-30k-200k",
+        "label": "KSh 30,001 – 200,000",
+        "min_ksh": 30001,
+        "max_ksh": 200000,
+        "source_url": "https://www.safaricom.co.ke/personal/m-pesa/m-pesa-legal/m-pesa-next-of-kin-claim",
+        "last_verified": "2026-12-10",
+        "notes": "Chief's letter is NOT sufficient in this tier. Requires DCC/CC/Public Trustee letter OR court grant.",
+        "options": [
+          {
+            "option_id": "dcc_cc_or_public_trustee",
+            "label": "Option A: Letter from Deputy County Commissioner or County Commissioner",
+            "document_ids": [
+              "dcc_cc_letter"
+            ]
+          },
+          {
+            "option_id": "public_trustee_letter",
+            "label": "Option B: Letter from the Public Trustee",
+            "document_ids": [
+              "public_trustee_letter"
+            ]
+          },
+          {
+            "option_id": "grant_or_letters",
+            "label": "Option C: Letters of Administration or Grant of Probate",
+            "document_ids": [
+              "grant_or_letters_of_admin"
+            ]
+          }
+        ]
+      },
+      "gt_200k": {
+        "id": "ke-safaricom-nok-tier-gt-200k",
+        "label": "Above KSh 200,000",
+        "min_ksh": 200001,
+        "source_url": "https://www.safaricom.co.ke/personal/m-pesa/m-pesa-legal/m-pesa-next-of-kin-claim",
+        "last_verified": "2026-12-10",
+        "notes": "Letters of Administration or Grant of Probate ONLY. Administrative letters are not accepted above KSh 200,000.",
+        "options": [
+          {
+            "option_id": "grant_or_letters_only",
+            "label": "Letters of Administration or Grant of Probate (required — no alternatives)",
+            "document_ids": [
+              "grant_or_letters_of_admin"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "ufaa_beneficiary": {
+    "id": "ke-ufaa-beneficiary-claim",
+    "source_url": "https://www.ufaa.go.ke/claiming-instructions/",
+    "last_verified": "2026-12-10",
+    "notes": "Used once dormant/unclaimed funds have been remitted to UFAA after 2 years. No deadline to claim; fully supported beneficiary claims take about 90 days (original-owner claims ~30 days).",
+    "required_documents": [
+      "ufaa_form_4b",
+      "ufaa_form_5",
+      "certified_id_copy",
+      "kra_pin_certificate",
+      "ufaa_payment_details_form"
+    ],
+    "conditional_documents": [
+      {
+        "document_id": "name_discrepancy_affidavit",
+        "condition": "Required only if names differ across the deceased's or claimant's documents."
+      }
+    ],
+    "estate_authority_options": [
+      {
+        "option_id": "high_court_confirmation",
+        "label": "Option A: Certificate of Confirmation of Grant (High Court)",
+        "document_ids": [
+          "certificate_confirmation_grant"
+        ]
+      },
+      {
+        "option_id": "summary_administration",
+        "label": "Option B: Certificate of Summary Administration (Public Trustee or Deputy County Commissioner)",
+        "document_ids": [
+          "certificate_summary_admin"
+        ]
+      }
+    ],
+    "office_name": "Unclaimed Financial Assets Authority (UFAA)",
+    "office_action": "First verify whether the funds are held by UFAA using 'Find & Claim' at ufaa.go.ke or by dialing *361#, then submit your Form 4B claim package to UFAA."
+  }
+}

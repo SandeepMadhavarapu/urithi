@@ -1,0 +1,120 @@
+# Urithi — claim a loved one's M-PESA money
+
+> *Urithi* is Kiswahili for "inheritance".
+
+When an M-PESA customer dies, their wallet is frozen. To release the money, the family has to bring the right documents to a Safaricom retail centre — and **which** documents depends on the balance. If nobody claims within **2 years** of the account's last transaction, the money is sent to the Unclaimed Financial Assets Authority (UFAA), and Safaricom can no longer pay it. About **KSh 3.2 billion** in M-PESA funds had been surrendered to UFAA as at November 2024 (from deceased customers, lost SIMs and other causes).
+
+Urithi is a two-minute guide for the family. It works out the right claim path, the exact document checklist, the office to visit and the time left on the 2-year clock. It also drafts the letters they need and prints a one-page visit pack for the counter.
+
+**Urithi never connects to M-PESA, never asks for a PIN, and never moves money.**
+
+> Independent student prototype. Not affiliated with, endorsed by, or connected to Safaricom PLC or UFAA. General information, not legal advice.
+
+---
+
+## What works today (the demo)
+
+| Feature | Status |
+|---|---|
+| Rules engine for all three Safaricom balance tiers + UFAA route | ✅ Live, deterministic, 100% test coverage |
+| 2-year UFAA clock (from last transaction, or estimated from month of death) | ✅ Live |
+| Claim-readiness score ("2 documents missing before you go") | ✅ Live |
+| Six-question wizard (no ID numbers, no exact balances) | ✅ Live |
+| Draft cover letter, affidavit, and request letters to Chief / DCC / Public Trustee (PDF) | ✅ Live — generated **in the browser** |
+| Printable one-page visit pack | ✅ Live |
+| Document scan checker — detects and removes hidden GPS data from photos | ✅ Live — runs **in the browser** |
+| English / Kiswahili | ✅ Interface and plain-language rule summaries (Kiswahili machine-drafted, needs native review) |
+| Privacy: export and delete everything | ✅ Live |
+
+**Nothing is sent to a server.** Plans live in the browser's local storage. The Content-Security-Policy only allows the page to talk to its own origin, and the demo has no API routes at all.
+
+## Urithi Verify: online claim concept (`/verify`)
+
+The guide above helps families get through today's in-person process. **Urithi Verify** asks the next question: could small balances (up to KSh 30,000) be claimed online, safely? It's a clickable prototype with a family app, a relative's objection link, a basic-phone (USSD) menu, a staff review console and an impact view. Underneath it is a tested state machine:
+
+- death-record and ID checks
+- reused-face and SIM-swap fraud flags
+- a 7-day family objection window
+- two-person approval
+- payout only to the claimant's own registered number, with idempotent confirmation
+- a hash-chained audit trail
+
+**Every external check is simulated and no money moves.** See [docs/VERIFY.md](docs/VERIFY.md).
+
+## What is designed but not deployed (Phase 2)
+
+Accounts and syncing across devices. The code and schema are in the repo, clearly marked, but **not switched on**:
+
+- `supabase/migrations/…_initial_schema.sql` — Postgres with Row Level Security on every table, TOTP-MFA (AAL2) required for the document vault, a hash-chained append-only audit log that survives case deletion, and k-anonymous aggregates (groups under 5 hidden, not readable by users).
+- `supabase/functions/encrypt-upload` — AES-256-GCM envelope encryption with a per-file key wrapped by a master key in Supabase Vault; ownership checked before any storage write.
+- `supabase/functions/purge-expired` — deletes closed cases and their files 90 days after closure (crypto-shredding), keeping the audit trail.
+- `tests/rls/rls.test.sql` — cross-user isolation, MFA gate, audit immutability and aggregate privacy checks (run against a local Supabase stack).
+
+## The rules
+
+All rules live in one versioned file: [`rules/ke-mpesa-succession.v1.json`](rules/ke-mpesa-succession.v1.json). Each rule carries its official source URL and the date it was last checked. See [`docs/SOURCES.md`](docs/SOURCES.md).
+
+| Balance | Always needed | Plus any ONE of |
+|---|---|---|
+| KSh 1 – 30,000 | Safaricom next-of-kin form, death certificate, claimant's original ID | Affidavit + Chief's letter · DCC/CC letter · Public Trustee letter · court grant |
+| KSh 30,001 – 200,000 | same | DCC/CC letter · Public Trustee letter · court grant |
+| Above KSh 200,000 | same | Court grant only (Probate or Letters of Administration) |
+| Unknown | same | Shown as "above 200,000" so the family is never turned away |
+| 2+ years untouched | UFAA Form 4B, Form 5, certified ID, KRA PIN, payment form | Certificate of Confirmation of Grant · Certificate of Summary Administration |
+
+## Security
+
+- **No secrets, no backend, no tracking** in the demo — the smallest possible attack surface.
+- **Nonce-based CSP** with `strict-dynamic`, plus HSTS, `X-Frame-Options: DENY`, `nosniff`, a locked-down Permissions-Policy and COOP.
+- **Strict input schemas** (Zod `.strict()`) — unknown fields such as ID numbers are rejected, not stored.
+- **Local data is validated on load** — tampered or outdated records in local storage are ignored.
+- **File checks**: magic-byte type detection, 10 MB cap, rejection of PDFs with scripts, launch actions or embedded files, and EXIF/GPS stripping that is safe on large phone photos.
+- **PDF text sanitising**: names with accents or emoji can't crash the letter generator.
+- **Safety messaging on every plan**: never use the deceased's PIN; nobody genuine asks for a PIN or OTP.
+- See [`docs/THREAT_MODEL.md`](docs/THREAT_MODEL.md) and [`docs/DPIA.md`](docs/DPIA.md).
+
+## Run it (Windows PowerShell)
+
+```
+npm install
+```
+```
+npm run dev
+```
+Then open http://localhost:3000.
+
+## Test it
+
+```
+npm test
+```
+```
+npm run test:coverage
+```
+```
+npx playwright install chromium
+```
+```
+npm run test:e2e
+```
+
+- 62 unit tests, **100% line and branch coverage** of the rules engine (every tier boundary, the 2-year clock including leap years, readiness, UFAA routing, privacy controls, PDF generation).
+- 5 end-to-end journeys on desktop and an Android-sized phone, including a check that the security policy causes no console errors.
+
+## Stack
+
+Next.js 15 · React 19 · TypeScript (strict) · Tailwind CSS · Zod · pdf-lib · Vitest · Playwright. Phase 2: Supabase (Postgres, Auth, Storage, Edge Functions, Vault).
+
+## Structure
+
+```
+app/                 pages: landing, wizard, plan, visit pack, scan checker, privacy
+components/          deadline clock, readiness ring, glossary tooltip, header, footer
+lib/rules/           engine.ts (pure), types, loader, explanations, demo families
+lib/pdf/             in-browser draft letters
+lib/security/        file validation + metadata stripping, reference envelope crypto
+rules/               the versioned rules file
+supabase/            Phase 2 schema and edge functions (not deployed)
+tests/               unit, end-to-end, and RLS tests
+docs/                sources, threat model, DPIA, demo script
+```

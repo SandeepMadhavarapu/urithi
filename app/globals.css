@@ -1,0 +1,59 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background-color: #fbf9f5;
+  color: #0b1422;
+  -webkit-font-smoothing: antialiased;
+}
+
+:focus-visible {
+  outline: 2px solid #3a506e;
+  outline-offset: 2px;
+}
+
+@layer components {
+  .card {
+    @apply rounded-2xl border border-sand-200 bg-white shadow-[0_1px_2px_rgba(11,20,34,0.04)];
+  }
+  .btn-primary {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl bg-urithi-900 px-5 py-3 text-sm font-semibold text-white transition hover:bg-urithi-800 disabled:opacity-60 min-h-[44px];
+  }
+  .btn-secondary {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl border border-urithi-200 bg-white px-5 py-3 text-sm font-semibold text-urithi-900 transition hover:bg-urithi-50 disabled:opacity-60 min-h-[44px];
+  }
+  .eyebrow {
+    @apply text-[11px] font-semibold uppercase tracking-[0.14em] text-urithi-500;
+  }
+}
+
+@media print {
+  header,
+  footer,
+  .no-print {
+    display: none !important;
+  }
+  body {
+    background: white;
+  }
+  main {
+    max-width: none !important;
+    padding: 0 !important;
+  }
+  .print-break {
+    break-inside: avoid;
+  }
+}
+
+/* Urithi Verify motion */
+@keyframes urRise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+@keyframes urFresh { from { background: rgba(201, 165, 74, 0.16); } to { background: transparent; } }
+@keyframes urCount { from { opacity: 0; transform: scale(.96); filter: blur(4px); } to { opacity: 1; transform: none; filter: none; } }
+@media (prefers-reduced-motion: reduce) {
+  [class*="animate-[ur"] { animation: none !important; }
+}
