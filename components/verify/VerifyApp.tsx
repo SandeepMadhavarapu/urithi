@@ -77,10 +77,10 @@ export default function VerifyApp() {
       <Glow gold="85% 0%" violet="0% 0%" />
       <header className="relative">
         <div className="grid gap-5 py-7 sm:py-10 md:grid-cols-[auto_minmax(0,1fr)] md:items-end md:gap-12">
-          <h1 className="flex items-center gap-4 font-display text-[60px] font-semibold leading-[.9] tracking-[-0.03em] sm:text-[84px]">
-            <Orb size={44} />
-            Urithi
-          </h1>
+          <h2 className="flex items-center gap-3 font-display text-[40px] font-semibold leading-[.95] tracking-[-0.03em] sm:text-[56px]">
+            <Orb size={36} />
+            Try it yourself
+          </h2>
           <div className="max-w-xl">
             <p className="text-[19px] font-medium leading-snug sm:text-[21px]">Claim a loved one’s mobile money from your phone, safely, without the queue.</p>
             <p className="mt-2 text-[14px] leading-relaxed text-ug-muted">
@@ -104,7 +104,7 @@ export default function VerifyApp() {
           >
             <v.icon className="h-4 w-4" aria-hidden="true" />
             {v.label}
-            {view === v.id && <span className="absolute inset-x-2 -bottom-px h-[2px] rounded-full bg-ug-turmeric shadow-[0_0_10px_#C9A54A]" aria-hidden="true" />}
+            {view === v.id && <span className="absolute inset-x-2 -bottom-px h-[2px] rounded-full bg-ug-turmeric shadow-[0_0_10px_#B8925A]" aria-hidden="true" />}
           </button>
         ))}
       </nav>

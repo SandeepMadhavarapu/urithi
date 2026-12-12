@@ -29,7 +29,7 @@ export function BabaCard({ name, amount, done, current }: { name: string; amount
             <span key={d} className="flex items-center gap-1">
               <span
                 className={`h-1.5 w-1.5 rounded-full transition-all duration-500 ${
-                  done[i] ? "bg-ug-turmeric shadow-[0_0_8px_#C9A54A]" : i === current ? "bg-ug-violet animate-pulse" : "bg-white/20"
+                  done[i] ? "bg-ug-turmeric shadow-[0_0_8px_#B8925A]" : i === current ? "bg-ug-violet animate-pulse" : "bg-white/20"
                 }`}
               />
               <span className={done[i] ? "text-ug-ink/90" : ""}>{d}</span>

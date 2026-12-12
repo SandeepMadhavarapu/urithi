@@ -97,7 +97,7 @@ function Progress({ step }: { step: number }) {
     <div className="px-5 pt-1">
       <div className="flex gap-1.5">
         {STEP_NAMES.map((n, i) => (
-          <span key={n} className={`h-1 flex-1 rounded-full ${i < step ? "bg-ug-violet shadow-[0_0_8px_rgba(109,91,208,.8)]" : "bg-white/10"}`} />
+          <span key={n} className={`h-1 flex-1 rounded-full ${i < step ? "bg-ug-violet shadow-[0_0_8px_rgba(184,146,90,.8)]" : "bg-white/10"}`} />
         ))}
       </div>
       <p className="mt-1.5 text-[11px] font-medium text-ug-muted">
@@ -114,7 +114,7 @@ function Progress({ step }: { step: number }) {
 
 function Option({ title, sub, on }: { title: string; sub: string; on: boolean }) {
   return (
-    <div className={`flex items-center justify-between rounded-[14px] px-4 py-3 ${on ? "border border-ug-violet bg-ug-violet/[.14] text-ug-ink shadow-[0_0_0_1px_#6D5BD0]" : "border border-white/10 bg-white/[.045] text-ug-ink"}`}>
+    <div className={`flex items-center justify-between rounded-[14px] px-4 py-3 ${on ? "border border-ug-violet bg-ug-violet/[.14] text-ug-ink shadow-[0_0_0_1px_#B8925A]" : "border border-white/10 bg-white/[.045] text-ug-ink"}`}>
       <span>
         <span className="block text-[15px] font-semibold">{title}</span>
         <span className={`block text-[12px] ${on ? "text-ug-muted" : "text-ug-muted"}`}>{sub}</span>
@@ -130,7 +130,7 @@ function Option({ title, sub, on }: { title: string; sub: string; on: boolean })
 
 function Btn({ children, dim = false, pressed = false }: { children: ReactNode; dim?: boolean; pressed?: boolean }) {
   return (
-    <div className={`grid h-12 place-items-center rounded-[14px] bg-gradient-to-b from-[#6D5BD0] to-[#4A3BB0] text-[15px] font-semibold text-white shadow-[0_6px_18px_rgba(91,75,196,.35)] transition ${dim ? "opacity-40" : ""} ${pressed ? "scale-95 brightness-90" : ""}`}>
+    <div className={`grid h-12 place-items-center rounded-[14px] bg-[#F2EDE4] text-[15px] font-semibold text-[#0E0C0A] shadow-[0_6px_18px_rgba(0,0,0,.35)] transition ${dim ? "opacity-40" : ""} ${pressed ? "scale-95 brightness-90" : ""}`}>
       {children}
     </div>
   );
@@ -139,7 +139,7 @@ function Btn({ children, dim = false, pressed = false }: { children: ReactNode; 
 function Tick({ on, children }: { on: number; children: string }) {
   return (
     <div className="flex items-center gap-2 text-[14px]" style={{ opacity: 0.35 + 0.65 * on }}>
-      <span className="grid h-6 w-6 place-items-center rounded-full" style={{ background: on > 0.5 ? "#C9A54A" : "rgba(255,255,255,.1)", color: "#0C0A24" }}>
+      <span className="grid h-6 w-6 place-items-center rounded-full" style={{ background: on > 0.5 ? "#B8925A" : "rgba(255,255,255,.1)", color: "#0C0A24" }}>
         {on > 0.5 && <Check className="h-3.5 w-3.5" />}
       </span>
       {children}
@@ -164,7 +164,7 @@ function TrackerScreen({ notice, approvals, paid, kinOk, day }: { notice: "sent"
           <li key={r.t} className="flex gap-3">
             <span
               className="grid h-7 w-7 shrink-0 place-items-center rounded-full"
-              style={{ background: r.state === "done" ? "#C9A54A" : r.state === "now" ? "#6D5BD0" : "rgba(255,255,255,.12)", boxShadow: r.state === "now" ? "0 0 18px rgba(109,91,208,.8)" : undefined }}
+              style={{ background: r.state === "done" ? "#B8925A" : r.state === "now" ? "#B8925A" : "rgba(255,255,255,.12)", boxShadow: r.state === "now" ? "0 0 18px rgba(184,146,90,.8)" : undefined }}
             >
               {r.state === "done" && <Check className="h-4 w-4" />}
             </span>
@@ -199,14 +199,14 @@ function Screen({ beat, p, a }: { beat: number; p: number; a: Assets | null }) {
             <StatusBar time="21:42" light />
             <p className="mt-10 text-center text-[64px] font-light leading-none text-white">21:42</p>
             <p className="text-center text-sm text-ug-muted">Saturday, 12 October</p>
-            <div className="mx-4 mt-16 rounded-[14px] border border-white/10 bg-[#1B1840]/90 p-3 text-ug-ink shadow-xl backdrop-blur" style={{ opacity: between(p, 0.1, 0.25), transform: `translateY(${(1 - between(p, 0.1, 0.25)) * -20}px)` }}>
+            <div className="mx-4 mt-16 rounded-[14px] border border-white/10 bg-[#1C2421]/90 p-3 text-ug-ink shadow-xl backdrop-blur" style={{ opacity: between(p, 0.1, 0.25), transform: `translateY(${(1 - between(p, 0.1, 0.25)) * -20}px)` }}>
               <p className="flex justify-between text-[11px] font-semibold text-ug-muted">
                 <span>MESSAGES · Baba ❤️</span>
                 <span>12 Oct</span>
               </p>
               <p className="mt-1 text-[14px]">Nimekutumia kitu kidogo. Hii ni ya Peter’s school. Usiguze! 😄</p>
             </div>
-            <div className="mx-4 mt-3 rounded-[14px] border border-white/10 bg-[#1B1840]/90 p-3 text-ug-ink shadow-xl backdrop-blur" style={{ opacity: between(p, 0.55, 0.7) }}>
+            <div className="mx-4 mt-3 rounded-[14px] border border-white/10 bg-[#1C2421]/90 p-3 text-ug-ink shadow-xl backdrop-blur" style={{ opacity: between(p, 0.55, 0.7) }}>
               <p className="text-[11px] font-semibold text-ug-muted">MOBILE MONEY · 16 Oct</p>
               <p className="mt-1 text-[14px]">This account has been closed. Next of kin may claim the balance at a shop.</p>
             </div>
@@ -216,7 +216,7 @@ function Screen({ beat, p, a }: { beat: number; p: number; a: Assets | null }) {
     case 1: {
       const items = ["Visit 1 (16 Oct): need death certificate ✗", "Visit 2 (2 Nov): need chief’s letter ✗", "Visit 3 (20 Nov): need affidavit ✗", "Peter’s fees due Monday 💔"];
       return (
-        <div className="absolute inset-0 bg-[#141130] text-ug-ink">
+        <div className="absolute inset-0 bg-[#141A17] text-ug-ink">
           <StatusBar time="18:05" light={false} />
           <p className="px-6 pt-6 text-xs font-semibold text-ug-gold">Notes</p>
           <h3 className="px-6 text-[24px] font-bold">Claim for Baba</h3>
@@ -243,19 +243,19 @@ function Screen({ beat, p, a }: { beat: number; p: number; a: Assets | null }) {
       ];
       const open = between(p, 0.7, 0.95);
       return (
-        <div className="absolute inset-0 bg-gradient-to-b from-[#2a3f6b] to-[#0e1626]">
+        <div className="absolute inset-0 bg-gradient-to-b from-[#2b2419] to-[#0e0c0a]">
           <StatusBar time="10:12" light />
           <div className="grid grid-cols-4 gap-y-6 px-6 pt-10">
             {apps.map(([n, c]) => (
               <div key={n} className="flex flex-col items-center gap-1">
-                <span className="grid h-14 w-14 place-items-center rounded-[14px]" style={{ background: c === "orb" ? "#16213a" : c, boxShadow: c === "orb" ? "0 0 0 2px #C9A54A" : undefined }}>
+                <span className="grid h-14 w-14 place-items-center rounded-[14px]" style={{ background: c === "orb" ? "#16213a" : c, boxShadow: c === "orb" ? "0 0 0 2px #B8925A" : undefined }}>
                   {c === "orb" && <Orb size={30} />}
                 </span>
                 <span className="text-[11px] text-white">{n}</span>
               </div>
             ))}
           </div>
-          <div className="absolute left-4 right-4 top-[45%] rounded-[14px] border border-white/10 bg-[#1B1840]/90 p-3 text-ug-ink" style={{ opacity: between(p, 0.05, 0.2) * (1 - open) }}>
+          <div className="absolute left-4 right-4 top-[45%] rounded-[14px] border border-white/10 bg-[#1C2421]/90 p-3 text-ug-ink" style={{ opacity: between(p, 0.05, 0.2) * (1 - open) }}>
             <p className="text-[11px] font-semibold text-ug-muted">MESSAGES · Wanjiru</p>
             <p className="text-[13px]">Pole sana. Try this, my cousin used it for her mum’s M-PESA: urithi.app</p>
           </div>
@@ -377,11 +377,11 @@ function Screen({ beat, p, a }: { beat: number; p: number; a: Assets | null }) {
           <div className="relative mx-auto mt-6 h-56 w-56">
             <svg viewBox="0 0 100 100" className="absolute inset-0 -rotate-90">
               <circle cx="50" cy="50" r="46" fill="none" stroke="#E4E0EE" strokeWidth="4" />
-              <circle cx="50" cy="50" r="46" fill="none" stroke={done ? "#C9A54A" : "#6D5BD0"} strokeWidth="4" strokeDasharray={`${ring * 289} 289`} strokeLinecap="round" />
+              <circle cx="50" cy="50" r="46" fill="none" stroke={done ? "#B8925A" : "#B8925A"} strokeWidth="4" strokeDasharray={`${ring * 289} 289`} strokeLinecap="round" />
             </svg>
             <div className="absolute inset-3 overflow-hidden rounded-full bg-white/[.045] border border-white/10">
               {a && <img src={a.face} alt="Grace’s selfie (illustration)" className="h-full w-full object-cover" style={{ opacity: between(p, 0.18, 0.3) }} />}
-              {!done && p > 0.25 && <div className="absolute left-0 right-0 h-1 bg-ug-turmeric/80 shadow-[0_0_14px_#C9A54A]" style={{ top: `${((p * 6) % 1) * 100}%` }} />}
+              {!done && p > 0.25 && <div className="absolute left-0 right-0 h-1 bg-ug-turmeric/80 shadow-[0_0_14px_#B8925A]" style={{ top: `${((p * 6) % 1) * 100}%` }} />}
             </div>
           </div>
           <p className="mt-3 text-center text-[14px] text-ug-muted">{done ? "" : p > 0.25 ? "Look at the light and blink…" : "Opening camera…"}</p>
@@ -404,7 +404,7 @@ function Screen({ beat, p, a }: { beat: number; p: number; a: Assets | null }) {
           <Progress step={5} />
           <h3 className="px-5 pt-4 text-[21px] font-bold leading-tight">One final promise before you submit</h3>
           <div className="mx-5 mt-4 flex gap-3 rounded-[14px] bg-uv-sand p-4 text-uv-navy">
-            <span className="grid h-6 w-6 shrink-0 place-items-center rounded-md" style={{ background: on ? "#C9A54A" : "rgba(255,255,255,.18)", color: "#0C0A24" }}>
+            <span className="grid h-6 w-6 shrink-0 place-items-center rounded-md" style={{ background: on ? "#B8925A" : "rgba(255,255,255,.18)", color: "#0C0A24" }}>
               {on && <Check className="h-4 w-4 text-white" />}
             </span>
             <span className="text-[14px] font-semibold">I confirm I am entitled to claim and the information I gave is true.</span>
@@ -499,7 +499,7 @@ function Screen({ beat, p, a }: { beat: number; p: number; a: Assets | null }) {
           <AppHeader />
           <TrackerScreen notice="done" approvals={2} paid kinOk day={7} />
           {hero > 0 && <PayoutHero k={hero} p={beat === 15 ? 1 : between(p, 0.35, 0.8)} />}
-          <div className="absolute left-3 right-3 top-9 rounded-[14px] border border-white/10 bg-[#1B1840]/90 p-3 text-ug-ink shadow-2xl" style={{ opacity: banner, transform: `translateY(${(1 - banner) * -40}px)` }}>
+          <div className="absolute left-3 right-3 top-9 rounded-[14px] border border-white/10 bg-[#1C2421]/90 p-3 text-ug-ink shadow-2xl" style={{ opacity: banner, transform: `translateY(${(1 - banner) * -40}px)` }}>
             <p className="flex items-center gap-1.5 text-[11px] font-semibold text-ug-muted">
               <Orb size={14} /> URITHI · now
             </p>
@@ -512,7 +512,7 @@ function Screen({ beat, p, a }: { beat: number; p: number; a: Assets | null }) {
               const lt = clamp((p - st) / 0.5);
               if (lt <= 0 || lt >= 1) return null;
               return (
-                <span key={i} className="absolute h-3 w-3 rounded-full bg-ug-turmeric shadow-[0_0_12px_#C9A54A]" style={{ left: `${10 + ((i * 53) % 80)}%`, top: `${85 - lt * 70}%`, opacity: 1 - lt }} />
+                <span key={i} className="absolute h-3 w-3 rounded-full bg-ug-turmeric shadow-[0_0_12px_#B8925A]" style={{ left: `${10 + ((i * 53) % 80)}%`, top: `${85 - lt * 70}%`, opacity: 1 - lt }} />
               );
             })}
         </div>
@@ -795,7 +795,7 @@ export function StoryMode({ onTry, onStaff }: { onTry: () => void; onStaff: () =
   const phoneStyle: CSSProperties = { width: PW + 24, height: PH + 24, transform: `scale(${scale})`, transformOrigin: "top left" };
 
   return (
-    <div className="relative overflow-hidden rounded-[24px] border border-white/10 bg-[#0A0820] font-verify text-white">
+    <div className="relative overflow-hidden rounded-[24px] border border-white/10 bg-[#0E0C0A] font-verify text-white">
       <Glow gold="50% 40%" violet="10% 0%" />
       {assets && <audio ref={audio} src={assets.soundtrack} preload="auto" />}
       <div className="relative p-4 sm:p-7">
@@ -832,9 +832,9 @@ export function StoryMode({ onTry, onStaff }: { onTry: () => void; onStaff: () =
             <div className="relative h-full w-full overflow-hidden rounded-[38px] bg-ug-cotton text-ug-ink" role="img" aria-label={`Phone screen: ${b.caption}`}>
               <Screen beat={beat} p={p} a={assets} />
               {!started && (
-                <button type="button" onClick={() => play(0)} className="absolute inset-0 z-40 grid place-items-center bg-[#0A0820]/70 text-white backdrop-blur-[2px]">
+                <button type="button" onClick={() => play(0)} className="absolute inset-0 z-40 grid place-items-center bg-[#0E0C0A]/70 text-white backdrop-blur-[2px]">
                   <span className="flex flex-col items-center gap-3">
-                    <span className="grid h-20 w-20 place-items-center rounded-full bg-ug-turmeric text-ug-cotton shadow-[0_0_40px_rgba(201,165,74,.6)]">
+                    <span className="grid h-20 w-20 place-items-center rounded-full bg-ug-turmeric text-ug-cotton shadow-[0_0_40px_rgba(184,146,90,.6)]">
                       <Play className="ml-1 h-9 w-9" />
                     </span>
                     <span className="font-display text-[28px] font-semibold leading-none tracking-tight">Watch Grace’s claim</span>
@@ -844,10 +844,10 @@ export function StoryMode({ onTry, onStaff }: { onTry: () => void; onStaff: () =
               )}
               {t >= TOTAL && (
                 <div className="absolute inset-x-4 bottom-6 z-40 space-y-2">
-                  <button type="button" onClick={onTry} className="h-12 w-full rounded-[14px] bg-gradient-to-b from-[#6D5BD0] to-[#4A3BB0] font-semibold text-white">
+                  <button type="button" onClick={onTry} className="h-12 w-full rounded-[14px] bg-[#F2EDE4] font-semibold text-[#0E0C0A]">
                     Try it yourself
                   </button>
-                  <button type="button" onClick={onStaff} className="h-12 w-full rounded-[14px] border border-white/10 bg-[#1B1840] font-semibold text-ug-ink">
+                  <button type="button" onClick={onStaff} className="h-12 w-full rounded-[14px] border border-white/10 bg-[#1C2421] font-semibold text-ug-ink">
                     Open the staff console
                   </button>
                 </div>
@@ -866,11 +866,11 @@ export function StoryMode({ onTry, onStaff }: { onTry: () => void; onStaff: () =
 
       {/* controls */}
       <div className="mt-5 flex items-center gap-3">
-        <button type="button" aria-label={playing ? "Pause" : "Play"} onClick={() => (playing ? pause() : play())} className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-ug-turmeric text-ug-cotton shadow-[0_0_20px_rgba(201,165,74,.45)]">
+        <button type="button" aria-label={playing ? "Pause" : "Play"} onClick={() => (playing ? pause() : play())} className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-ug-turmeric text-ug-cotton shadow-[0_0_20px_rgba(184,146,90,.45)]">
           {playing ? <Pause className="h-5 w-5" /> : <Play className="ml-0.5 h-5 w-5" />}
         </button>
         <div className="relative h-1.5 flex-1 rounded-full bg-white/15">
-          <div className="h-1.5 rounded-full bg-ug-turmeric shadow-[0_0_10px_#C9A54A]" style={{ width: `${(t / TOTAL) * 100}%` }} />
+          <div className="h-1.5 rounded-full bg-ug-turmeric shadow-[0_0_10px_#B8925A]" style={{ width: `${(t / TOTAL) * 100}%` }} />
           {CHAPTERS.map((c) => {
             const i = BEATS.findIndex((x) => x.chapter === c);
             return <span key={c} className="absolute top-1/2 h-3 w-0.5 -translate-y-1/2 bg-white/5" style={{ left: `${(STARTS[i]! / TOTAL) * 100}%` }} aria-hidden="true" />;
@@ -921,7 +921,7 @@ function PayoutHero({ k, p }: { k: number; p: number }) {
       </div>
       <div className="relative -mt-10 flex flex-1 flex-col px-6 pb-8">
         <p className="text-[19px] font-medium leading-snug">It’s done. Peter’s school fees are covered.</p>
-        <p className="mt-2 text-[52px] font-semibold leading-none tracking-tight tabular-nums text-ug-gold" style={{ textShadow: `0 0 ${30 * ease}px rgba(201,165,74,.55)` }}>
+        <p className="mt-2 text-[52px] font-semibold leading-none tracking-tight tabular-nums text-ug-gold" style={{ textShadow: `0 0 ${30 * ease}px rgba(184,146,90,.55)` }}>
           KSh {amount.toLocaleString("en-KE")}
         </p>
         <div className="mt-5 divide-y divide-white/10 rounded-[16px] border border-white/10 bg-white/[.05] px-4 text-[13px]" style={{ opacity: Math.min(1, ease * 1.4) }}>
@@ -938,7 +938,7 @@ function PayoutHero({ k, p }: { k: number; p: number }) {
         <p className="mt-1 text-center text-[12px] text-ug-muted" style={{ opacity: Math.max(0, ease * 2 - 1) }}>
           A father’s inheritance is his family’s peace.
         </p>
-        <div className="mt-auto grid h-12 place-items-center rounded-[14px] bg-gradient-to-b from-[#6D5BD0] to-[#4A3BB0] text-[15px] font-semibold text-white" style={{ opacity: Math.max(0, ease * 2 - 1) }}>
+        <div className="mt-auto grid h-12 place-items-center rounded-[14px] bg-[#F2EDE4] text-[15px] font-semibold text-[#0E0C0A]" style={{ opacity: Math.max(0, ease * 2 - 1) }}>
           Done
         </div>
       </div>

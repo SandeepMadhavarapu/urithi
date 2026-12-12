@@ -52,7 +52,7 @@ body {
 
 /* Urithi Verify motion */
 @keyframes urRise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
-@keyframes urFresh { from { background: rgba(201, 165, 74, 0.16); } to { background: transparent; } }
+@keyframes urFresh { from { background: rgba(184, 146, 90, 0.16); } to { background: transparent; } }
 @keyframes urCount { from { opacity: 0; transform: scale(.96); filter: blur(4px); } to { opacity: 1; transform: none; filter: none; } }
 @media (prefers-reduced-motion: reduce) {
   [class*="animate-[ur"] { animation: none !important; }

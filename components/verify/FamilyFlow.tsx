@@ -54,7 +54,7 @@ function Choice({ title, sub, selected, onClick }: { title: string; sub: string;
       onClick={onClick}
       aria-pressed={selected}
       className={`flex min-h-[62px] w-full items-center justify-between rounded-[14px] border px-4 py-3 text-left transition ${
-        selected ? "border-ug-violet bg-ug-violet/[.14] shadow-[0_0_0_1px_#6D5BD0,0_8px_28px_rgba(109,91,208,.25)]" : "border-white/10 bg-white/[.045] hover:border-white/20"
+        selected ? "border-ug-violet bg-ug-violet/[.14] shadow-[0_0_0_1px_#B8925A,0_8px_28px_rgba(184,146,90,.25)]" : "border-white/10 bg-white/[.045] hover:border-white/20"
       }`}
     >
       <span>
@@ -62,7 +62,7 @@ function Choice({ title, sub, selected, onClick }: { title: string; sub: string;
         <span className="block text-[14px] text-ug-muted">{sub}</span>
       </span>
       {selected && (
-        <span className="grid h-6 w-6 place-items-center rounded-full bg-ug-turmeric text-ug-cotton shadow-[0_0_12px_rgba(201,165,74,.6)]">
+        <span className="grid h-6 w-6 place-items-center rounded-full bg-ug-turmeric text-ug-cotton shadow-[0_0_12px_rgba(184,146,90,.6)]">
           <Check className="h-4 w-4" aria-hidden="true" />
         </span>
       )}
@@ -88,7 +88,7 @@ function Field(props: { id: string; label: string; value: string; onChange: (v: 
 function Tick({ done, children }: { done: boolean; children: string }) {
   return (
     <li className={`flex items-center gap-2 text-[14px] transition ${done ? "text-ug-ink" : "text-ug-muted/60"}`}>
-      <span className={`grid h-6 w-6 place-items-center rounded-full transition ${done ? "bg-ug-turmeric text-ug-cotton shadow-[0_0_12px_rgba(201,165,74,.55)]" : "bg-white/10"}`}>
+      <span className={`grid h-6 w-6 place-items-center rounded-full transition ${done ? "bg-ug-turmeric text-ug-cotton shadow-[0_0_12px_rgba(184,146,90,.55)]" : "bg-white/10"}`}>
         {done && <Check className="h-3.5 w-3.5" aria-hidden="true" />}
       </span>
       {children}
@@ -282,7 +282,7 @@ export function FamilyFlow({ claims, now, onSave, onDone }: Props) {
           </p>
         )}
         {existing && (
-          <p className="rounded-[12px] bg-ug-turmeric/10 p-3 text-[13px] text-[#E8CE84]">
+          <p className="rounded-[12px] bg-ug-turmeric/10 p-3 text-[13px] text-[#E5CFA8]">
             A claim for {record?.deceasedName} is already open ({existing.id}). Only one claim per person can be open at a time.
           </p>
         )}
@@ -331,7 +331,7 @@ export function FamilyFlow({ claims, now, onSave, onDone }: Props) {
       <div className="flex flex-1 flex-col gap-3.5 px-5 pb-5 pt-4">
         <h2 className="text-[27px] font-semibold leading-[1.15] tracking-tight">One promise before you submit</h2>
         <label className="flex cursor-pointer gap-3 rounded-[14px] border border-white/10 bg-white/[.045] p-4">
-          <input type="checkbox" checked={declared} onChange={(e) => setDeclared(e.target.checked)} className="mt-0.5 h-5 w-5 accent-[#6D5BD0]" />
+          <input type="checkbox" checked={declared} onChange={(e) => setDeclared(e.target.checked)} className="mt-0.5 h-5 w-5 accent-[#B8925A]" />
           <span className="text-[16px] font-medium">I am entitled to claim, and everything I’ve entered is true.</span>
         </label>
         <p className="text-[14px] leading-relaxed text-ug-muted">Making a false claim, or pretending to be someone else, is a criminal offence. This promise protects every family.</p>
@@ -366,7 +366,7 @@ export function FamilyFlow({ claims, now, onSave, onDone }: Props) {
           ))}
         </ul>
         {draft && draft.signals.some((s) => s.status === "triggered") && (
-          <p className="rounded-[12px] bg-ug-turmeric/10 p-3 text-[13px] text-[#E8CE84]">A security check raised a flag, so a staff member will look at this claim before anything moves.</p>
+          <p className="rounded-[12px] bg-ug-turmeric/10 p-3 text-[13px] text-[#E5CFA8]">A security check raised a flag, so a staff member will look at this claim before anything moves.</p>
         )}
         {error && <p className="rounded-[12px] bg-ug-kanga/10 p-3 text-[13px] text-ug-kanga">{error}</p>}
         <div className="mt-auto pt-2">
@@ -420,10 +420,10 @@ function SelfieRing({ selfie }: { selfie: { score: number; label: string } | nul
   return (
     <div className="grid place-items-center py-1">
       <div className="relative h-[176px] w-[176px]">
-        <div className="absolute inset-0 rounded-full" style={{ boxShadow: selfie ? `0 0 ${40 * p}px rgba(201,165,74,${0.45 * p})` : "none" }} />
+        <div className="absolute inset-0 rounded-full" style={{ boxShadow: selfie ? `0 0 ${40 * p}px rgba(184,146,90,${0.45 * p})` : "none" }} />
         <svg viewBox="0 0 188 188" width="176" height="176" className="absolute inset-0 -rotate-90" aria-hidden="true">
           <circle cx="94" cy="94" r={r} fill="none" stroke="rgba(255,255,255,.1)" strokeWidth="4" strokeDasharray={selfie ? undefined : "4 7"} />
-          <circle cx="94" cy="94" r={r} fill="none" stroke="#C9A54A" strokeWidth="4" strokeLinecap="round" strokeDasharray={c} strokeDashoffset={c * (1 - p)} />
+          <circle cx="94" cy="94" r={r} fill="none" stroke="#B8925A" strokeWidth="4" strokeLinecap="round" strokeDasharray={c} strokeDashoffset={c * (1 - p)} />
         </svg>
         <div className="absolute inset-[12px] grid place-items-center overflow-hidden rounded-full bg-white/[.05]">
           {selfie ? (

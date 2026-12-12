@@ -1,9 +1,9 @@
-import VerifyApp from "@/components/verify/VerifyApp";
+import SiteShell from "@/components/site/SiteShell";
 
 export const metadata = {
-  title: "Urithi Verify — online small-balance claim (concept prototype)",
+  title: "Urithi — claim a loved one’s mobile money safely (concept prototype)",
 };
 
 export default function VerifyPage() {
-  return <VerifyApp />;
+  return <SiteShell />;
 }

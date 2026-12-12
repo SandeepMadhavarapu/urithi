@@ -29,7 +29,7 @@ const cssPath = path.join(out, "verify.css");
 execFileSync(
   path.join(root, "node_modules/.bin/tailwindcss"),
   ["-c", path.join(root, "tailwind.config.ts"), "-i", path.join(root, "app/globals.css"), "-o", cssPath, "--minify",
-   "--content", `${root}/components/verify/**/*.tsx,${root}/demo/**/*.tsx${process.env.DEMO_CONTENT ? "," + process.env.DEMO_CONTENT : ""}`],
+   "--content", `${root}/components/verify/**/*.tsx,${root}/components/site/**/*.tsx,${root}/demo/**/*.tsx${process.env.DEMO_CONTENT ? "," + process.env.DEMO_CONTENT : ""}`],
   { stdio: "inherit" },
 );
 const fonts = await build({
@@ -49,7 +49,7 @@ const html = `<!DOCTYPE html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Urithi Verify prototype</title>
-<meta name="claude:search" content="Interactive concept prototype of an online claim for a deceased relative's small mobile-money balance in Kenya. Visitors walk through the family claim, a relative's objection link, a basic-phone menu and a staff review console with fraud flags and two-person approval. Dark indigo screens with frosted glass and gold for money; all data is simulated.">
+<meta name="claude:search" content="Interactive concept prototype of an online claim for a deceased relative's small mobile-money balance in Kenya. Visitors walk through the family claim, a relative's objection link, a basic-phone menu and a staff review console with fraud flags and two-person approval. Night &amp; Brass design: warm black, forest-ink surfaces and brass for money; all data is simulated.">
 <style>${css}</style>
 </head>
 <body>

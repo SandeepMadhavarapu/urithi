@@ -23,7 +23,7 @@ export function Orb({ size = 28, pulse = false }: { size?: number; pulse?: boole
     <span
       aria-hidden="true"
       className={`relative inline-block shrink-0 rounded-full ${pulse ? "animate-pulse" : ""}`}
-      style={{ width: size * 0.42, height: size * 0.42, background: "radial-gradient(circle at 35% 30%, #F6E2A6, #C9A54A 70%)", boxShadow: `0 0 ${size * 0.6}px rgba(201,165,74,.7)` }}
+      style={{ width: size * 0.42, height: size * 0.42, background: "radial-gradient(circle at 35% 30%, #F2E3C4, #B8925A 70%)", boxShadow: `0 0 ${size * 0.6}px rgba(184,146,90,.7)` }}
     />
   );
 }
@@ -35,7 +35,7 @@ export function Glow({ gold = "50% 28%", violet = "12% 4%" }: { gold?: string; v
       aria-hidden="true"
       className="pointer-events-none absolute inset-0"
       style={{
-        background: `radial-gradient(420px 320px at ${violet}, rgba(109,91,208,.28), transparent 70%), radial-gradient(360px 300px at ${gold}, rgba(201,165,74,.14), transparent 70%)`,
+        background: `radial-gradient(420px 320px at ${violet}, rgba(184,146,90,.07), transparent 70%), radial-gradient(360px 300px at ${gold}, rgba(184,146,90,.13), transparent 70%)`,
       }}
     />
   );
@@ -91,7 +91,7 @@ export function Steps({ step, total, name }: { step: number; total: number; name
     <div className="px-5 pt-1">
       <div className="flex gap-1.5" aria-hidden="true">
         {Array.from({ length: total }, (_, i) => (
-          <span key={i} className={`h-1 flex-1 rounded-full ${i < step ? "bg-ug-violet shadow-[0_0_8px_rgba(109,91,208,.8)]" : "bg-white/10"}`} />
+          <span key={i} className={`h-1 flex-1 rounded-full ${i < step ? "bg-ug-violet shadow-[0_0_8px_rgba(184,146,90,.8)]" : "bg-white/10"}`} />
         ))}
       </div>
       <p className="mt-2 text-[13px] font-medium text-ug-muted">
@@ -116,7 +116,7 @@ export function PrimaryButton(props: { children: ReactNode; onClick?: () => void
       type={props.type ?? "button"}
       onClick={props.onClick}
       disabled={props.disabled}
-      className="min-h-[56px] w-full rounded-[14px] bg-gradient-to-b from-[#6D5BD0] to-[#4A3BB0] px-5 text-[17px] font-semibold text-white shadow-[0_8px_24px_rgba(91,75,196,.35),inset_0_1px_0_rgba(255,255,255,.18)] transition active:scale-[.98] disabled:from-white/10 disabled:to-white/10 disabled:text-ug-muted disabled:shadow-none"
+      className="min-h-[56px] w-full rounded-[14px] bg-ug-ink px-5 text-[17px] font-semibold text-ug-cotton shadow-[0_8px_24px_rgba(0,0,0,.35)] transition hover:bg-white active:scale-[.98] disabled:bg-white/10 disabled:text-ug-muted disabled:shadow-none"
     >
       {props.children}
     </button>
@@ -142,9 +142,9 @@ export const GhostButton = SecondaryButton;
 
 export function Pill({ tone, children }: { tone: "gold" | "emerald" | "coral" | "slate"; children: ReactNode }) {
   const t = {
-    gold: "bg-[#28221A] text-[#E8CE84]",
-    emerald: "bg-[#28221A] text-ug-gold",
-    coral: "bg-[#2E1826] text-[#F6B4BC]",
+    gold: "bg-[#261F15] text-[#E5CFA8]",
+    emerald: "bg-[#261F15] text-ug-gold",
+    coral: "bg-[#2A1815] text-[#F0B6AA]",
     slate: "bg-white/[.06] text-ug-muted",
   }[tone];
   return <span className={`inline-flex items-center rounded-md px-2 py-0.5 text-xs font-semibold ${t}`}>{children}</span>;
@@ -152,7 +152,7 @@ export function Pill({ tone, children }: { tone: "gold" | "emerald" | "coral" | 
 
 export function SimNote({ children }: { children: ReactNode }) {
   return (
-    <p className="rounded-r-lg border-l-2 border-ug-turmeric/70 bg-ug-turmeric/[.07] px-3 py-2 text-[12px] leading-snug text-[#E8CE84]/90">
+    <p className="rounded-r-lg border-l-2 border-ug-turmeric/70 bg-ug-turmeric/[.07] px-3 py-2 text-[12px] leading-snug text-[#E5CFA8]/90">
       Simulated: {children}
     </p>
   );

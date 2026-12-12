@@ -81,7 +81,7 @@ export function Ussd({ claims, now, onSave }: { claims: Claim[]; now: number; on
           onChange={(e) => setInput(e.target.value)}
           className="h-11 min-w-0 flex-1 rounded-md bg-[#c9dbb8] px-3 font-mono text-base text-[#14260f]"
         />
-        <button type="submit" className="h-11 rounded-md bg-ug-violet px-4 text-sm font-bold text-white">
+        <button type="submit" className="h-11 rounded-md bg-ug-ink px-4 text-sm font-bold text-ug-cotton">
           {screen.expects === "end" ? "OK" : "Send"}
         </button>
       </form>

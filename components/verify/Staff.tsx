@@ -102,11 +102,11 @@ export function Staff({ claims, selectedId, onSelect, now, onSave }: Props) {
                   setTamper(false);
                   setToast(null);
                 }}
-                className={`w-full rounded-[12px] p-3 text-left transition ${c.id === claim.id ? "bg-ug-violet/[.22] text-white ring-1 ring-ug-violet shadow-[0_0_24px_rgba(109,91,208,.25)]" : "bg-white/[.04] ring-1 ring-white/[.06] hover:bg-white/[.07]"}`}
+                className={`w-full rounded-[12px] p-3 text-left transition ${c.id === claim.id ? "bg-ug-turmeric/[.16] text-ug-ink ring-1 ring-ug-turmeric/60 shadow-[0_0_24px_rgba(184,146,90,.25)]" : "bg-white/[.04] ring-1 ring-white/[.06] hover:bg-white/[.07]"}`}
               >
                 <span className="flex items-center justify-between text-xs">
                   <span className="tabular-nums">#{c.id}</span>
-                  <span className={`rounded-full px-2 py-0.5 font-bold ${riskScore(c) > 50 ? "bg-[#2E1826] text-[#F6B4BC] ring-1 ring-ug-kanga/40" : riskScore(c) > 20 ? "bg-[#28221A] text-[#E8CE84] ring-1 ring-ug-turmeric/40" : "bg-white/[.07] text-ug-muted"}`}>
+                  <span className={`rounded-full px-2 py-0.5 font-bold ${riskScore(c) > 50 ? "bg-[#2A1815] text-[#F0B6AA] ring-1 ring-ug-kanga/40" : riskScore(c) > 20 ? "bg-[#261F15] text-[#E5CFA8] ring-1 ring-ug-turmeric/40" : "bg-white/[.07] text-ug-muted"}`}>
                     Risk {riskScore(c)}
                   </span>
                 </span>
@@ -153,7 +153,7 @@ export function Staff({ claims, selectedId, onSelect, now, onSave }: Props) {
                   {claim.identity?.faceMatchScore ?? 0}% match
                 </span>
               </figcaption>
-              <Initials name={claim.claimant.name} tone="bg-ug-turmeric/10 text-[#E8CE84]" photo={claim.claimant.name.startsWith("Grace") ? SELFIE_PHOTO : undefined} />
+              <Initials name={claim.claimant.name} tone="bg-ug-turmeric/10 text-[#E5CFA8]" photo={claim.claimant.name.startsWith("Grace") ? SELFIE_PHOTO : undefined} />
             </figure>
           </div>
           <div className="mt-3"><SimNote>photos are illustrations or initials; registry, ID and face-match results come from demo data.</SimNote></div>
@@ -251,7 +251,7 @@ export function Staff({ claims, selectedId, onSelect, now, onSave }: Props) {
             </p>
           )}
           <div className="space-y-2">
-            <button type="button" disabled={Boolean(approveBlock)} onClick={() => act(() => approve(claim, reviewer, now), "Approval recorded.")} className="inline-flex min-h-[46px] items-center justify-center gap-2 rounded-[12px] bg-ug-indigo px-4 text-[14px] font-semibold text-white disabled:bg-ug-line disabled:text-ug-muted w-full">
+            <button type="button" disabled={Boolean(approveBlock)} onClick={() => act(() => approve(claim, reviewer, now), "Approval recorded.")} className="inline-flex min-h-[46px] items-center justify-center gap-2 rounded-[12px] bg-ug-ink px-4 text-[14px] font-semibold text-ug-cotton disabled:bg-ug-line disabled:text-ug-muted w-full">
               <BadgeCheck className="h-4 w-4" aria-hidden="true" /> Approve ({claim.approvals.length}/{REQUIRED_APPROVALS})
             </button>
             {claim.status === "family_notice" && (
@@ -271,7 +271,7 @@ export function Staff({ claims, selectedId, onSelect, now, onSave }: Props) {
           <h4 className="font-bold">Payout</h4>
           <p className="mb-3 text-xs text-ug-muted">An instruction only. “Paid” needs a matching provider confirmation.</p>
           {claim.status === "approved" && (
-            <button type="button" onClick={() => act(() => createPayoutInstruction(claim, now), "Payout instruction created.")} className="inline-flex min-h-[46px] items-center justify-center gap-2 rounded-[12px] bg-ug-indigo px-4 text-[14px] font-semibold text-white disabled:bg-ug-line disabled:text-ug-muted w-full">
+            <button type="button" onClick={() => act(() => createPayoutInstruction(claim, now), "Payout instruction created.")} className="inline-flex min-h-[46px] items-center justify-center gap-2 rounded-[12px] bg-ug-ink px-4 text-[14px] font-semibold text-ug-cotton disabled:bg-ug-line disabled:text-ug-muted w-full">
               Create payout instruction
             </button>
           )}
