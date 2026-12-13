@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { payoutRuntime, reconcile, sendPrepared } from "@/lib/payouts/runtime";
 import { MemoryPayoutStore, preparePayout } from "@/lib/payouts/service";
 import { SupabasePayoutStore } from "@/lib/payouts/supabase-store";
+import { PgPayoutStore } from "@/lib/payouts/pg-store";
 import { CFG, fakeHttp, TOKEN } from "./fakes";
 import { clearTokenCache } from "@/lib/integrations/daraja";
 
@@ -62,6 +63,11 @@ describe("payout runtime", () => {
     expect(() => payoutRuntime(ENV)).toThrow(/durable store/);
     expect(() => payoutRuntime({ ...ENV, DARAJA_ENV: "production", URITHI_PAYOUT_STORE: "memory" })).toThrow(/durable store/);
     expect(payoutRuntime({ ...ENV, SUPABASE_URL: "https://db.example", SUPABASE_SERVICE_ROLE_KEY: "k" })!.store).toBeInstanceOf(SupabasePayoutStore);
+    // DATABASE_URL wins, and the pool is shared between runtimes (pg connects lazily, so no database is needed here).
+    const a = payoutRuntime({ ...ENV, DATABASE_URL: "postgres://u@127.0.0.1:1/x", SUPABASE_URL: "https://db.example", SUPABASE_SERVICE_ROLE_KEY: "k" })!;
+    const b = payoutRuntime({ ...ENV, DATABASE_URL: "postgres://u@127.0.0.1:1/x", DATABASE_POOL_MAX: "4" })!;
+    expect(a.store).toBeInstanceOf(PgPayoutStore);
+    expect((a.store as unknown as { pool: unknown }).pool).toBe((b.store as unknown as { pool: unknown }).pool);
     const rt = payoutRuntime({ ...ENV, URITHI_PAYOUT_STORE: "memory", DARAJA_CALLBACK_CIDRS: "196.201.214.0/24, ,10.0.0.1" })!;
     expect(rt.store).toBeInstanceOf(MemoryPayoutStore);
     expect(rt.cidrs).toEqual(["196.201.214.0/24", "10.0.0.1"]);

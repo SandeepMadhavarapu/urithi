@@ -265,3 +265,18 @@ describe("crash between the ledger write and the state change", () => {
     expect(store.postings).toHaveLength(0);
   });
 });
+
+describe("withConflictRetry", () => {
+  it("retries a step that lost a race, gives up after the limit, and never retries other errors", async () => {
+    const { withConflictRetry, PayoutConflictError } = await import("@/lib/payouts/service");
+    let n = 0;
+    expect(await withConflictRetry(async () => (++n < 3 ? Promise.reject(new PayoutConflictError("race")) : "ok"))).toBe("ok");
+    expect(n).toBe(3);
+    n = 0;
+    await expect(withConflictRetry(async () => { n++; throw new PayoutConflictError("race"); }, 2)).rejects.toThrow("race");
+    expect(n).toBe(2);
+    n = 0;
+    await expect(withConflictRetry(async () => { n++; throw new Error("db down"); })).rejects.toThrow("db down");
+    expect(n).toBe(1);
+  });
+});

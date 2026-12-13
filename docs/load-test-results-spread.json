@@ -1,0 +1,63 @@
+{
+  "ranAt": "2026-12-13T07:36:19.238Z",
+  "machine": "2 CPU cores (Intel(R) Xeon(R) Processor @ 2.30GHz), 8 GB RAM, server + Postgres + load generator on the same machine",
+  "setup": {
+    "payouts": 2000,
+    "deliveriesPerPayout": 5,
+    "duplicateOrder": "spread",
+    "connections": 50,
+    "store": "Postgres (node-postgres), real migration"
+  },
+  "callbacks": {
+    "requests": 10000,
+    "durationSec": 16.03,
+    "reqPerSecAvg": 625,
+    "latencyMs": {
+      "p50": 75,
+      "p90": 99,
+      "p99": 130,
+      "max": 177
+    },
+    "status": {
+      "2xx": 10000,
+      "4xx": 0,
+      "5xx": 0,
+      "errors": 0,
+      "timeouts": 0
+    }
+  },
+  "forgedCallbacks": {
+    "requests": 5000,
+    "durationSec": 7.01,
+    "reqPerSecAvg": 714,
+    "latencyMs": {
+      "p50": 59,
+      "p90": 88,
+      "p99": 99,
+      "max": 1463
+    },
+    "status": {
+      "2xx": 0,
+      "4xx": 5000,
+      "5xx": 0,
+      "errors": 0,
+      "timeouts": 0
+    }
+  },
+  "database": {
+    "confirmed": 2000,
+    "not_confirmed": 0,
+    "confirm_events": 2000,
+    "postings": 4000,
+    "ledger_sum": "0"
+  },
+  "checks": {
+    "everyPayoutConfirmed": true,
+    "confirmedExactlyOnceEach": true,
+    "onePairPerPayout": true,
+    "ledgerBalanced": true,
+    "noServerErrors": true,
+    "forgedAllRejected": true
+  },
+  "passed": true
+}

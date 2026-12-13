@@ -1,7 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { CALLBACK_ACK, callbackSecretMatches, ipAllowed, parseResultCallback, requestStatus } from "@/lib/integrations/daraja";
 import { payoutRuntime } from "@/lib/payouts/runtime";
-import { recordProviderReport, recordStatusRequested, recordStatusResult } from "@/lib/payouts/service";
+import { PayoutConflictError, recordProviderReport, recordStatusRequested, recordStatusResult, withConflictRetry } from "@/lib/payouts/service";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -38,15 +38,21 @@ export async function POST(req: NextRequest, ctx: { params: Promise<{ kind: stri
   if (!result) return NextResponse.json({ error: "Not a Daraja result" }, { status: 400 });
 
   const now = Date.now();
-  if (kind === "b2c-result" || kind === "b2c-timeout") {
-    const { payout, needsStatusQuery } = await recordProviderReport(rt.store, result, kind === "b2c-timeout" ? "timeout" : "result", now);
-    if (payout && needsStatusQuery) {
-      const q = await requestStatus(rt.cfg, rt.http, payout.key, payout.reported?.receipt, now);
-      if (q.kind === "requested") await recordStatusRequested(rt.store, payout.key, q.queryId, now);
-      // If the status request fails, the scheduled reconciler retries it. Nothing is confirmed meanwhile.
+  try {
+    if (kind === "b2c-result" || kind === "b2c-timeout") {
+      const { payout, needsStatusQuery } = await withConflictRetry(() => recordProviderReport(rt.store, result, kind === "b2c-timeout" ? "timeout" : "result", now));
+      if (payout && needsStatusQuery) {
+        const q = await requestStatus(rt.cfg, rt.http, payout.key, payout.reported?.receipt, now);
+        if (q.kind === "requested") await withConflictRetry(() => recordStatusRequested(rt.store, payout.key, q.queryId, now));
+        // If the status request fails, the scheduled reconciler retries it. Nothing is confirmed meanwhile.
+      }
+    } else if (kind === "status-result") {
+      await withConflictRetry(() => recordStatusResult(rt.store, result, now));
     }
-  } else if (kind === "status-result") {
-    await recordStatusResult(rt.store, result, now);
+  } catch (e) {
+    // Still racing after retries: acknowledge anyway. Nothing was confirmed by this request, and the
+    // reconciler re-asks for the status of anything left open, so no answer is lost by acking here.
+    if (!(e instanceof PayoutConflictError)) throw e;
   }
   // status-timeout: the reconciler will ask again.
   return NextResponse.json(CALLBACK_ACK);

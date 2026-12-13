@@ -59,6 +59,21 @@ export class PayoutConflictError extends Error {
 }
 
 const TERMINAL: PayoutState[] = ["confirmed", "failed", "refused", "review"];
+/**
+ * Run an idempotent payout step, re-reading and retrying when it loses a compare-and-set race to a
+ * concurrent copy of itself (Daraja delivers callbacks more than once, sometimes at the same moment).
+ * Every step re-reads the payout, so a retry sees what the winner did and usually has nothing left to do.
+ */
+export async function withConflictRetry<T>(step: () => Promise<T>, attempts = 4): Promise<T> {
+  for (let i = 1; ; i++) {
+    try {
+      return await step();
+    } catch (e) {
+      if (!(e instanceof PayoutConflictError) || i >= attempts) throw e;
+    }
+  }
+}
+
 export const isTerminal = (s: PayoutState) => TERMINAL.includes(s);
 
 function step(p: Payout, state: PayoutState, at: number, action: string, detail: string, patch: Partial<Payout> = {}): Payout {
