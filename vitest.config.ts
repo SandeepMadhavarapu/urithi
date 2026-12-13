@@ -13,7 +13,8 @@ export default defineConfig({
     coverage: {
       provider: "v8",
       include: ["lib/rules/**/*.ts", "lib/verify/engine.ts", "lib/verify/audit.ts", "lib/integrations/**/*.ts", "lib/payouts/**/*.ts"],
-      exclude: ["lib/rules/demo-cases.ts", "lib/rules/glossary.ts"],
+      // pg-store.ts is measured by vitest.pg.config.ts, which runs against a real Postgres.
+      exclude: ["lib/rules/demo-cases.ts", "lib/rules/glossary.ts", "lib/payouts/pg-store.ts"],
       thresholds: {
         lines: 100,
         functions: 100,

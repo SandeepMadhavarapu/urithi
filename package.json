@@ -2,7 +2,7 @@
   "name": "urithi",
   "version": "1.7.0",
   "private": true,
-  "description": "Urithi — Independent M-PESA Succession Claim Navigator Prototype (Kenya)",
+  "description": "Urithi \u2014 Independent M-PESA Succession Claim Navigator Prototype (Kenya)",
   "scripts": {
     "dev": "next dev",
     "build": "next build",
@@ -13,7 +13,8 @@
     "test:watch": "vitest",
     "test:coverage": "vitest run --coverage",
     "test:e2e": "playwright test",
-    "build:demo": "node scripts/build-verify-demo.mjs"
+    "build:demo": "node scripts/build-verify-demo.mjs",
+    "test:pg": "vitest run -c vitest.pg.config.ts --coverage"
   },
   "dependencies": {
     "@fontsource-variable/geist": "5.3.1",
@@ -24,6 +25,7 @@
     "lucide-react": "^0.475.0",
     "next": "15.5.29",
     "pdf-lib": "^1.17.1",
+    "pg": "8.23.1",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
     "react-hook-form": "^7.93.0",
@@ -32,13 +34,16 @@
   "devDependencies": {
     "@playwright/test": "^1.50.1",
     "@types/node": "^22.13.1",
+    "@types/pg": "8.23.1",
     "@types/react": "^19.0.6",
     "@types/react-dom": "^19.0.3",
     "@vitest/coverage-v8": "^5.1.2",
+    "autocannon": "9.0.0",
     "autoprefixer": "^10.4.20",
     "esbuild": "0.28.2",
     "eslint": "^9.20.0",
     "eslint-config-next": "^15.5.29",
+    "fast-check": "4.11.0",
     "postcss": "^8.5.34",
     "tailwindcss": "^3.4.17",
     "typescript": "^5.7.3",

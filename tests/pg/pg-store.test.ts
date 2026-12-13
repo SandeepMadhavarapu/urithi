@@ -1,0 +1,171 @@
+/**
+ * The payout engine on a real Postgres, using the real migration.
+ *
+ * Runs when TEST_DATABASE_URL is set (CI starts a postgres:16 service; locally any throwaway database works).
+ * The database must already have supabase/migrations/20261212000001_payouts.sql applied.
+ *
+ *  1. Store contract: the Postgres store behaves like the in-memory one the unit tests use.
+ *  2. Schema guards: the database itself refuses bad money rows, even if application code is wrong.
+ *  3. Concurrency: many workers on separate connections race on the same payout. The provider is asked to
+ *     send exactly once, and the ledger gets exactly one balanced pair.
+ */
+import { Pool } from "pg";
+import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
+import type { PayoutInstruction, SubmitOutcome } from "@/lib/integrations/daraja";
+import { parseResultCallback } from "@/lib/integrations/daraja";
+import { PgPayoutStore } from "@/lib/payouts/pg-store";
+import {
+  type Payout,
+  PayoutConflictError,
+  preparePayout,
+  reconcilePayouts,
+  recordProviderReport,
+  recordStatusRequested,
+  recordStatusResult,
+  sendPayout,
+} from "@/lib/payouts/service";
+import { b2cResult } from "../integrations/fakes";
+
+const URL = process.env.TEST_DATABASE_URL;
+const T0 = Date.UTC(2026, 11, 14, 9);
+const ins = (n: number): PayoutInstruction => ({ key: `payout-UR-${8400 + n}-a`, amountCents: 13_950_00, msisdn: `2547123454${String(n).padStart(2, "0")}`, remarks: "Estate payout" });
+
+describe.skipIf(!URL)("payout store on Postgres", () => {
+  let pool: Pool;
+  let store: PgPayoutStore;
+
+  beforeAll(() => {
+    pool = new Pool({ connectionString: URL, max: 40 });
+    store = new PgPayoutStore(pool);
+  });
+  afterAll(() => pool.end());
+  beforeEach(() => pool.query("truncate public.payout_postings, public.payouts"));
+
+  const ledger = async () => (await pool.query<{ n: string; sum: string | null }>("select count(*) n, sum(delta_cents) sum from public.payout_postings")).rows[0]!;
+
+  describe("store contract", () => {
+    it("creates once, reads back exactly, and finds by status query", async () => {
+      expect(await store.get("payout-none-1")).toBeUndefined();
+      expect(await store.getByStatusQuery("q-none")).toBeUndefined();
+      const p = await preparePayout(store, "UR-8401", ins(1), T0);
+      expect(await store.create(p)).toBe(false);
+      expect(await store.get(p.key)).toEqual(p);
+
+      const sent = await sendPayout(store, p.key, async (i) => ({ kind: "accepted", conversationId: "AG_1", originatorConversationId: i.key }), T0);
+      const asked = await recordStatusRequested(store, p.key, "q-1", T0 + 1);
+      expect(sent.conversationId).toBe("AG_1");
+      expect(await store.getByStatusQuery("q-1")).toEqual(asked);
+      expect((await store.list(["submitted"])).map((x) => x.key)).toEqual([p.key]);
+      expect(await store.list(["confirmed"])).toEqual([]);
+    });
+
+    it("compare-and-set refuses a stale version", async () => {
+      const p = await preparePayout(store, "UR-8402", ins(2), T0);
+      const next: Payout = { ...p, state: "sending", version: 2 };
+      expect(await store.update(p.key, 1, next)).toEqual(next);
+      expect(await store.update(p.key, 1, { ...next, version: 2 })).toBeUndefined(); // someone else already moved it
+      expect(await store.update(p.key, 2, { ...next, version: 9 })).toBeUndefined(); // versions only go up by one
+    });
+
+    it("writes ledger pairs once per payout", async () => {
+      await preparePayout(store, "UR-8403", ins(3), T0);
+      const pair = [
+        { key: ins(3).key, account: "estate:UR-8403", deltaCents: -1_395_000 },
+        { key: ins(3).key, account: "beneficiary:254712345403", deltaCents: 1_395_000 },
+      ];
+      expect(await store.post(pair)).toBe(true);
+      expect(await store.post(pair)).toBe(false);
+      expect(await store.postings(ins(3).key)).toEqual([pair[1], pair[0]]);
+    });
+
+    it("runs the whole flow to a confirmed, balanced payout", async () => {
+      const i = ins(4);
+      await preparePayout(store, "UR-8404", i, T0);
+      await sendPayout(store, i.key, async () => ({ kind: "accepted", conversationId: "AG_4", originatorConversationId: i.key }), T0);
+      const r = await recordProviderReport(store, parseResultCallback(b2cResult(i.key, 0, { TransactionReceipt: "SBXPG0004", TransactionAmount: 13950 }))!, "result", T0 + 1_000);
+      expect(r.needsStatusQuery).toBe(true);
+      await recordStatusRequested(store, i.key, "q-4", T0 + 2_000);
+      const done = await recordStatusResult(store, parseResultCallback(b2cResult("q-4", 0, { TransactionStatus: "Completed", Amount: "13950", ReceiptNo: "SBXPG0004" }))!, T0 + 3_000);
+      expect(done).toMatchObject({ state: "confirmed", receipt: "SBXPG0004", reported: { resultCode: 0, receipt: "SBXPG0004", amountCents: 1_395_000, via: "result" } });
+      expect(await ledger()).toEqual({ n: "2", sum: "0" });
+    });
+  });
+
+  describe("schema guards", () => {
+    it("refuses fractional shillings, zero amounts and a second open payout to the same person", async () => {
+      const bad = (amount: number, key: string) =>
+        pool.query("insert into public.payouts (key, claim_id, amount_cents, msisdn, state, version) values ($1, 'UR-8405', $2, '254712345405', 'prepared', 1)", [key, amount]);
+      await expect(bad(1_395_050, "payout-UR-8405-x")).rejects.toThrow(/check constraint/);
+      await expect(bad(0, "payout-UR-8405-y")).rejects.toThrow(/check constraint/);
+      await bad(1_395_000, "payout-UR-8405-a");
+      await expect(bad(1_395_000, "payout-UR-8405-b")).rejects.toThrow(/payouts_one_open_per_claim_payee/);
+    });
+
+    it("refuses ledger rows for unknown payouts and zero-value rows", async () => {
+      await expect(store.post([{ key: "payout-ghost-1", account: "estate:x", deltaCents: -100 }])).rejects.toThrow(/foreign key/);
+      await preparePayout(store, "UR-8406", ins(6), T0);
+      await expect(store.post([{ key: ins(6).key, account: "estate:x", deltaCents: 0 }])).rejects.toThrow(/check constraint/);
+    });
+  });
+
+  describe("concurrency on separate connections", () => {
+    const WORKERS = 32;
+
+    it(`${WORKERS} workers prepare the same instruction: one row`, async () => {
+      const results = await Promise.all(Array.from({ length: WORKERS }, () => preparePayout(store, "UR-8410", ins(10), T0)));
+      expect(new Set(results.map((p) => p.key)).size).toBe(1);
+      expect((await pool.query("select count(*)::int n from public.payouts")).rows[0].n).toBe(1);
+    });
+
+    it(`${WORKERS} workers try to send the same payout: the provider is asked once`, async () => {
+      await preparePayout(store, "UR-8411", ins(11), T0);
+      let sends = 0;
+      const send = async (i: PayoutInstruction): Promise<SubmitOutcome> => {
+        sends++;
+        await new Promise((r) => setTimeout(r, 20)); // widen the race window
+        return { kind: "accepted", conversationId: "AG_11", originatorConversationId: i.key };
+      };
+      const settled = await Promise.allSettled(Array.from({ length: WORKERS }, () => sendPayout(store, ins(11).key, send, T0)));
+      expect(sends).toBe(1);
+      for (const s of settled) if (s.status === "rejected") expect(s.reason).toBeInstanceOf(PayoutConflictError);
+      expect((await store.get(ins(11).key))!.state).toBe("submitted");
+    });
+
+    it(`${WORKERS} copies of the status answer arrive at once: one ledger pair, confirmed once`, async () => {
+      const i = ins(12);
+      await preparePayout(store, "UR-8412", i, T0);
+      await sendPayout(store, i.key, async (): Promise<SubmitOutcome> => ({ kind: "unknown", reason: "timeout" }), T0);
+      await recordStatusRequested(store, i.key, "q-12", T0 + 1_000);
+      const answer = parseResultCallback(b2cResult("q-12", 0, { TransactionStatus: "Completed", Amount: "13950", ReceiptNo: "SBXPG0012" }))!;
+      const settled = await Promise.allSettled(Array.from({ length: WORKERS }, () => recordStatusResult(store, answer, T0 + 2_000)));
+      for (const s of settled) if (s.status === "rejected") expect(s.reason).toBeInstanceOf(PayoutConflictError);
+      // Losers of the race retry once, as the callback route does after a conflict.
+      await recordStatusResult(store, answer, T0 + 3_000);
+      const p = (await store.get(i.key))!;
+      expect(p.state).toBe("confirmed");
+      expect(p.events.filter((e) => e.action === "confirmed")).toHaveLength(1);
+      expect(await ledger()).toEqual({ n: "2", sum: "0" });
+    });
+
+    it("parallel reconcilers on 20 payouts: each sent once, each checked, nothing double-paid", async () => {
+      const sends = new Map<string, number>();
+      for (let n = 20; n < 40; n++) await preparePayout(store, `UR-84${n}`, ins(n), T0);
+      let q = 0;
+      const deps = {
+        send: async (i: PayoutInstruction): Promise<SubmitOutcome> => {
+          sends.set(i.key, (sends.get(i.key) ?? 0) + 1);
+          return { kind: "accepted", conversationId: `AG_${i.key}`, originatorConversationId: i.key };
+        },
+        requestStatus: async () => ({ kind: "requested" as const, queryId: `q-par-${++q}` }),
+      };
+      const run = (now: number) => Promise.allSettled(Array.from({ length: 8 }, () => reconcilePayouts(store, deps, now)));
+      await run(T0 + 2 * 60_000); // dispatch the stranded prepared payouts
+      await run(T0 + 8 * 60_000); // ask for their status
+      expect([...sends.values()]).toEqual(Array(20).fill(1));
+      const open = await store.list(["submitted"]);
+      expect(open).toHaveLength(20);
+      expect(open.every((p) => p.statusQueryId)).toBe(true);
+      expect(await ledger()).toEqual({ n: "0", sum: null });
+    });
+  });
+});

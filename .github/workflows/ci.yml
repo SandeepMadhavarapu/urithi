@@ -28,6 +28,34 @@ jobs:
       - name: Dependency audit (high/critical)
         run: npm audit --audit-level=high
 
+  postgres:
+    # The payout store against a real Postgres 16 with the real migration: contract, schema guards, races.
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      TEST_DATABASE_URL: postgres://postgres:postgres@localhost:5432/postgres
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: "npm"
+      - run: npm ci
+      - name: Apply the payouts migration
+        run: |
+          psql "$TEST_DATABASE_URL" -v ON_ERROR_STOP=1 -c "create role anon nologin; create role authenticated nologin;"
+          psql "$TEST_DATABASE_URL" -v ON_ERROR_STOP=1 -f supabase/migrations/20261212000001_payouts.sql
+      - name: Postgres store tests + 100% coverage
+        run: npm run test:pg
+
   e2e:
     runs-on: ubuntu-latest
     needs: quality
