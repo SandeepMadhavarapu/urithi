@@ -224,3 +224,44 @@ describe("a callback is a claim, the status check is proof", () => {
     expect(all).toEqual([]);
   });
 });
+
+describe("crash between the ledger write and the state change", () => {
+  it("an interrupted ledger write leaves the payout unconfirmed, and the replayed status result confirms it with one balanced pair", async () => {
+    const { store } = await sent();
+    await toStatus(store);
+    const post = store.post.bind(store);
+    store.post = async () => {
+      throw new Error("synthetic write interruption");
+    };
+    await expect(recordStatusResult(store, status("q-1", DONE), NOW)).rejects.toThrow("synthetic write interruption");
+    expect((await store.get(INS.key))!.state).not.toBe("confirmed");
+    store.post = post;
+    const replay = await recordStatusResult(store, status("q-1", DONE), NOW + 1);
+    expect(replay!.state).toBe("confirmed");
+    expect(store.postings).toHaveLength(2);
+    expect(store.postings.reduce((sum, e) => sum + e.deltaCents, 0)).toBe(0);
+  });
+
+  it("a confirmed payout whose postings are missing is repaired by a replayed status result, and never double-posted", async () => {
+    const { store } = await sent();
+    await toStatus(store);
+    await recordStatusResult(store, status("q-1", DONE), NOW);
+    store.postings.length = 0; // simulate a store that lost the entries after confirmation
+    const again = await recordStatusResult(store, status("q-1", DONE), NOW + 1);
+    expect(again!.state).toBe("confirmed");
+    expect(store.postings).toHaveLength(2);
+    await recordStatusResult(store, status("q-1", DONE), NOW + 2);
+    expect(store.postings).toHaveLength(2);
+  });
+
+  it("a replayed status result for a failed payout changes nothing and posts nothing", async () => {
+    const { store } = await sent();
+    await recordProviderReport(store, result(2001, {}), "result", NOW);
+    await toStatus(store);
+    const failed = await recordStatusResult(store, status("q-1", { TransactionStatus: "Failed" }), NOW);
+    expect(failed!.state).toBe("failed");
+    const replay = await recordStatusResult(store, status("q-1", DONE), NOW + 1);
+    expect(replay!.state).toBe("failed");
+    expect(store.postings).toHaveLength(0);
+  });
+});

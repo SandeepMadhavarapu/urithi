@@ -128,9 +128,23 @@ export async function recordStatusRequested(store: PayoutStore, key: string, que
 }
 
 /** Step 4: the status query answered. This is the only path to "confirmed". */
+/** The two ledger entries for a confirmed payout. Safe to repeat: the store keeps one pair per key. */
+async function postFor(store: PayoutStore, p: Payout): Promise<void> {
+  await store.post([
+    { key: p.key, account: `estate:${p.claimId}`, deltaCents: -p.amountCents },
+    { key: p.key, account: `beneficiary:${p.msisdn}`, deltaCents: p.amountCents },
+  ]);
+}
+
 export async function recordStatusResult(store: PayoutStore, r: ProviderResult, now: number): Promise<Payout | undefined> {
   const p = await store.getByStatusQuery(r.originatorConversationId);
-  if (!p || isTerminal(p.state)) return p;
+  if (!p) return p;
+  // A replayed result for a confirmed payout re-applies its ledger entries, which repairs a crash between the two writes.
+  if (p.state === "confirmed") {
+    await postFor(store, p);
+    return p;
+  }
+  if (isTerminal(p.state)) return p;
   const s = readStatusResult(r);
   const reportedReceipt = p.reported?.receipt;
   if (s.completed) {
@@ -142,12 +156,10 @@ export async function recordStatusResult(store: PayoutStore, r: ProviderResult, 
     if (p.reported && p.reported.resultCode !== 0 && p.reported.via === "result") {
       return cas(store, p, step(p, "review", now, "contradiction", "Provider first reported failure, status check says completed"));
     }
-    const confirmed = await cas(store, p, step(p, "confirmed", now, "confirmed", `Paid. Receipt ${s.receipt ?? "on file"}`, { receipt: s.receipt }));
-    await store.post([
-      { key: p.key, account: `estate:${p.claimId}`, deltaCents: -p.amountCents },
-      { key: p.key, account: `beneficiary:${p.msisdn}`, deltaCents: p.amountCents },
-    ]);
-    return confirmed;
+    // Ledger first, then the state change: an interruption between them leaves the payout unconfirmed, and the
+    // next status result posts nothing new (same key) and confirms it. Confirmed always means balanced postings.
+    await postFor(store, p);
+    return cas(store, p, step(p, "confirmed", now, "confirmed", `Paid. Receipt ${s.receipt ?? "on file"}`, { receipt: s.receipt }));
   }
   if (p.reported && p.reported.via === "result" && p.reported.resultCode !== 0) {
     return cas(store, p, step(p, "failed", now, "failed", `Not paid. Provider report and status check agree (${p.reported.resultCode}). A new instruction needs fresh approval.`));
