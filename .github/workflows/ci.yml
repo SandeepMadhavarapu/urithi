@@ -27,6 +27,9 @@ jobs:
         run: npm run test:coverage
       - name: Dependency audit (high/critical)
         run: npm audit --audit-level=high
+      - name: Site dependency audit (high/critical)
+        working-directory: site
+        run: npm audit --audit-level=high --package-lock-only
 
   postgres:
     # The payout store against a real Postgres 16 with the real migration: contract, schema guards, races.

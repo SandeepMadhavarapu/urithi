@@ -2,6 +2,9 @@ Live site: https://urithi-ke.vercel.app
 
 # Urithi — claim a loved one's M-PESA money
 
+[![Urithi CI](https://github.com/SandeepMadhavarapu/urithi/actions/workflows/ci.yml/badge.svg)](https://github.com/SandeepMadhavarapu/urithi/actions/workflows/ci.yml)
+[![CodeQL](https://github.com/SandeepMadhavarapu/urithi/actions/workflows/codeql.yml/badge.svg)](https://github.com/SandeepMadhavarapu/urithi/actions/workflows/codeql.yml)
+
 > *Urithi* is Kiswahili for "inheritance".
 
 When an M-PESA customer dies, their wallet is frozen. To release the money, the family has to bring the right documents to a Safaricom retail centre — and **which** documents depends on the balance. If nobody claims within **2 years** of the account's last transaction, the money is sent to the Unclaimed Financial Assets Authority (UFAA), and Safaricom can no longer pay it. About **KSh 3.2 billion** in M-PESA funds had been surrendered to UFAA as at November 2024 (from deceased customers, lost SIMs and other causes).
@@ -65,6 +68,26 @@ Accounts and syncing across devices. The code and schema are in the repo, clearl
   Open `/labs/family.html` and `/labs/security-report.html` when running the app.
 
 Details, contracts and sources: [docs/INTEGRATIONS.md](docs/INTEGRATIONS.md).
+
+### How the payout backend is tested
+
+- **Real Postgres:** `PgPayoutStore` runs on the real migration in CI (`postgres:16` service). It covers the
+  store contract, database-level money guards, and races on separate connections: 32 senders and the
+  provider is asked once; 32 duplicate status answers and exactly one ledger pair. Run `npm run test:pg`
+  with `TEST_DATABASE_URL` set.
+- **Crash at every step:** the flow is killed before and after each of its 11 store operations, then the
+  recovery pass is killed at 12 more points (286 runs). After recovery: at most one send, ledger balanced,
+  confirmed only if the money really moved, nothing stranded.
+- **Property-based (fast-check):** 10,000 random histories of provider behaviour (duplicates, reorders,
+  timeouts, refusals, lost answers, wrong amounts or receipts). Deliberately breaking the resend, amount or
+  receipt check makes the suite fail.
+- **Load test:** 10,000 status callbacks (5 racing copies per payout) plus 5,000 forged ones against the
+  production server on Postgres. It found racing duplicates returning HTTP 500; after the fix all 10,000
+  returned 200, every payout was confirmed once, and the ledger balanced. See [docs/LOAD-TEST.md](docs/LOAD-TEST.md).
+- **Security scans:** CodeQL (security-extended) on every push and weekly, Dependabot, and npm audit for the
+  app and the site in CI.
+- **Data protection:** [docs/DPIA.md](docs/DPIA.md) (Kenya Data Protection Act 2019) and
+  [docs/THREAT_MODEL.md](docs/THREAT_MODEL.md).
 
 ## The rules
 
