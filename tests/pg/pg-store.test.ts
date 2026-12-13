@@ -67,15 +67,40 @@ describe.skipIf(!URL)("payout store on Postgres", () => {
       expect(await store.update(p.key, 2, { ...next, version: 9 })).toBeUndefined(); // versions only go up by one
     });
 
-    it("writes ledger pairs once per payout", async () => {
-      await preparePayout(store, "UR-8403", ins(3), T0);
-      const pair = [
-        { key: ins(3).key, account: "estate:UR-8403", deltaCents: -1_395_000 },
-        { key: ins(3).key, account: "beneficiary:254712345403", deltaCents: 1_395_000 },
-      ];
-      expect(await store.post(pair)).toBe(true);
-      expect(await store.post(pair)).toBe(false);
-      expect(await store.postings(ins(3).key)).toEqual([pair[1], pair[0]]);
+    it("settles atomically: both entries and the confirmed state, or nothing", async () => {
+      const i3 = ins(3);
+      await preparePayout(store, "UR-8403", i3, T0);
+      await sendPayout(store, i3.key, async () => ({ kind: "accepted", conversationId: "AG_3", originatorConversationId: i3.key }), T0);
+      const asked = await recordStatusRequested(store, i3.key, "q-3", T0 + 1);
+      // Stale version, wrong query and missing receipt are refused before anything is written.
+      await expect(store.settle({ ...asked, version: asked.version - 1 }, "SBXPG0003", T0 + 2)).rejects.toBeInstanceOf(PayoutConflictError);
+      await expect(store.settle({ ...asked, statusQueryId: "q-wrong" }, "SBXPG0003", T0 + 2)).rejects.toBeInstanceOf(PayoutConflictError);
+      await expect(store.settle(asked, "  ", T0 + 2)).rejects.toBeInstanceOf(PayoutConflictError);
+      await expect(store.settle({ ...asked, statusQueryId: undefined }, "SBXPG0003", T0 + 2)).rejects.toBeInstanceOf(PayoutConflictError); // never asked
+      expect(await ledger()).toEqual({ n: "0", sum: null });
+      const done = await store.settle(asked, "SBXPG0003", T0 + 2);
+      expect(done).toMatchObject({ state: "confirmed", receipt: "SBXPG0003", version: asked.version + 1 });
+      expect(await store.postings(i3.key)).toEqual([
+        { key: i3.key, account: "beneficiary:254712345403", deltaCents: 1_395_000 },
+        { key: i3.key, account: "estate:UR-8403", deltaCents: -1_395_000 },
+      ]);
+      // Exact replay: no new rows. Another receipt: refused.
+      expect((await store.settle(done, "SBXPG0003", T0 + 3)).version).toBe(done.version);
+      await expect(store.settle(done, "SBXOTHER9", T0 + 3)).rejects.toBeInstanceOf(PayoutConflictError);
+      expect(await ledger()).toEqual({ n: "2", sum: "0" });
+    });
+
+    it("restores a pair lost after confirmation, but refuses to build on partial entries", async () => {
+      const i7 = ins(7);
+      await preparePayout(store, "UR-8407", i7, T0);
+      await sendPayout(store, i7.key, async () => ({ kind: "accepted", conversationId: "AG_7", originatorConversationId: i7.key }), T0);
+      const done = await store.settle(await recordStatusRequested(store, i7.key, "q-7", T0 + 1), "SBXPG0007", T0 + 2);
+      await pool.query("delete from public.payout_postings where key = $1", [i7.key]);
+      const repaired = await store.settle(done, "SBXPG0007", T0 + 3);
+      expect(repaired.events.at(-1)!.action).toBe("ledger_repaired");
+      expect(await ledger()).toEqual({ n: "2", sum: "0" });
+      await pool.query("delete from public.payout_postings where key = $1 and account like 'estate:%'", [i7.key]);
+      await expect(store.settle(repaired, "SBXPG0007", T0 + 4)).rejects.toThrow(/existing entries require reconciliation/);
     });
 
     it("runs the whole flow to a confirmed, balanced payout", async () => {
@@ -102,10 +127,29 @@ describe.skipIf(!URL)("payout store on Postgres", () => {
     });
 
     it("refuses ledger rows for unknown payouts and zero-value rows", async () => {
-      await expect(store.post([{ key: "payout-ghost-1", account: "estate:x", deltaCents: -100 }])).rejects.toThrow(/foreign key/);
+      const post = (key: string, delta: number) => pool.query("insert into public.payout_postings (key, account, delta_cents) values ($1, 'estate:x', $2)", [key, delta]);
+      await expect(post("payout-ghost-1", -100)).rejects.toThrow(/foreign key/);
       await preparePayout(store, "UR-8406", ins(6), T0);
-      await expect(store.post([{ key: ins(6).key, account: "estate:x", deltaCents: 0 }])).rejects.toThrow(/check constraint/);
+      await expect(post(ins(6).key, 0)).rejects.toThrow(/check constraint/);
     });
+
+    it("only prepared instructions can be inserted, and compare-and-set can never confirm", async () => {
+      const p = await preparePayout(store, "UR-8408", ins(8), T0);
+      await expect(store.create({ ...ins(8), key: "payout-UR-8408-b", claimId: "UR-8408b", msisdn: "254712345499", state: "submitted", version: 1, events: [] } as unknown as Payout)).rejects.toThrow(/must be prepared/);
+      await expect(store.update(p.key, 1, { ...p, state: "confirmed", version: 2 })).rejects.toBeInstanceOf(PayoutConflictError);
+      await expect(store.update(p.key, 1, { ...p, state: "sending", version: 2, receipt: "FAKE" })).rejects.toBeInstanceOf(PayoutConflictError);
+      expect((await store.get(p.key))!.state).toBe("prepared");
+    });
+  });
+
+  it("an outage is an error, not a conflict: the caller must not treat it as 'someone else won'", async () => {
+    const down = new PgPayoutStore({ query: () => Promise.reject(new Error("connection terminated unexpectedly")) } as unknown as Pool);
+    const p = { ...(await preparePayout(store, "UR-8409", ins(9), T0)), statusQueryId: "q-9" };
+    const outage = down.settle(p, "SBXPG0009", T0);
+    await expect(outage).rejects.toThrow("connection terminated");
+    await expect(outage).rejects.not.toBeInstanceOf(PayoutConflictError);
+    const odd = new PgPayoutStore({ query: () => Promise.reject("not an Error") } as unknown as Pool);
+    await expect(odd.update(p.key, 1, p)).rejects.toBe("not an Error");
   });
 
   describe("concurrency on separate connections", () => {

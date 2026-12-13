@@ -46,8 +46,8 @@ export interface PayoutStore {
   create(p: Payout): Promise<boolean>;
   /** Compare-and-set on version. Returns the new record, or undefined if someone else changed it. */
   update(key: string, expectedVersion: number, next: Payout): Promise<Payout | undefined>;
-  /** Insert ledger entries once per key; returns false if they already exist. */
-  post(entries: Posting[]): Promise<boolean>;
+  /** Atomic settlement or validated same-receipt replay. */
+  settle(p: Payout, receipt: string, at: number): Promise<Payout>;
   list(states: PayoutState[]): Promise<Payout[]>;
 }
 
@@ -143,24 +143,21 @@ export async function recordStatusRequested(store: PayoutStore, key: string, que
 }
 
 /** Step 4: the status query answered. This is the only path to "confirmed". */
-/** The two ledger entries for a confirmed payout. Safe to repeat: the store keeps one pair per key. */
-async function postFor(store: PayoutStore, p: Payout): Promise<void> {
-  await store.post([
-    { key: p.key, account: `estate:${p.claimId}`, deltaCents: -p.amountCents },
-    { key: p.key, account: `beneficiary:${p.msisdn}`, deltaCents: p.amountCents },
-  ]);
-}
-
 export async function recordStatusResult(store: PayoutStore, r: ProviderResult, now: number): Promise<Payout | undefined> {
   const p = await store.getByStatusQuery(r.originatorConversationId);
   if (!p) return p;
-  // A replayed result for a confirmed payout re-applies its ledger entries, which repairs a crash between the two writes.
+  const s = readStatusResult(r);
+  // Reject fractional shillings and ambiguous lexical forms before comparing rounded values.
+  if (s.completed && !/^[0-9]+(?:[.]0{1,2})?$/.test(String(r.params.Amount))) s.amountCents = undefined;
   if (p.state === "confirmed") {
-    await postFor(store, p);
-    return p;
+    // An exact replay is harmless (and restores a missing ledger pair). A different story after the money
+    // moved is recorded and sent to a person, never dropped: a thrown error here would be acknowledged and lost.
+    if (!s.completed || s.amountCents !== p.amountCents || !s.receipt || s.receipt !== p.receipt) {
+      return cas(store, p, step(p, "review", now, "contradicting_status", "A later status answer disagrees with the confirmed payment"));
+    }
+    return store.settle(p, s.receipt, now);
   }
   if (isTerminal(p.state)) return p;
-  const s = readStatusResult(r);
   const reportedReceipt = p.reported?.receipt;
   if (s.completed) {
     const sameAmount = s.amountCents === p.amountCents;
@@ -171,10 +168,9 @@ export async function recordStatusResult(store: PayoutStore, r: ProviderResult, 
     if (p.reported && p.reported.resultCode !== 0 && p.reported.via === "result") {
       return cas(store, p, step(p, "review", now, "contradiction", "Provider first reported failure, status check says completed"));
     }
-    // Ledger first, then the state change: an interruption between them leaves the payout unconfirmed, and the
-    // next status result posts nothing new (same key) and confirms it. Confirmed always means balanced postings.
-    await postFor(store, p);
-    return cas(store, p, step(p, "confirmed", now, "confirmed", `Paid. Receipt ${s.receipt ?? "on file"}`, { receipt: s.receipt }));
+    if (!s.receipt?.trim() || !Number.isSafeInteger(p.amountCents) || p.amountCents <= 0 || p.amountCents % 100)
+      return cas(store, p, step(p, "review", now, "missing_evidence", "Check receipt and amount"));
+    return store.settle(p, s.receipt, now);
   }
   if (p.reported && p.reported.via === "result" && p.reported.resultCode !== 0) {
     return cas(store, p, step(p, "failed", now, "failed", `Not paid. Provider report and status check agree (${p.reported.resultCode}). A new instruction needs fresh approval.`));
@@ -247,20 +243,45 @@ export class MemoryPayoutStore implements PayoutStore {
     return [...this.rows.values()].find((p) => p.statusQueryId === queryId);
   }
   async create(p: Payout) {
-    if (this.rows.has(p.key)) return false;
+    if (p.state !== "prepared" || p.version !== 1 || p.receipt || p.statusQueryId || this.rows.has(p.key)) return false;
     this.rows.set(p.key, p);
     return true;
   }
   async update(key: string, expectedVersion: number, next: Payout) {
     const cur = this.rows.get(key);
-    if (!cur || cur.version !== expectedVersion || next.version !== expectedVersion + 1) return undefined;
+    if (next.state === "confirmed" || !cur || next.key !== key || cur.receipt !== next.receipt ||
+        cur.claimId !== next.claimId || cur.msisdn !== next.msisdn || cur.amountCents !== next.amountCents ||
+        (isTerminal(cur.state) && !(cur.state === "confirmed" && next.state === "review")) ||
+        (next.statusQueryId && [...this.rows.values()].some(x => x.key !== key && x.statusQueryId === next.statusQueryId)) ||
+        cur.version !== expectedVersion || next.version !== expectedVersion + 1) return undefined;
     this.rows.set(key, next);
     return next;
   }
-  async post(entries: Posting[]) {
-    if (entries.some((e) => this.postings.some((x) => x.key === e.key && x.account === e.account))) return false;
-    this.postings.push(...entries);
-    return true;
+  async settle(p: Payout, receipt: string, at: number): Promise<Payout> {
+    // No await between reading the current row and publishing both changes.
+    const row = this.rows.get(p.key);
+    if (!row || (row.reported?.receipt && row.reported.receipt !== receipt) ||
+        (row.reported?.via === "result" && row.reported.resultCode !== 0) || !row.statusQueryId || row.statusQueryId !== p.statusQueryId ||
+        row.amountCents !== p.amountCents || !receipt.trim() ||
+        !Number.isSafeInteger(row.amountCents) || row.amountCents <= 0 || row.amountCents % 100 ||
+        [...this.rows.values()].some(x => x.key !== p.key && x.receipt === receipt))
+      throw new PayoutConflictError("Settlement conflict");
+    const replay = row.state === "confirmed";
+    if (replay ? row.receipt !== receipt : row.version !== p.version ||
+        !["sending","submitted","uncertain","result_reported"].includes(row.state))
+      throw new PayoutConflictError("Stale settlement");
+    const pair = [
+      { key: row.key, account: "estate:" + row.claimId, deltaCents: -row.amountCents },
+      { key: row.key, account: "beneficiary:" + row.msisdn, deltaCents: row.amountCents }
+    ];
+    const found = this.postings.filter(x => x.key === row.key);
+    if (found.length && (!replay || found.length !== 2 ||
+        !pair.every(e => found.some(x => x.account === e.account && x.deltaCents === e.deltaCents))))
+      throw new PayoutConflictError("Ledger mismatch");
+    const next = replay ? row : step(row, "confirmed", at, "confirmed", "Paid. Receipt " + receipt, { receipt });
+    if (!found.length) this.postings.push(...pair);
+    this.rows.set(row.key, next);
+    return next;
   }
   async list(states: PayoutState[]) {
     return [...this.rows.values()].filter((p) => states.includes(p.state));

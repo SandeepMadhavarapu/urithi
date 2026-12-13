@@ -22,7 +22,6 @@ import {
   type Payout,
   type PayoutState,
   type PayoutStore,
-  type Posting,
   preparePayout,
   reconcilePayouts,
   recordProviderReport,
@@ -57,7 +56,7 @@ class CrashingStore implements PayoutStore {
   getByStatusQuery = (q: string) => this.op(() => this.inner.getByStatusQuery(q));
   create = (p: Payout) => this.op(() => this.inner.create(p));
   update = (k: string, v: number, n: Payout) => this.op(() => this.inner.update(k, v, n));
-  post = (e: Posting[]) => this.op(() => this.inner.post(e));
+  settle = (p: Payout, r: string, at: number) => this.op(() => this.inner.settle(p, r, at));
   list = (s: PayoutState[]) => this.op(() => this.inner.list(s));
 }
 
@@ -144,7 +143,7 @@ async function countOps(): Promise<number> {
 describe("crash at every step of a payout", () => {
   it("recovers correctly from a crash before or after every store operation", async () => {
     const ops = await countOps();
-    expect(ops).toBeGreaterThan(10);
+    expect(ops).toBe(10); // prepare, send (3), callback (2), status request (2), answer (2): settle is one atomic write
     let runs = 0;
     for (const mode of ["before", "after"] as const) {
       for (let k = 0; k < ops; k++) {

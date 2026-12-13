@@ -5,11 +5,19 @@
  *
  * Every method is a single SQL statement, so each one is atomic on its own:
  *  - create:  INSERT ... ON CONFLICT DO NOTHING      (the key is the primary key)
- *  - update:  payout_cas(): UPDATE ... WHERE version = expected   (compare-and-set)
- *  - post:    one INSERT of both entries, ON CONFLICT DO NOTHING (both land, or neither)
+ *  - update:  payout_cas(): locked compare-and-set on version; cannot confirm or change a receipt
+ *  - settle:  settle_payout_v2(): one transaction writes both ledger entries and the confirmed state,
+ *             or nothing (supabase/migrations/20261213000001_atomic.sql)
  */
 import type { Pool, QueryResultRow } from "pg";
-import type { Payout, PayoutState, PayoutStore, Posting } from "./service";
+import { type Payout, PayoutConflictError, type PayoutState, type PayoutStore, type Posting } from "./service";
+
+/** Database refusals that mean "someone else got there first, or the evidence does not fit": a conflict, not an outage. */
+const REFUSALS = /invalid transition|settlement evidence mismatch|stale settlement|conflicting receipt|existing entries require reconciliation|duplicate key value|query returned no rows/;
+const asConflict = (e: unknown): never => {
+  if (e instanceof Error && REFUSALS.test(e.message)) throw new PayoutConflictError(`Database refused: ${e.message}`);
+  throw e;
+};
 
 type Row = QueryResultRow & {
   key: string;
@@ -68,17 +76,15 @@ export class PgPayoutStore implements PayoutStore {
   }
 
   async update(key: string, expectedVersion: number, next: Payout) {
-    const { rows } = await this.pool.query<Row>("select * from public.payout_cas($1, $2, $3::jsonb)", [key, expectedVersion, JSON.stringify(next)]);
+    const { rows } = await this.pool.query<Row>("select * from public.payout_cas($1, $2, $3::jsonb)", [key, expectedVersion, JSON.stringify(next)]).catch(asConflict);
     return rows[0] ? fromRow(rows[0]) : undefined;
   }
 
-  async post(entries: Posting[]) {
-    const values = entries.map((_, i) => `($${i * 3 + 1}, $${i * 3 + 2}, $${i * 3 + 3})`).join(", ");
-    const res = await this.pool.query(
-      `insert into public.payout_postings (key, account, delta_cents) values ${values} on conflict (key, account) do nothing`,
-      entries.flatMap((e) => [e.key, e.account, e.deltaCents]),
-    );
-    return res.rowCount === entries.length;
+  async settle(p: Payout, receipt: string, at: number) {
+    const { rows } = await this.pool
+      .query<Row>("select * from public.settle_payout_v2($1, $2, $3, $4, $5, $6)", [p.key, p.version, p.statusQueryId ?? null, p.amountCents, receipt, at])
+      .catch(asConflict);
+    return fromRow(rows[0]!);
   }
 
   async list(states: PayoutState[]) {

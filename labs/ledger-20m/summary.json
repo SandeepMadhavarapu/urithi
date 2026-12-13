@@ -1,0 +1,108 @@
+{
+  "node": "v22.23.5",
+  "elapsedMs": 90529,
+  "bundleAndRunnerSHA256": "15b5fe2902ccfd61820df4c034f4c91bfe51ecf7611f7b0fd5adc0b52af59693",
+  "passed": 20000000,
+  "suites": [
+    {
+      "suite": "amountMismatch",
+      "passed": 1000000,
+      "seconds": 13.937243980000002
+    },
+    {
+      "suite": "callbackReplay",
+      "passed": 1000000,
+      "seconds": 7.211110369000002
+    },
+    {
+      "suite": "changedReplay",
+      "passed": 1000000,
+      "seconds": 18.303626538999996
+    },
+    {
+      "suite": "competingSend",
+      "passed": 1000000,
+      "seconds": 18.841793326
+    },
+    {
+      "suite": "competingStatus",
+      "passed": 1000000,
+      "seconds": 16.081896467
+    },
+    {
+      "suite": "failureConflict",
+      "passed": 1000000,
+      "seconds": 8.497151431000006
+    },
+    {
+      "suite": "lateConflict",
+      "passed": 1000000,
+      "seconds": 17.715183207000003
+    },
+    {
+      "suite": "lostReply",
+      "passed": 1000000,
+      "seconds": 23.881763965999998
+    },
+    {
+      "suite": "missingPair",
+      "passed": 1000000,
+      "seconds": 14.433772034
+    },
+    {
+      "suite": "normal",
+      "passed": 1000000,
+      "seconds": 16.147911392
+    },
+    {
+      "suite": "partialPair",
+      "passed": 1000000,
+      "seconds": 24.34002991
+    },
+    {
+      "suite": "receiptCollision",
+      "passed": 1000000,
+      "seconds": 23.505305891000003
+    },
+    {
+      "suite": "receiptMismatch",
+      "passed": 1000000,
+      "seconds": 12.238359797
+    },
+    {
+      "suite": "reviewReplay",
+      "passed": 1000000,
+      "seconds": 16.157071584
+    },
+    {
+      "suite": "rollback",
+      "passed": 1000000,
+      "seconds": 25.795016349999997
+    },
+    {
+      "suite": "staleVersion",
+      "passed": 1000000,
+      "seconds": 19.902303851
+    },
+    {
+      "suite": "statusReplay",
+      "passed": 1000000,
+      "seconds": 17.301180729
+    },
+    {
+      "suite": "timeout",
+      "passed": 1000000,
+      "seconds": 12.322131801
+    },
+    {
+      "suite": "wrongPair",
+      "passed": 1000000,
+      "seconds": 24.847694514000004
+    },
+    {
+      "suite": "wrongQuery",
+      "passed": 1000000,
+      "seconds": 14.548778581999992
+    }
+  ]
+}

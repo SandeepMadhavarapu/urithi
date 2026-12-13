@@ -3,7 +3,7 @@
  * Schema and the compare-and-set function: supabase/migrations/20261212000001_payouts.sql.
  */
 import type { HttpClient } from "@/lib/integrations/core";
-import type { Payout, PayoutState, PayoutStore, Posting } from "./service";
+import type { Payout, PayoutState, PayoutStore } from "./service";
 
 type Row = {
   key: string;
@@ -106,11 +106,17 @@ export class SupabasePayoutStore implements PayoutStore {
     return rows[0] ? toPayout(rows[0]) : undefined;
   }
 
-  async post(entries: Posting[]) {
-    const r = await this.call("payout_postings", "POST", entries.map((e) => ({ key: e.key, account: e.account, delta_cents: e.deltaCents })), "return=minimal");
-    if (r.status === 201) return true;
-    if (r.status === 409) return false;
-    throw new Error(`Ledger insert failed (${r.status})`);
+  async settle(p: Payout, receipt: string, at: number): Promise<Payout> {
+    const r = await this.call("rpc/settle_payout_v2", "POST", {
+      k: p.key, expected: p.version, query_ref: p.statusQueryId,
+      cents: p.amountCents, proof: receipt, event_ms: at
+    });
+    const row = (r.json as Row[])?.[0];
+    if (r.status !== 200 || !row || row.state !== "confirmed" || row.key !== p.key ||
+        row.receipt !== receipt || Number(row.amount_cents) !== p.amountCents ||
+        row.status_query_id !== p.statusQueryId || row.claim_id !== p.claimId || row.msisdn !== p.msisdn)
+      throw new Error("Atomic settlement failed");
+    return toPayout(row);
   }
 
   async list(states: PayoutState[]) {

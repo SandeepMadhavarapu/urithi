@@ -64,19 +64,24 @@ Accounts and syncing across devices. The code and schema are in the repo, clearl
 - **Records and identity:** adapters for the death register, the national ID registry (through a
   licensed KYC provider), SIM-swap (GSMA CAMARA) and liveness, each with a simulated twin that the
   demo uses and a stated outage behaviour. See `lib/integrations/identity.ts`.
-- **Labs:** `labs/security` (V3), `labs/family` (V5: several heirs, a protected minor) and `labs/backend-10m` (10 million synthetic cases across ten backend suites; run `node run.cjs --run` there).
+- **Labs:** `labs/security` (V3), `labs/family` (V5: several heirs, a protected minor), `labs/backend-10m` (10 million synthetic cases across ten backend suites; run `node run.cjs --run` there) and `labs/ledger-20m` (20 million simulated settlement histories across 20 failure patterns, a SQLite crash model and a Postgres interruption check; run `node run.cjs` there).
   Open `/labs/family.html` and `/labs/security-report.html` when running the app.
 
 Details, contracts and sources: [docs/INTEGRATIONS.md](docs/INTEGRATIONS.md).
 
 ### How the payout backend is tested
 
+- **Atomic settlement:** confirming a payout and writing its two ledger entries is one database
+  transaction (`settle_payout_v2`), so there is no moment where money is recorded but not confirmed, or the
+  reverse. It needs a receipt from the status check; an exact replay changes nothing (or restores a lost
+  pair); a contradicting answer after payment sends the payout to human review. The database refuses to
+  insert anything but a prepared instruction, and the ordinary update path can never confirm.
 - **Real Postgres:** `PgPayoutStore` runs on the real migration in CI (`postgres:16` service). It covers the
   store contract, database-level money guards, and races on separate connections: 32 senders and the
   provider is asked once; 32 duplicate status answers and exactly one ledger pair. Run `npm run test:pg`
   with `TEST_DATABASE_URL` set.
-- **Crash at every step:** the flow is killed before and after each of its 11 store operations, then the
-  recovery pass is killed at 12 more points (286 runs). After recovery: at most one send, ledger balanced,
+- **Crash at every step:** the flow is killed before and after each of its 10 store operations (settlement is
+  one atomic write), then the recovery pass is killed at 12 more points (260 runs). After recovery: at most one send, ledger balanced,
   confirmed only if the money really moved, nothing stranded.
 - **Property-based (fast-check):** 10,000 random histories of provider behaviour (duplicates, reorders,
   timeouts, refusals, lost answers, wrong amounts or receipts). Deliberately breaking the resend, amount or

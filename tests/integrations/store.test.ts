@@ -15,7 +15,7 @@ describe("Supabase payout store", () => {
       "payouts?key=eq.": [{ status: 200, body: [row] }],
       "status_query_id=eq.": [{ status: 200, body: [] }],
       "rpc/payout_cas": [{ status: 200, body: [{ ...row, version: 2, state: "sending" }] }],
-      "payout_postings": [{ status: 201 }],
+      "rpc/settle_payout_v2": [{status:200,body:[{...row,state:"confirmed",receipt:"R",status_query_id:"q",version:3}]}],
       "payouts?state=in.": [{ status: 200, body: [row] }],
       "/rest/v1/payouts": [{ status: 201 }],
     });
@@ -27,20 +27,20 @@ describe("Supabase payout store", () => {
     expect(await s.getByStatusQuery("q-1")).toBeUndefined();
     expect(await s.create({ ...p, conversationId: "AG", statusQueryId: "q", reported: { resultCode: 0, via: "result" }, receipt: "R" })).toBe(true);
     expect((await s.update(p.key, 1, { ...p, version: 2, state: "sending" }))!.state).toBe("sending");
-    expect(await s.post([{ key: p.key, account: "estate:UR-8419", deltaCents: -1 }])).toBe(true);
+    expect((await s.settle({...p,statusQueryId:"q"},"R",NOW)).state).toBe("confirmed");
     expect((await s.list(["prepared"])).length).toBe(1);
     expect(f.calls.find((c) => c.url.includes("state=in."))!.url).toContain("state=in.(prepared)");
   });
   it("reports duplicates as false and other failures as errors", async () => {
     const dup = new SupabasePayoutStore("https://db.example", "k", fakeHttp({ "/rest/v1/payouts": [{ status: 409 }], payout_postings: [{ status: 409 }], "rpc/payout_cas": [{ status: 200, body: [] }] }).http);
     expect(await dup.create({ key: "k", claimId: "c", amountCents: 100, msisdn: "254712345412", remarks: "", state: "prepared", version: 1, events: [] })).toBe(false);
-    expect(await dup.post([{ key: "k", account: "a", deltaCents: 1 }])).toBe(false);
+    await expect(dup.settle({...row,reported:undefined,receipt:undefined,claimId:"c",amountCents:100,state:"submitted",statusQueryId:"q"},"R",NOW)).rejects.toThrow(/Atomic/);
     expect(await dup.update("k", 1, { key: "k", claimId: "c", amountCents: 100, msisdn: "254712345412", remarks: "", state: "sending", version: 2, events: [] })).toBeUndefined();
     const bad = new SupabasePayoutStore("https://db.example", "k", fakeHttp({ "/rest/v1/": [{ status: 500 }] }).http);
     await expect(bad.get("k")).rejects.toThrow(/read failed/);
     await expect(bad.create({ key: "k", claimId: "c", amountCents: 100, msisdn: "x", remarks: "", state: "prepared", version: 1, events: [] })).rejects.toThrow(/insert failed/);
     await expect(bad.update("k", 1, { key: "k", claimId: "c", amountCents: 100, msisdn: "x", remarks: "", state: "sending", version: 2, events: [] })).rejects.toThrow(/update failed/);
-    await expect(bad.post([])).rejects.toThrow(/Ledger insert failed/);
+    await expect(bad.settle({...row,reported:undefined,receipt:undefined,claimId:"c",amountCents:100,state:"submitted",statusQueryId:"q"},"R",NOW)).rejects.toThrow(/Atomic/);
     await expect(bad.list(["prepared"])).rejects.toThrow(/list failed/);
     const unreadable = new SupabasePayoutStore("https://db.example", "k", fakeHttp({ "/rest/v1/": ["badjson"] }).http);
     await expect(unreadable.get("k")).rejects.toThrow();
@@ -108,3 +108,4 @@ describe("default HTTP client", () => {
     expect(await res.json()).toEqual({ ok: true });
   });
 });
+

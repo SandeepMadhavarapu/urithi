@@ -269,6 +269,10 @@ export const swahili: Readonly<Record<string, string>> = {
   "Synthetic test cases across ten backend suites. One found a real ledger bug, now fixed.":
     "Kesi za majaribio za kubuni katika makundi kumi ya mfumo. Moja iligundua hitilafu halisi ya leja, sasa imerekebishwa.",
   "10 million case test kit": "Kifaa cha majaribio cha kesi milioni 10",
+  "20,000,000": "20,000,000",
+  "Simulated payout settlements across 20 failure patterns. Every one was paid exactly once or sent to a person.":
+    "Malipo ya kuigwa katika aina 20 za hitilafu. Kila moja lililipwa mara moja tu au likapelekwa kwa mhudumu.",
+  "20 million settlement kit": "Kifaa cha majaribio ya malipo milioni 20",
   "15 of 15": "15 kati ya 15",
   "Deliberate bugs caught by targeted tests.":
     "Hitilafu zilizowekwa kimakusudi na kugunduliwa na majaribio maalum.",
@@ -276,8 +280,8 @@ export const swahili: Readonly<Record<string, string>> = {
     "Hali za mfumo wa malipo; mabadiliko yote 69 kati ya hali yalikaguliwa.",
   "Family splits computed to the exact cent.":
     "Migao ya familia iliyokokotolewa kwa usahihi hadi senti ya mwisho.",
-  "Automated tests (10 on a real Postgres), with 100% coverage of the payout and integration code, plus 12 end-to-end browser tests.":
-    "Majaribio ya kiotomatiki (10 kwenye hifadhidata halisi ya Postgres), yakifunika 100% ya msimbo wa malipo na miunganisho, pamoja na majaribio 12 ya mchakato mzima kwenye kivinjari.",
+  "Automated tests (13 on a real Postgres), with 100% coverage of the payout and integration code, plus 12 end-to-end browser tests.":
+    "Majaribio ya kiotomatiki (13 kwenye hifadhidata halisi ya Postgres), yakifunika 100% ya msimbo wa malipo na miunganisho, pamoja na majaribio 12 ya mchakato mzima kwenye kivinjari.",
   "Times the server was killed mid-payout, at every step, then recovered: never paid twice.":
     "Mara ambazo seva ilizimwa katikati ya malipo, katika kila hatua, kisha ikarejea: hakuna malipo yaliyotumwa mara mbili.",
   "Server errors when 10,000 duplicate payment callbacks raced on a real Postgres database. The first run found 7,999; fixed.":

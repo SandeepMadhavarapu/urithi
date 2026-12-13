@@ -55,11 +55,15 @@ async function seed() {
     const vals = [];
     for (let i = start; i < Math.min(N, start + 500); i++) {
       const b = vals.length;
-      rows.push(`($${b + 1}, $${b + 2}, ${AMOUNT}, $${b + 3}, 'Estate payout', 'submitted', 3, $${b + 4}, $${b + 5}::jsonb)`);
-      vals.push(key(i), `LOAD-${i}`, `2547${String(10_000_000 + i).slice(-8)}`, qid(i), events(i));
+      rows.push(`($${b + 1}, $${b + 2}, ${AMOUNT}, $${b + 3}, 'Estate payout', 'prepared', 1, $${b + 4}::jsonb)`);
+      vals.push(key(i), `LOAD-${i}`, `2547${String(10_000_000 + i).slice(-8)}`, events(i));
     }
-    await pool.query(`insert into public.payouts (key, claim_id, amount_cents, msisdn, remarks, state, version, status_query_id, events) values ${rows.join(",")}`, vals);
+    // The database only accepts new instructions as "prepared"; then move them to "sent, awaiting status" as the
+    // admin role (the application role has no direct UPDATE on payouts).
+    await pool.query(`insert into public.payouts (key, claim_id, amount_cents, msisdn, remarks, state, version, events) values ${rows.join(",")}`, vals);
   }
+  await pool.query(`update public.payouts set state = 'submitted', version = 3, status_query_id = 'q-load-' || substr(key, 13)
+                    where key like 'payout-LOAD-%'`);
 }
 
 const body = (i) =>

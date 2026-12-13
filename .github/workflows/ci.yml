@@ -52,10 +52,11 @@ jobs:
           node-version: "20"
           cache: "npm"
       - run: npm ci
-      - name: Apply the payouts migration
+      - name: Apply the payouts migrations
         run: |
-          psql "$TEST_DATABASE_URL" -v ON_ERROR_STOP=1 -c "create role anon nologin; create role authenticated nologin;"
+          psql "$TEST_DATABASE_URL" -v ON_ERROR_STOP=1 -c "create role anon nologin; create role authenticated nologin; create role service_role nologin;"
           psql "$TEST_DATABASE_URL" -v ON_ERROR_STOP=1 -f supabase/migrations/20261212000001_payouts.sql
+          psql "$TEST_DATABASE_URL" -v ON_ERROR_STOP=1 -f supabase/migrations/20261213000001_atomic.sql
       - name: Postgres store tests + 100% coverage
         run: npm run test:pg
 

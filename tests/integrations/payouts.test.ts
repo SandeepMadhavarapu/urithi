@@ -107,7 +107,7 @@ describe("a callback is a claim, the status check is proof", () => {
     expect(store.postings.reduce((s, e) => s + e.deltaCents, 0)).toBe(0);
     // Replays change nothing and never post twice.
     expect((await recordStatusResult(store, status("q-1", DONE), NOW))!.state).toBe("confirmed");
-    expect(await store.post([{ key: INS.key, account: "estate:UR-8419", deltaCents: -1 }])).toBe(false);
+    await expect(store.settle(done!, "OTHER", NOW)).rejects.toThrow(PayoutConflictError);
     const dup = await recordProviderReport(store, result(0, { TransactionAmount: 18450, TransactionReceipt: "SBX8419K2Q" }), "result", NOW);
     expect(dup).toMatchObject({ needsStatusQuery: false });
     expect(dup.payout!.state).toBe("confirmed");
@@ -202,15 +202,16 @@ describe("a callback is a claim, the status check is proof", () => {
     expect(r.payout!.state).toBe("refused");
   });
 
-  it("falls back to the provider's transaction id when no receipt parameter is given", async () => {
+  it("keeps a callback transaction ID but requires independent status receipt evidence", async () => {
     const { store } = await sent();
     const raw = parseResultCallback({ Result: { ResultCode: 0, OriginatorConversationID: INS.key, TransactionID: "TXID123" } })!;
     expect((await recordProviderReport(store, raw, "result", NOW)).payout!.reported!.receipt).toBe("TXID123");
     await toStatus(store);
     const bare = parseResultCallback({ Result: { ResultCode: 0, OriginatorConversationID: "q-1", ResultParameters: { ResultParameter: [{ Key: "TransactionStatus", Value: "Completed" }, { Key: "Amount", Value: "18450" }] } } })!;
     const done = await recordStatusResult(store, bare, NOW);
-    expect(done!.state).toBe("confirmed");
-    expect(done!.events.at(-1)!.detail).toBe("Paid. Receipt on file");
+    expect(done!.state).toBe("review");
+    expect(done!.events.at(-1)!.action).toBe("missing_evidence");
+    expect(store.postings).toHaveLength(0);
     const b = await sent();
     const bare2 = parseResultCallback({ Result: { ResultCode: 0, OriginatorConversationID: INS.key } })!;
     expect((await recordProviderReport(b.store, bare2, "result", NOW)).payout!.events.at(-1)!.detail).toBe("Provider reported success. Unverified until the status check.");
@@ -229,13 +230,13 @@ describe("crash between the ledger write and the state change", () => {
   it("an interrupted ledger write leaves the payout unconfirmed, and the replayed status result confirms it with one balanced pair", async () => {
     const { store } = await sent();
     await toStatus(store);
-    const post = store.post.bind(store);
-    store.post = async () => {
+    const post = store.settle.bind(store);
+    store.settle = async () => {
       throw new Error("synthetic write interruption");
     };
     await expect(recordStatusResult(store, status("q-1", DONE), NOW)).rejects.toThrow("synthetic write interruption");
     expect((await store.get(INS.key))!.state).not.toBe("confirmed");
-    store.post = post;
+    store.settle = post;
     const replay = await recordStatusResult(store, status("q-1", DONE), NOW + 1);
     expect(replay!.state).toBe("confirmed");
     expect(store.postings).toHaveLength(2);
@@ -278,5 +279,67 @@ describe("withConflictRetry", () => {
     n = 0;
     await expect(withConflictRetry(async () => { n++; throw new Error("db down"); })).rejects.toThrow("db down");
     expect(n).toBe(1);
+  });
+});
+
+describe("atomic settlement (memory store)", () => {
+  it("refuses a stale or wrong-state settlement and a replay with another receipt", async () => {
+    const { store } = await sent();
+    const asked = await toStatus(store);
+    const { PayoutConflictError } = await import("@/lib/payouts/service");
+    await expect(store.settle({ ...asked, version: asked.version - 1 }, "SBX8419K2Q", NOW)).rejects.toThrow(PayoutConflictError); // stale version
+    const done = (await recordStatusResult(store, status("q-1", DONE), NOW))!;
+    expect(done.state).toBe("confirmed");
+    await expect(store.settle(done, "SBXOTHER00", NOW)).rejects.toThrow(/Stale settlement/); // confirmed under another receipt
+    expect(store.postings).toHaveLength(2);
+  });
+
+  it("refuses to settle over partial or altered ledger entries; a person must reconcile them", async () => {
+    for (const damage of ["partial", "altered"] as const) {
+      const { store } = await sent();
+      await toStatus(store);
+      const done = (await recordStatusResult(store, status("q-1", DONE), NOW))!;
+      if (damage === "partial") store.postings.pop();
+      else store.postings[0]!.deltaCents -= 100;
+      await expect(store.settle(done, "SBX8419K2Q", NOW + 1)).rejects.toThrow(/Ledger mismatch/);
+    }
+  });
+
+  it("an exact replay restores a missing pair; a contradicting one goes to review, never dropped", async () => {
+    const { store } = await sent();
+    await toStatus(store);
+    await recordStatusResult(store, status("q-1", DONE), NOW);
+    store.postings.length = 0; // a pair lost after confirmation
+    expect((await recordStatusResult(store, status("q-1", DONE), NOW + 1))!.state).toBe("confirmed");
+    expect(store.postings.reduce((s, e) => s + e.deltaCents, 0)).toBe(0);
+    expect(store.postings).toHaveLength(2);
+    const later = await recordStatusResult(store, status("q-1", { ...DONE, Amount: "18451" }), NOW + 2);
+    expect(later!.state).toBe("review");
+    expect(later!.events.at(-1)!.action).toBe("contradicting_status");
+    expect(store.postings).toHaveLength(2); // the money record is untouched
+  });
+
+  it("treats fractional or oddly written amounts as not matching", async () => {
+    for (const Amount of ["18450.5", "18,450", " 18450", "1.845e4"]) {
+      const { store } = await sent();
+      await toStatus(store);
+      expect((await recordStatusResult(store, status("q-1", { ...DONE, Amount }), NOW))!.state).toBe("review");
+      expect(store.postings).toHaveLength(0);
+    }
+  });
+});
+
+describe("uniqueness guards (memory store, mirroring the database's unique columns)", () => {
+  it("refuses a status query or receipt already owned by another payout", async () => {
+    const { store } = await sent();
+    await toStatus(store, "q-shared");
+    const other = { ...INS, key: "payout-UR-8420-a", msisdn: "254712345420" };
+    await preparePayout(store, "UR-8420", other, NOW);
+    const o = await sendPayout(store, other.key, async () => accepted, NOW);
+    expect(await store.update(other.key, o.version, { ...o, version: o.version + 1, statusQueryId: "q-shared" })).toBeUndefined();
+    await recordStatusResult(store, status("q-shared", DONE), NOW); // first payout takes receipt SBX8419K2Q
+    const asked = await recordStatusRequested(store, other.key, "q-other", NOW);
+    const { PayoutConflictError } = await import("@/lib/payouts/service");
+    await expect(store.settle(asked, "SBX8419K2Q", NOW)).rejects.toThrow(PayoutConflictError);
   });
 });
