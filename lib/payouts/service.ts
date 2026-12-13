@@ -167,9 +167,58 @@ export async function recordStatusResult(store: PayoutStore, r: ProviderResult, 
   return cas(store, p, step(p, "review", now, "unresolved", "Status check did not confirm a completed payment. A person must check before anything else is sent."));
 }
 
-/** What the reconciler should look at: sent-but-unknown payouts with no status query yet. */
-export async function payoutsNeedingStatus(store: PayoutStore): Promise<Payout[]> {
-  return (await store.list(["sending", "submitted", "uncertain", "result_reported"])).filter((p) => !p.statusQueryId);
+/** When this payout last changed, or last asked for a status check. */
+const lastAt = (p: Payout, action?: string) => (action ? p.events.filter((e) => e.action === action) : p.events).at(-1)!.at;
+
+/**
+ * What the reconciler should look at: sent-but-unknown payouts. Without `now`, those with no status query yet.
+ * With `now`, also those whose status query went unanswered for `retryAfterMs` (a lost answer must not strand a
+ * payout; asking again is harmless because a status query moves no money).
+ */
+export async function payoutsNeedingStatus(store: PayoutStore, now?: number, retryAfterMs = 10 * 60_000): Promise<Payout[]> {
+  const open = await store.list(["sending", "submitted", "uncertain", "result_reported"]);
+  if (now === undefined) return open.filter((p) => !p.statusQueryId);
+  return open.filter((p) => !p.statusQueryId || now - lastAt(p, "status_requested") >= retryAfterMs);
+}
+
+export type ReconcileDeps = {
+  /** The provider send, exactly as given to sendPayout. */
+  send: (ins: PayoutInstruction) => Promise<SubmitOutcome>;
+  /** Ask the provider for the status of a payout; returns the query id its answer will carry. */
+  requestStatus: (p: Payout) => Promise<{ kind: "requested"; queryId: string } | { kind: "failed"; reason: string }>;
+};
+
+export type ReconcileOptions = { dispatchAfterMs?: number; statusAfterMs?: number; retryAfterMs?: number };
+
+/**
+ * One reconciliation pass, run on a schedule and after every restart. It never resends money:
+ *  - a "prepared" payout older than dispatchAfterMs was saved but never handed over (a crash right after the
+ *    outbox write); sending it now is its first and only send, guarded by the same compare-and-set;
+ *  - a payout whose outcome is unknown gets a status check: at once if it is uncertain or reported, after
+ *    statusAfterMs if it is still waiting for its callback; an unanswered check is repeated after retryAfterMs.
+ */
+export async function reconcilePayouts(store: PayoutStore, deps: ReconcileDeps, now: number, opts: ReconcileOptions = {}) {
+  const dispatchAfter = opts.dispatchAfterMs ?? 60_000;
+  const statusAfter = opts.statusAfterMs ?? 5 * 60_000;
+  const done: { key: string; outcome: string }[] = [];
+  for (const p of await store.list(["prepared"])) {
+    if (now - lastAt(p) < dispatchAfter) continue;
+    const sent = await sendPayout(store, p.key, deps.send, now);
+    done.push({ key: p.key, outcome: `dispatched:${sent.state}` });
+  }
+  for (const p of await payoutsNeedingStatus(store, now, opts.retryAfterMs)) {
+    // A queued payout gets time for its callback to arrive; an uncertain or reported one is checked at once.
+    const waitsForCallback = p.state === "submitted" || p.state === "sending";
+    if (!p.statusQueryId && waitsForCallback && now - lastAt(p) < statusAfter) continue;
+    const q = await deps.requestStatus(p);
+    if (q.kind === "requested") {
+      await recordStatusRequested(store, p.key, q.queryId, now);
+      done.push({ key: p.key, outcome: p.statusQueryId ? "status_retried" : "status_requested" });
+    } else {
+      done.push({ key: p.key, outcome: q.reason });
+    }
+  }
+  return done;
 }
 
 /** In-memory store for tests and the local demo. Not durable. */

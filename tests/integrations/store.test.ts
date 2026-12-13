@@ -83,6 +83,16 @@ describe("payout runtime", () => {
     await sendPrepared(rt, "payout-UR-8420-a", NOW);
     expect((await reconcile(rt, NOW))[0]!.outcome).toMatch(/not accepted/);
   });
+
+  it("dispatches a payout that was saved but never sent, exactly once", async () => {
+    clearTokenCache();
+    const f = fakeHttp({ ...TOKEN, b2c: [{ status: 200, body: { ConversationID: "AG_9", OriginatorConversationID: "payout-UR-8421-a", ResponseCode: "0" } }] });
+    const store = new MemoryPayoutStore();
+    const rt = { cfg: CFG, store, http: f.http, cidrs: [] };
+    await preparePayout(store, "UR-8421", { key: "payout-UR-8421-a", amountCents: 1395000, msisdn: "254712345414", remarks: "r" }, NOW);
+    expect(await reconcile(rt, NOW + 2 * 60_000)).toEqual([{ key: "payout-UR-8421-a", outcome: "dispatched:submitted" }]);
+    expect(await reconcile(rt, NOW + 3 * 60_000)).toEqual([]);
+  });
 });
 
 describe("default HTTP client", () => {
