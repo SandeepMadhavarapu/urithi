@@ -863,18 +863,22 @@ export default function Site() {
           <ul className="proof-results">
             {[
               [
+                "10,000,000",
+                "Synthetic test cases across ten backend suites. One found a real ledger bug, now fixed.",
+              ],
+              [
                 "1,228,800",
                 "Claim combinations checked by the rules engine; 208 reach staff review.",
               ],
               ["10,000", "Payout replays, with 0 double payments."],
               [
                 "10,000",
-                "Concurrent histories, 30,000 database reservations, no double reservation.",
+                "Reservation histories, 30,000 database reservations, no double reservation.",
               ],
               ["15 of 15", "Deliberate bugs caught by targeted tests."],
               ["22", "Payout model states, with all 69 transitions checked."],
               ["2,048", "Family splits computed to the exact cent."],
-              ["161", "Automated tests at 100% code coverage, plus 12 end-to-end browser tests."],
+              ["164", "Automated tests, with 100% coverage of the payout and integration code, plus 12 end-to-end browser tests."],
             ].map(([figure, caption]) => (
               <li key={caption}>
                 <Tag>{t("Lab result")}</Tag>
@@ -888,6 +892,7 @@ export default function Site() {
             <a href="https://github.com/SandeepMadhavarapu/urithi">{t("Run it yourself.")}</a>
           </p>
           <nav className="proof-evidence" aria-label={t("Evidence")}>
+            <a href="https://github.com/SandeepMadhavarapu/urithi/blob/main/labs/backend-10m/README.md">{t("10 million case test kit")}</a>
             <a href="https://github.com/SandeepMadhavarapu/urithi/blob/main/labs/security/README.md">{t("Security lab report")}</a>
             <a href="https://github.com/SandeepMadhavarapu/urithi/blob/main/labs/family/README.md">{t("Family lab report")}</a>
             <a href="https://github.com/SandeepMadhavarapu/urithi/blob/main/tests/integrations/recorded/sandbox-2026-12-12.json">{t("Recorded Daraja sandbox callbacks")}</a>

@@ -263,8 +263,12 @@ export const swahili: Readonly<Record<string, string>> = {
     "Michanganyiko ya hali za maombi iliyokaguliwa na mfumo; 208 zinafika kwa wahudumu.",
   "Payout replays, with 0 double payments.":
     "Majaribio ya kurudia malipo; hakuna malipo yaliyotumwa mara mbili (0).",
-  "Concurrent histories, 30,000 database reservations, no double reservation.":
-    "Majaribio ya michakato ya wakati mmoja; nafasi 30,000 zilitengwa kwenye hifadhidata, hakuna iliyotengwa mara mbili.",
+  "Reservation histories, 30,000 database reservations, no double reservation.":
+    "Historia za utengaji; nafasi 30,000 zilitengwa kwenye hifadhidata, hakuna iliyotengwa mara mbili.",
+  "10,000,000": "10,000,000",
+  "Synthetic test cases across ten backend suites. One found a real ledger bug, now fixed.":
+    "Kesi za majaribio za kubuni katika makundi kumi ya mfumo. Moja iligundua hitilafu halisi ya leja, sasa imerekebishwa.",
+  "10 million case test kit": "Kifaa cha majaribio cha kesi milioni 10",
   "15 of 15": "15 kati ya 15",
   "Deliberate bugs caught by targeted tests.":
     "Hitilafu zilizowekwa kimakusudi na kugunduliwa na majaribio maalum.",
@@ -272,8 +276,8 @@ export const swahili: Readonly<Record<string, string>> = {
     "Hali za mfumo wa malipo; mabadiliko yote 69 kati ya hali yalikaguliwa.",
   "Family splits computed to the exact cent.":
     "Migao ya familia iliyokokotolewa kwa usahihi hadi senti ya mwisho.",
-  "Automated tests at 100% code coverage, plus 12 end-to-end browser tests.":
-    "Majaribio ya kiotomatiki yaliyofunika 100% ya msimbo, pamoja na majaribio 12 ya mchakato mzima kwenye kivinjari.",
+  "Automated tests, with 100% coverage of the payout and integration code, plus 12 end-to-end browser tests.":
+    "Majaribio ya kiotomatiki, yakifunika 100% ya msimbo wa malipo na miunganisho, pamoja na majaribio 12 ya mchakato mzima kwenye kivinjari.",
   "Lab result": "Matokeo ya jaribio",
   "Every number comes from an open test suite.":
     "Kila takwimu imetokana na majaribio yaliyo wazi kwa umma.",

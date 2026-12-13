@@ -1,0 +1,31 @@
+<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1"><title>Urithi / Backend evidence</title><style>body{font:16px/1.55 system-ui;color:#143a35;background:#faf9f3;margin:5% auto;padding:0 3%;max-width:1020px}h1{font:clamp(34px,5vw,68px)/1.06 Georgia;margin:22px 0}aside{background:#ffe3d6;border-left:5px solid #ac3917;padding:18px;margin:24px 0;color:#6c2612}table{border-collapse:collapse;font-size:14px;width:100%}td,th{border-bottom:1px solid #ccd6ce;padding:12px 6px;text-align:left}th{background:#124b42;color:white}td:last-child{max-width:340px;overflow-wrap:anywhere}pre{white-space:pre-wrap;font-size:13px}</style>
+<b>URITHI &nbsp; / &nbsp; ENGINEERING REVIEW &nbsp; / &nbsp; 80956b1</b>
+<h1>10 million synthetic cases passed.<br>The recovery check passes after a fix.</h1>
+Ten suites, one million iterations each. Node 24.19.0. Separate repository run of 158 unit tests passed. No live funds or provider connections.
+<aside><b>Found and fixed &nbsp; / &nbsp; Interrupted ledger write</b><p>The first run of this kit found a real bug: in the payout service, a successful status result persisted confirmation before the ledger write, so an interruption between the two left a confirmed payout with zero postings, and replaying the result changed nothing. No duplicate transfer was observed. Fix (commit 7bebfb6): the two ledger entries, which the store accepts once per key, are written before the confirmation, and a replayed result re-applies them to repair an already-confirmed payout. <code>node recovery.cjs</code> now reports 2 balanced entries, and the 1,000,000-case payout suite gives the same counts as before.</p>
+<b>Recommended change</b> Commit confirmation and the balanced pair in one database transaction with unique posting keys. Check for inconsistent historical rows, reconcile them against authoritative evidence and never resend funds as a repair. Require the same test to pass after restart against a disposable database before any pilot.</aside>
+<table><tr><th>Test scope</th><th>Passed</th><th>Outcome counts</th></tr><tr><td><b>Rules</b><br>Balance bands and routing by last activity</td><td>1,000,000</td><td>legacy 250,000 &middot; le_30k 97,826 &middot; 30k_to_200k 554,348 &middot; gt_200k 97,826</td></tr><tr><td><b>Identity</b><br>Simulated face and death record outcomes</td><td>1,000,000</td><td>match-matched 250,000 &middot; no_match-matched 250,000 &middot; match-mismatch 250,000 &middot; no_match-mismatch 250,000</td></tr><tr><td><b>Claims</b><br>SIM timing, objections, early close, approvals and limits</td><td>1,000,000</td><td>lowScore 125,000 &middot; on_hold 125,000 &middot; routed_in_person 125,000 &middot; objection 125,000 &middot; early 125,000 &middot; duplicateStaff 125,000 &middot; approved 250,000</td></tr><tr><td><b>Family</b><br>Proposed split or nomination with a fixed child share</td><td>1,000,000</td><td>split 500,000 &middot; nominate 500,000</td></tr><tr><td><b>Daraja</b><br>B2C request construction and fractional rejection</td><td>1,000,000</td><td>fractionRejected 100,000 &middot; built 900,000</td></tr><tr><td><b>Payouts</b><br>In-memory send, callback, status mismatch and replay</td><td>1,000,000</td><td>confirmed 500,000 &middot; review 500,000</td></tr><tr><td><b>Storage</b><br>Mocked PostgREST compare-and-set request and mapping</td><td>1,000,000</td><td>mapped 500,000 &middot; stale 500,000</td></tr><tr><td><b>Documents</b><br>Header and token screening plus text normalization</td><td>1,000,000</td><td>header 250,000 &middot; token 250,000 &middot; unknown 250,000 &middot; mismatch 250,000</td></tr><tr><td><b>Audit</b><br>Single-event hash verification and altered details</td><td>1,000,000</td><td>valid 500,000 &middot; alteredRejected 500,000</td></tr><tr><td><b>Vault</b><br>Envelope round trips including 100,000 altered tags</td><td>1,000,000</td><td>alteredRejected 100,000 &middot; roundtrip 900,000</td></tr></table><p>Repeated templates vary case inputs. These counts do not represent unique real people or concurrent requests. Storage responses were scripted. The family lab checks proposals separately from the main service. See README.md for boundaries.</p><h2>Additional lab runs</h2><pre>PASS | dual approval positive control and 54 negative decisions
+PASS | 1228800 pre-review combinations | 208 eligible for review
+PASS | signed receipts, trusted head, order, truncation, key and integrity checks
+PASS | issuer binding, revocation, expiry, evidence completeness, notice and SIM holds
+PASS | 8 worker connections, 64 attempts, 1 reservation, 63 repeats
+PASS | balanced journal and late dispute escalation
+PASS | competing case, reopen, no re-send, signed reconciliation, 10000 replays, 1 simulated settlement
+PASS | pre-dispatch revocation, objection, stale evidence and failure require review
+PASS | abstract model: 22 states, 69 edges, 12 assertions per edge
+PASS | 15 of 15 selected gate mutations detected by 25 targeted scenarios
+PASS | 33 Merkle proofs, wrong leaves, rollback and divergent signed branch checked
+PASS | persistent dispute gate before reservation and between reservation and dispatch
+PASS | child process exit during transaction and after commit, state restored
+PASS | separate local witness process, pinned public key and rollback rejection
+PASS | 10000 histories, 30000 SQLite reservation operations, 151 histories with observed overlap
+
+PASS | Grace, split, nomination, dissent, changed roster, missing relative, fresh consent
+PASS | minors, guardian assignment, two households, no minor, cent mismatch, fractional input
+PASS | 2048 synthetic cent allocations across both routing modes
+PASS | signed replay, role separation, reordering protection and changed nominee
+PASS | signed SQLite replay, stale writer, duplicate estate, restart, delayed results, balanced entries and disputed partial distribution
+PASS | protected amount floor, no age promotion, withdrawal reset, missing-person linkage, independent disposition, remaining open ticket
+PASS | 192 mixed-result histories with all three sends outstanding, 576 exact result repeats, shared reference and no child route
+PASS | embedded UI event wiring: seven cases, nominee, approvals, objection, referral, resolution, added relative
+</pre>

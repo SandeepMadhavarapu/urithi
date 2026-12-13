@@ -1,0 +1,15 @@
+{
+  "name": "claims",
+  "n": 1000000,
+  "counts": {
+    "lowScore": 125000,
+    "on_hold": 125000,
+    "routed_in_person": 125000,
+    "objection": 125000,
+    "early": 125000,
+    "duplicateStaff": 125000,
+    "approved": 250000
+  },
+  "seconds": 51.094,
+  "node": "v22.23.5"
+}

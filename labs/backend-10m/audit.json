@@ -1,0 +1,10 @@
+{
+  "name": "audit",
+  "n": 1000000,
+  "counts": {
+    "valid": 500000,
+    "alteredRejected": 500000
+  },
+  "seconds": 46.816,
+  "node": "v22.23.5"
+}

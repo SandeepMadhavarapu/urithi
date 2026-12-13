@@ -20,5 +20,5 @@
     }
   },
   "include": ["next-env.d.ts", "**/*.ts", "**/*.tsx", ".next/types/**/*.ts"],
-  "exclude": ["site", "node_modules", "supabase/functions"]
+  "exclude": ["site", "labs/backend-10m", "node_modules", "supabase/functions"]
 }

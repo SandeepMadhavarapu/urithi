@@ -1,0 +1,10 @@
+PASS | Grace, split, nomination, dissent, changed roster, missing relative, fresh consent
+PASS | minors, guardian assignment, two households, no minor, cent mismatch, fractional input
+PASS | 2048 synthetic cent allocations across both routing modes
+PASS | signed replay, role separation, reordering protection and changed nominee
+PASS | signed SQLite replay, stale writer, duplicate estate, restart, delayed results, balanced entries and disputed partial distribution
+PASS | protected amount floor, no age promotion, withdrawal reset, missing-person linkage, independent disposition, remaining open ticket
+PASS | 192 mixed-result histories with all three sends outstanding, 576 exact result repeats, shared reference and no child route
+PASS | embedded UI event wiring: seven cases, nominee, approvals, objection, referral, resolution, added relative
+
+Additional local Edge headless smoke test: story, restore and household selector passed at requested window widths of 390 and 1300. No external systems tested.

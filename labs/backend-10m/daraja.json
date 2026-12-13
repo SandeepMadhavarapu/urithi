@@ -1,0 +1,10 @@
+{
+  "name": "daraja",
+  "n": 1000000,
+  "counts": {
+    "fractionRejected": 100000,
+    "built": 900000
+  },
+  "seconds": 1.911,
+  "node": "v22.23.5"
+}

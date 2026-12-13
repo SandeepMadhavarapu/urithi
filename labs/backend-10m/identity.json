@@ -1,0 +1,12 @@
+{
+  "name": "identity",
+  "n": 1000000,
+  "counts": {
+    "match-matched": 250000,
+    "no_match-matched": 250000,
+    "match-mismatch": 250000,
+    "no_match-mismatch": 250000
+  },
+  "seconds": 1.347,
+  "node": "v22.23.5"
+}

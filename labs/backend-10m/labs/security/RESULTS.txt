@@ -1,0 +1,15 @@
+PASS | dual approval positive control and 54 negative decisions
+PASS | 1228800 pre-review combinations | 208 eligible for review
+PASS | signed receipts, trusted head, order, truncation, key and integrity checks
+PASS | issuer binding, revocation, expiry, evidence completeness, notice and SIM holds
+PASS | 8 worker connections, 64 attempts, 1 reservation, 63 repeats
+PASS | balanced journal and late dispute escalation
+PASS | competing case, reopen, no re-send, signed reconciliation, 10000 replays, 1 simulated settlement
+PASS | pre-dispatch revocation, objection, stale evidence and failure require review
+PASS | abstract model: 22 states, 69 edges, 12 assertions per edge
+PASS | 15 of 15 selected gate mutations detected by 25 targeted scenarios
+PASS | 33 Merkle proofs, wrong leaves, rollback and divergent signed branch checked
+PASS | persistent dispute gate before reservation and between reservation and dispatch
+PASS | child process exit during transaction and after commit, state restored
+PASS | separate local witness process, pinned public key and rollback rejection
+PASS | 10000 histories, 30000 SQLite reservation operations, 155 histories with observed overlap

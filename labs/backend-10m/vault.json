@@ -1,0 +1,10 @@
+{
+  "name": "vault",
+  "n": 1000000,
+  "counts": {
+    "alteredRejected": 100000,
+    "roundtrip": 900000
+  },
+  "seconds": 40.119,
+  "node": "v22.23.5"
+}

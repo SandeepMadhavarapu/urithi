@@ -1,0 +1,10 @@
+{
+  "name": "family",
+  "n": 1000000,
+  "counts": {
+    "split": 500000,
+    "nominate": 500000
+  },
+  "seconds": 35.395,
+  "node": "v22.23.5"
+}
