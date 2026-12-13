@@ -276,8 +276,14 @@ export const swahili: Readonly<Record<string, string>> = {
     "Hali za mfumo wa malipo; mabadiliko yote 69 kati ya hali yalikaguliwa.",
   "Family splits computed to the exact cent.":
     "Migao ya familia iliyokokotolewa kwa usahihi hadi senti ya mwisho.",
-  "Automated tests, with 100% coverage of the payout and integration code, plus 12 end-to-end browser tests.":
-    "Majaribio ya kiotomatiki, yakifunika 100% ya msimbo wa malipo na miunganisho, pamoja na majaribio 12 ya mchakato mzima kwenye kivinjari.",
+  "Automated tests (10 on a real Postgres), with 100% coverage of the payout and integration code, plus 12 end-to-end browser tests.":
+    "Majaribio ya kiotomatiki (10 kwenye hifadhidata halisi ya Postgres), yakifunika 100% ya msimbo wa malipo na miunganisho, pamoja na majaribio 12 ya mchakato mzima kwenye kivinjari.",
+  "Times the server was killed mid-payout, at every step, then recovered: never paid twice.":
+    "Mara ambazo seva ilizimwa katikati ya malipo, katika kila hatua, kisha ikarejea: hakuna malipo yaliyotumwa mara mbili.",
+  "Server errors when 10,000 duplicate payment callbacks raced on a real Postgres database. The first run found 7,999; fixed.":
+    "Hitilafu za seva wakati arifa 10,000 za malipo zilizorudiwa zilipofika kwa wakati mmoja kwenye hifadhidata halisi ya Postgres. Jaribio la kwanza lilipata 7,999; zimerekebishwa.",
+  "Load test report": "Ripoti ya jaribio la mzigo",
+  "Data protection assessment": "Tathmini ya ulinzi wa data",
   "Lab result": "Matokeo ya jaribio",
   "Every number comes from an open test suite.":
     "Kila takwimu imetokana na majaribio yaliyo wazi kwa umma.",

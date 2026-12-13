@@ -1545,6 +1545,10 @@ time,
   grid-column: 1 / -1;
   background: var(--forest);
 }
+/* The lead result spans the row; if one result is left alone on the last row, it spans too. */
+.proof-results > li:nth-child(even):last-child {
+  grid-column: 1 / -1;
+}
 .proof-results strong {
   font-size: clamp(38px, 5.2vw, var(--section-title));
   font-weight: 600;

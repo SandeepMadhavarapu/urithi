@@ -878,7 +878,9 @@ export default function Site() {
               ["15 of 15", "Deliberate bugs caught by targeted tests."],
               ["22", "Payout model states, with all 69 transitions checked."],
               ["2,048", "Family splits computed to the exact cent."],
-              ["164", "Automated tests, with 100% coverage of the payout and integration code, plus 12 end-to-end browser tests."],
+              ["286", "Times the server was killed mid-payout, at every step, then recovered: never paid twice."],
+              ["0", "Server errors when 10,000 duplicate payment callbacks raced on a real Postgres database. The first run found 7,999; fixed."],
+              ["185", "Automated tests (10 on a real Postgres), with 100% coverage of the payout and integration code, plus 12 end-to-end browser tests."],
             ].map(([figure, caption]) => (
               <li key={caption}>
                 <Tag>{t("Lab result")}</Tag>
@@ -896,6 +898,8 @@ export default function Site() {
             <a href="https://github.com/SandeepMadhavarapu/urithi/blob/main/labs/security/README.md">{t("Security lab report")}</a>
             <a href="https://github.com/SandeepMadhavarapu/urithi/blob/main/labs/family/README.md">{t("Family lab report")}</a>
             <a href="https://github.com/SandeepMadhavarapu/urithi/blob/main/tests/integrations/recorded/sandbox-2026-12-12.json">{t("Recorded Daraja sandbox callbacks")}</a>
+            <a href="https://github.com/SandeepMadhavarapu/urithi/blob/main/docs/LOAD-TEST.md">{t("Load test report")}</a>
+            <a href="https://github.com/SandeepMadhavarapu/urithi/blob/main/docs/DPIA.md">{t("Data protection assessment")}</a>
             <a href="engine.html">{t("Full engine demo")}</a>
           </nav>
         </section>
