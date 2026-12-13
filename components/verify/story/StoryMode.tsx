@@ -153,7 +153,7 @@ function TrackerScreen({ notice, approvals, paid, kinOk, day }: { notice: "sent"
     { t: "Records verified", s: "Death record and ID matched", state: "done" },
     { t: "Family notice", s: notice === "done" ? "Ended 13 Dec · no objections" : `Day ${day} of 7 · ends 13 Dec`, state: notice === "done" ? "done" : "now" },
     { t: "Final review", s: `${approvals} of 2 staff approvals`, state: approvals >= 2 ? "done" : notice === "done" ? "now" : "todo" },
-    { t: "Paid", s: paid ? "KSh 18,450 · receipt SBX8419K2Q" : "To 07•• ••• 412 only", state: paid ? "done" : approvals >= 2 ? "now" : "todo" },
+    { t: "Paid", s: paid ? "KSh 13,950 · receipt SBX8419K2Q · Peter’s KSh 4,500 held" : "To 07•• ••• 412 only", state: paid ? "done" : approvals >= 2 ? "now" : "todo" },
   ];
   return (
     <div className="px-5 pt-5">
@@ -503,8 +503,8 @@ function Screen({ beat, p, a }: { beat: number; p: number; a: Assets | null }) {
             <p className="flex items-center gap-1.5 text-[11px] font-semibold text-ug-muted">
               <Orb size={14} /> URITHI · now
             </p>
-            <p className="text-[14px] font-semibold">KSh 18,450 sent to your registered number 07•• ••• 412.</p>
-            <p className="text-[12px] text-ug-muted">Asante. We hope this helps your family.</p>
+            <p className="text-[14px] font-semibold">KSh 13,950 sent to your registered number 07•• ••• 412.</p>
+            <p className="text-[12px] text-ug-muted">Peter’s KSh 4,500 is held safely for him.</p>
           </div>
           {beat === 14 &&
             Array.from({ length: 18 }, (_, i) => {
@@ -599,8 +599,8 @@ function ActorCard({ beat, p, a, fraudInfo }: { beat: number; p: number; a: Asse
           ))}
         </div>
         <p className="mt-3 rounded-xl bg-white/[.045] p-3 text-sm" style={{ opacity: between(p, 0.78, 0.88) }}>
-          Payout instruction: <strong>KSh 18,450</strong> → 07•• ••• 412 only
-          <span className="block text-xs tabular-nums text-ug-muted">key payout-UR-8419</span>
+          Payout instruction: <strong>KSh 13,950</strong> → 07•• ••• 412 only
+          <span className="block text-xs tabular-nums text-ug-muted">key payout-UR-8419 · KSh 4,500 held for Peter (minor)</span>
         </p>
       </div>
     );
@@ -911,7 +911,7 @@ export function StoryMode({ onTry, onStaff }: { onTry: () => void; onStaff: () =
 /** The payout moment: the school gate fades in and the amount counts up in gold. */
 function PayoutHero({ k, p }: { k: number; p: number }) {
   const ease = 1 - Math.pow(1 - p, 3);
-  const amount = Math.round(18450 * ease);
+  const amount = Math.round(13950 * ease);
   return (
     <div className="absolute inset-0 z-10 flex flex-col bg-ug-cotton" style={{ opacity: k }}>
       <div className="relative h-[44%] overflow-hidden">
@@ -920,11 +920,16 @@ function PayoutHero({ k, p }: { k: number; p: number }) {
         <div className="absolute inset-0 bg-gradient-to-b from-transparent via-transparent to-ug-cotton" />
       </div>
       <div className="relative -mt-10 flex flex-1 flex-col px-6 pb-8">
-        <p className="text-[19px] font-medium leading-snug">It’s done. Peter’s school fees are covered.</p>
+        <p className="text-[19px] font-medium leading-snug">It’s done. Baba’s money reached his family.</p>
         <p className="mt-2 text-[52px] font-semibold leading-none tracking-tight tabular-nums text-ug-gold" style={{ textShadow: `0 0 ${30 * ease}px rgba(184,146,90,.55)` }}>
           KSh {amount.toLocaleString("en-KE")}
         </p>
-        <div className="mt-5 divide-y divide-white/10 rounded-[16px] border border-white/10 bg-white/[.05] px-4 text-[13px]" style={{ opacity: Math.min(1, ease * 1.4) }}>
+        <p className="mt-1 text-[13px] text-ug-muted">sent to Grace, by family agreement</p>
+        <div className="mt-3 flex items-center justify-between rounded-[14px] border border-ug-turmeric/40 bg-[#261F15] px-4 py-2.5 text-[13px]" style={{ opacity: Math.min(1, ease * 1.4) }}>
+          <span>Peter’s share, protected for him</span>
+          <span className="font-semibold tabular-nums text-ug-gold">KSh 4,500</span>
+        </div>
+        <div className="mt-3 divide-y divide-white/10 rounded-[16px] border border-white/10 bg-white/[.05] px-4 text-[13px]" style={{ opacity: Math.min(1, ease * 1.4) }}>
           {[["From", "Josephat Kamau Mwangi"], ["To", "07•• ••• 412"], ["Receipt", "SBX8419K2Q"]].map(([a, b]) => (
             <p key={a} className="flex justify-between py-2.5">
               <span className="text-ug-muted">{a}</span>
@@ -932,7 +937,7 @@ function PayoutHero({ k, p }: { k: number; p: number }) {
             </p>
           ))}
         </div>
-        <p className="mt-8 text-center font-proverb text-[19px] italic text-ug-ink/90" style={{ opacity: Math.max(0, ease * 2 - 1) }} lang="sw">
+        <p className="mt-5 text-center font-proverb text-[19px] italic text-ug-ink/90" style={{ opacity: Math.max(0, ease * 2 - 1) }} lang="sw">
           Urithi wa baba ni amani ya familia.
         </p>
         <p className="mt-1 text-center text-[12px] text-ug-muted" style={{ opacity: Math.max(0, ease * 2 - 1) }}>
