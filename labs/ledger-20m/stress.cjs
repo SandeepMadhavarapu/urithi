@@ -16,7 +16,7 @@ async function test(i,m){
  await p.recordStatusRequested(s,key,q,t+3)
  const row=await s.get(key)
  const finish=(a=amount,b=r,id=q)=>p.recordStatusResult(s,d.parseResultCallback(b2cResult(id,0,{Amount:String(a),ReceiptNo:b,TransactionStatus:'Completed'})),t+4)
- const expected=[{key,account:'estate:case'+i,deltaCents:-100*amount},{key,account:'beneficiary:'+ins.msisdn,deltaCents:100*amount}]
+ const expected=[{key,account:'estate:case'+i,deltaCents:-100*amount},{key,account:'beneficiary:'+key,deltaCents:100*amount}]
  const reject=async fn=>{try{await fn()}catch(e){assert(e instanceof p.PayoutConflictError);return}assert.fail('expected conflict')}
  if(m===1||m===2){
   const settle=s.settle.bind(s)

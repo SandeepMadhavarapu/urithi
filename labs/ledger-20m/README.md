@@ -22,6 +22,8 @@ Changes from the original package:
   route acknowledges a persistent conflict, so the contradiction would have been dropped without a trace.
   The ledger is untouched either way.
 - `postgres-check.sql` includes the migrations by path relative to this folder.
+- Ledger accounts are pseudonymous: the beneficiary account is `beneficiary:<payout key>`, not the phone
+  number (migration `20261213000002`). `stress.cjs` and `reconcile.sql` expect that name. Rerun after the change: all checks PASS.
 - The copied application source and tests in the zip were not added: the repository is the source.
 
 The original package README follows.

@@ -884,7 +884,7 @@ export default function Site() {
               ["2,048", "Family splits computed to the exact cent."],
               ["260", "Times the server was killed mid-payout, at every step, then recovered: never paid twice."],
               ["0", "Server errors when 10,000 duplicate payment callbacks raced on a real Postgres database. The first run found 7,999; fixed."],
-              ["193", "Automated tests (13 on a real Postgres), with 100% coverage of the payout and integration code, plus 12 end-to-end browser tests."],
+              ["194", "Automated tests (14 on a real Postgres), with 100% coverage of the payout and integration code, plus 12 end-to-end browser tests."],
             ].map(([figure, caption]) => (
               <li key={caption}>
                 <Tag>{t("Lab result")}</Tag>

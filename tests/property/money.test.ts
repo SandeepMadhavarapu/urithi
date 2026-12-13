@@ -185,7 +185,10 @@ describe("payout state machine under random provider behaviour", () => {
           }
           if (store.postings.length) expect(moved).toBe(true);
           if (!moved) expect(p.state).not.toBe("confirmed");
-          for (const e of store.postings) expect(Number.isSafeInteger(e.deltaCents)).toBe(true);
+          for (const e of store.postings) {
+            expect(Number.isSafeInteger(e.deltaCents)).toBe(true);
+            expect(e.account).not.toContain(INS.msisdn.slice(3)); // the append-only ledger never holds the phone number
+          }
         }
         reached.add((await store.get(INS.key))!.state);
       }),

@@ -272,7 +272,9 @@ export class MemoryPayoutStore implements PayoutStore {
       throw new PayoutConflictError("Stale settlement");
     const pair = [
       { key: row.key, account: "estate:" + row.claimId, deltaCents: -row.amountCents },
-      { key: row.key, account: "beneficiary:" + row.msisdn, deltaCents: row.amountCents }
+      // Named by the payout key, never the phone number: the ledger is append-only, so it must hold nothing that
+      // identifies a person directly (DPA reg. 33(d)). The number lives in the payout record, which can be redacted.
+      { key: row.key, account: "beneficiary:" + row.key, deltaCents: row.amountCents }
     ];
     const found = this.postings.filter(x => x.key === row.key);
     if (found.length && (!replay || found.length !== 2 ||

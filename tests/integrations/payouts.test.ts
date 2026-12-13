@@ -102,7 +102,7 @@ describe("a callback is a claim, the status check is proof", () => {
     expect(done!.receipt).toBe("SBX8419K2Q");
     expect(store.postings).toEqual([
       { key: INS.key, account: "estate:UR-8419", deltaCents: -1845000 },
-      { key: INS.key, account: "beneficiary:254712345412", deltaCents: 1845000 },
+      { key: INS.key, account: "beneficiary:payout-UR-8419-a", deltaCents: 1845000 },
     ]);
     expect(store.postings.reduce((s, e) => s + e.deltaCents, 0)).toBe(0);
     // Replays change nothing and never post twice.

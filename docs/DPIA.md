@@ -30,7 +30,7 @@ details. Most of what a claim contains is in that category.
 | Data | Where | Why | Kept for |
 |---|---|---|---|
 | Relationship, county, balance band, month of death, document checklist | Demo: the user's browser only | Build the family's plan | Until the user erases it |
-| Claimant phone number (MSISDN) | Payout record, ledger account name | Where the money goes | Payment records: 7 years (see Retention) |
+| Claimant phone number (MSISDN) | Payout record only (never the ledger) | Where the money goes | 7 years, then redacted from the payout record (see Retention) |
 | Payout amount, state history, provider receipt | `payouts`, `payout_postings` | Prove what was paid, to whom, when | 7 years |
 | Death-record match (entry number, date) | Claim record (designed) | Confirm the death | Life of the claim, then 90 days |
 | ID-register match result | Claim record (designed) | Confirm the claimant | Life of the claim, then 90 days |
@@ -60,10 +60,13 @@ Never collected: M-PESA PINs, OTPs, cause of death, national ID numbers in plain
 - Payout remarks are capped at 100 characters and use fixed wording.
 - Synthetic data only in every test, lab and recording.
 
-**Open issue found while writing this:** ledger account names embed the phone number
-(`beneficiary:2547…`). Because the ledger is append-only, that number can't be erased with the rest of the
-claim. Fix before launch: name beneficiary accounts by a pseudonymous ID and keep the ID-to-number mapping
-in the claim record, which can be erased (reg. 33(d)).
+**Fixed (13 Dec 2026): phone numbers in the ledger.** Ledger account names used to embed the phone number
+(`beneficiary:2547…`), and because the ledger is append-only, that number could never be erased. Beneficiary
+accounts are now named by the payout key (`beneficiary:payout-UR-8419-a`), so the ledger holds nothing that
+identifies a person directly, and the number lives only in the payout record, which can be redacted (reg. 33(d)).
+The database refuses any new ledger account name containing a Kenyan mobile number
+(`payout_postings_no_phone_numbers`, migration `20261213000002`), and the property tests check every ledger row
+across 10,000 random histories.
 
 ## Retention (reg. 19)
 
@@ -71,7 +74,7 @@ in the claim record, which can be erased (reg. 33(d)).
 |---|---|---|
 | Plan data in the demo | User-controlled | Erase button, immediate |
 | Claim working data (checks, documents) | Claim closed + 90 days | Crypto-shred the file keys, delete the rows |
-| Payment records (payouts, ledger) | 7 years, subject to counsel | Delete; ledger pseudonymised (see open issue) |
+| Payment records (payouts, ledger) | 7 years, subject to counsel | Redact the number from the payout record; the ledger is already pseudonymous |
 | Audit events | Same as the record they describe | Same |
 
 A scheduled audit reviews the schedule each quarter: delete what has expired, check accuracy, and confirm
@@ -107,7 +110,7 @@ safeguards documented. The prototype's Vercel and GitHub hosting carry synthetic
 | Breach of claim documents | Low / High | ○ Envelope encryption, per-file keys, 90-day crypto-shredding |
 | Biometric template misuse | Low / High | ✔ Only a hash and scores are stored; ○ provider contract forbids reuse or training |
 | Child's data or money mishandled | Low / High | ✔ Minor's share held, not paid out; ○ guardian consent flow |
-| Phone number left in an append-only ledger | Certain / Medium | Open issue: pseudonymise ledger accounts before launch |
+| Phone number left in an append-only ledger | Was certain / Medium | ✔ Fixed: accounts named by payout key; DB constraint refuses phone numbers |
 | Tracking vulnerable users | Low / Medium | ✔ No third-party analytics in the app |
 
 ## Before any launch
@@ -116,7 +119,7 @@ safeguards documented. The prototype's Vercel and GitHub hosting carry synthetic
    (Registration Regulations, 2021).
 2. A full DPIA in the ODPC's Third Schedule template, with prior consultation if residual risk stays high (reg. 51).
 3. Counsel's view on Urithi's role (controller or processor) and on the seven-year retention.
-4. Pseudonymise ledger account names.
+4. Build the redaction job that clears the phone number from payout records when retention ends (the ledger needs no change).
 5. Biometric vendor contract: deletion, no training on customer data, and data location.
 6. A data protection policy and native-speaker review of the Kiswahili consent text.
 

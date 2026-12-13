@@ -52,7 +52,8 @@ Money moves only through the server. The browser never decides that anything is 
 
 - Daraja callbacks are unsigned by Safaricom. The path secret and IP allowlist reduce the risk but don't
   remove it, which is why callbacks never confirm money on their own.
-- Ledger account names contain the beneficiary's number. Pseudonymise before launch (see `DPIA.md`).
+- Phone numbers are kept out of the ledger (accounts named by payout key, enforced by a constraint); the
+  number in the payout record still needs a redaction job at the end of retention (see `DPIA.md`).
 - The live identity adapters are shaped like the real contracts (CAMARA SimSwap, KYC providers, session
   liveness) but have only run against simulated sources.
 - The sandbox payout is blocked by a Safaricom-side lock on the shared test initiator (result code 8006),

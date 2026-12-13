@@ -81,7 +81,7 @@ describe.skipIf(!URL)("payout store on Postgres", () => {
       const done = await store.settle(asked, "SBXPG0003", T0 + 2);
       expect(done).toMatchObject({ state: "confirmed", receipt: "SBXPG0003", version: asked.version + 1 });
       expect(await store.postings(i3.key)).toEqual([
-        { key: i3.key, account: "beneficiary:254712345403", deltaCents: 1_395_000 },
+        { key: i3.key, account: `beneficiary:${i3.key}`, deltaCents: 1_395_000 },
         { key: i3.key, account: "estate:UR-8403", deltaCents: -1_395_000 },
       ]);
       // Exact replay: no new rows. Another receipt: refused.
@@ -131,6 +131,15 @@ describe.skipIf(!URL)("payout store on Postgres", () => {
       await expect(post("payout-ghost-1", -100)).rejects.toThrow(/foreign key/);
       await preparePayout(store, "UR-8406", ins(6), T0);
       await expect(post(ins(6).key, 0)).rejects.toThrow(/check constraint/);
+    });
+
+    it("refuses a ledger account name that contains a phone number, in any common spelling", async () => {
+      await preparePayout(store, "UR-8411", ins(11), T0);
+      const post = (account: string) => pool.query("insert into public.payout_postings (key, account, delta_cents) values ($1, $2, 100)", [ins(11).key, account]);
+      for (const n of ["beneficiary:254712345411", "beneficiary:0712345411", "beneficiary:0112345411", "beneficiary:x-254112345411"]) {
+        await expect(post(n)).rejects.toThrow(/payout_postings_no_phone_numbers/);
+      }
+      await post(`beneficiary:${ins(11).key}`);
     });
 
     it("only prepared instructions can be inserted, and compare-and-set can never confirm", async () => {

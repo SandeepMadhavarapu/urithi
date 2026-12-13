@@ -1,108 +1,108 @@
 {
   "node": "v22.23.5",
-  "elapsedMs": 90529,
-  "bundleAndRunnerSHA256": "15b5fe2902ccfd61820df4c034f4c91bfe51ecf7611f7b0fd5adc0b52af59693",
+  "elapsedMs": 92257,
+  "bundleAndRunnerSHA256": "f72df4e1113e731021e91ac941967bfae44d1aa215d40a4a7f33f28a394a978c",
   "passed": 20000000,
   "suites": [
     {
       "suite": "amountMismatch",
       "passed": 1000000,
-      "seconds": 13.937243980000002
+      "seconds": 10.009618469000001
     },
     {
       "suite": "callbackReplay",
       "passed": 1000000,
-      "seconds": 7.211110369000002
+      "seconds": 7.272484512999989
     },
     {
       "suite": "changedReplay",
       "passed": 1000000,
-      "seconds": 18.303626538999996
+      "seconds": 17.960969562999992
     },
     {
       "suite": "competingSend",
       "passed": 1000000,
-      "seconds": 18.841793326
+      "seconds": 20.772891635
     },
     {
       "suite": "competingStatus",
       "passed": 1000000,
-      "seconds": 16.081896467
+      "seconds": 18.939840080000003
     },
     {
       "suite": "failureConflict",
       "passed": 1000000,
-      "seconds": 8.497151431000006
+      "seconds": 5.534843900000007
     },
     {
       "suite": "lateConflict",
       "passed": 1000000,
-      "seconds": 17.715183207000003
+      "seconds": 20.757811996999997
     },
     {
       "suite": "lostReply",
       "passed": 1000000,
-      "seconds": 23.881763965999998
+      "seconds": 28.632215535999997
     },
     {
       "suite": "missingPair",
       "passed": 1000000,
-      "seconds": 14.433772034
+      "seconds": 16.043138767
     },
     {
       "suite": "normal",
       "passed": 1000000,
-      "seconds": 16.147911392
+      "seconds": 12.573281784999999
     },
     {
       "suite": "partialPair",
       "passed": 1000000,
-      "seconds": 24.34002991
+      "seconds": 24.565536604000002
     },
     {
       "suite": "receiptCollision",
       "passed": 1000000,
-      "seconds": 23.505305891000003
+      "seconds": 24.789927592
     },
     {
       "suite": "receiptMismatch",
       "passed": 1000000,
-      "seconds": 12.238359797
+      "seconds": 9.911202463999999
     },
     {
       "suite": "reviewReplay",
       "passed": 1000000,
-      "seconds": 16.157071584
+      "seconds": 12.704294676
     },
     {
       "suite": "rollback",
       "passed": 1000000,
-      "seconds": 25.795016349999997
+      "seconds": 25.438301686
     },
     {
       "suite": "staleVersion",
       "passed": 1000000,
-      "seconds": 19.902303851
+      "seconds": 20.465422786999998
     },
     {
       "suite": "statusReplay",
       "passed": 1000000,
-      "seconds": 17.301180729
+      "seconds": 18.075205738999998
     },
     {
       "suite": "timeout",
       "passed": 1000000,
-      "seconds": 12.322131801
+      "seconds": 14.195318421999998
     },
     {
       "suite": "wrongPair",
       "passed": 1000000,
-      "seconds": 24.847694514000004
+      "seconds": 27.859919356000006
     },
     {
       "suite": "wrongQuery",
       "passed": 1000000,
-      "seconds": 14.548778581999992
+      "seconds": 16.07752898199999
     }
   ]
 }
