@@ -1,0 +1,130 @@
+{
+  "recordedAt": "2026-12-15",
+  "environment": "Daraja sandbox (sandbox.safaricom.co.ke)",
+  "shortcode": "600992",
+  "initiator": "testapi",
+  "note": "Real callbacks Safaricom posted for one B2C payout of KSh 10 to the public sandbox test MSISDN, and the TransactionStatus answer. Bodies are unedited; callback URLs, secrets and credentials are not included.",
+  "statusResult": {
+    "Result": {
+      "ResultType": 0,
+      "ResultCode": 0,
+      "ResultDesc": "The service request is processed successfully.",
+      "OriginatorConversationID": "ac7b-470b-8df7-23ab3cef38273466558",
+      "ConversationID": "AG_20261215_010010031bt9kjlbz0dg",
+      "TransactionID": "ULF1000000",
+      "ResultParameters": {
+        "ResultParameter": [
+          {
+            "Key": "DebitPartyName",
+            "Value": "600992 - Safaricom Daraja 992"
+          },
+          {
+            "Key": "CreditPartyName",
+            "Value": "254708374149 - John Doe"
+          },
+          {
+            "Key": "OriginatorConversationID",
+            "Value": "sbx-e7b43052-15ab-4570"
+          },
+          {
+            "Key": "InitiatedTime",
+            "Value": 20261215221706
+          },
+          {
+            "Key": "DebitAccountType",
+            "Value": "Utility Account"
+          },
+          {
+            "Key": "DebitPartyCharges",
+            "Value": "Fee For B2C Payment|KES|33.60"
+          },
+          {
+            "Key": "TransactionReason"
+          },
+          {
+            "Key": "ReasonType",
+            "Value": "Business Payment to Customer via API"
+          },
+          {
+            "Key": "TransactionStatus",
+            "Value": "Completed"
+          },
+          {
+            "Key": "FinalisedTime",
+            "Value": 20261215221706
+          },
+          {
+            "Key": "Amount",
+            "Value": 10.0
+          },
+          {
+            "Key": "ConversationID",
+            "Value": "AG_20261215_010010031brir38l26qt"
+          },
+          {
+            "Key": "ReceiptNo",
+            "Value": "ULF030GX4F"
+          }
+        ]
+      },
+      "ReferenceData": {
+        "ReferenceItem": {
+          "Key": "Occasion",
+          "Value": "Urithi"
+        }
+      }
+    }
+  },
+  "b2cResult": {
+    "Result": {
+      "ResultType": 0,
+      "ResultCode": 0,
+      "ResultDesc": "The service request is processed successfully.",
+      "OriginatorConversationID": "sbx-e7b43052-15ab-4570",
+      "ConversationID": "AG_20261215_010010031brir38l26qt",
+      "TransactionID": "ULF030GX4F",
+      "ResultParameters": {
+        "ResultParameter": [
+          {
+            "Key": "TransactionAmount",
+            "Value": 10
+          },
+          {
+            "Key": "TransactionReceipt",
+            "Value": "ULF030GX4F"
+          },
+          {
+            "Key": "ReceiverPartyPublicName",
+            "Value": "254708374149 - John Doe"
+          },
+          {
+            "Key": "TransactionCompletedDateTime",
+            "Value": "15.12.2026 22:17:06"
+          },
+          {
+            "Key": "B2CUtilityAccountAvailableFunds",
+            "Value": 2598158.11
+          },
+          {
+            "Key": "B2CWorkingAccountAvailableFunds",
+            "Value": 518485.9
+          },
+          {
+            "Key": "B2CRecipientIsRegisteredCustomer",
+            "Value": "Y"
+          },
+          {
+            "Key": "B2CChargesPaidAccountAvailableFunds",
+            "Value": -1980.0
+          }
+        ]
+      },
+      "ReferenceData": {
+        "ReferenceItem": {
+          "Key": "QueueTimeoutURL",
+          "Value": "https://internalsandbox.safaricom.co.ke/mpesa/b2cresults/v1/submit"
+        }
+      }
+    }
+  }
+}

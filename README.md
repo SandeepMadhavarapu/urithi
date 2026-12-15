@@ -71,6 +71,11 @@ Details, contracts and sources: [docs/INTEGRATIONS.md](docs/INTEGRATIONS.md).
 
 ### How the payout backend is tested
 
+- **Daraja sandbox, end to end (15 Dec 2026):** a KSh 10 B2C payout was accepted, its result callback
+  received, and the result confirmed by a TransactionStatus query (Completed, receipt ULF030GX4F). Safaricom's
+  real callback bodies are replayed through the engine in `tests/integrations/sandbox-replay.test.ts`. See
+  [docs/SANDBOX-RUN.md](docs/SANDBOX-RUN.md).
+
 - **Atomic settlement:** confirming a payout and writing its two ledger entries is one database
   transaction (`settle_payout_v2`), so there is no moment where money is recorded but not confirmed, or the
   reverse. It needs a receipt from the status check; an exact replay changes nothing (or restores a lost

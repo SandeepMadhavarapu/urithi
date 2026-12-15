@@ -56,5 +56,5 @@ Money moves only through the server. The browser never decides that anything is 
   number in the payout record still needs a redaction job at the end of retention (see `DPIA.md`).
 - The live identity adapters are shaped like the real contracts (CAMARA SimSwap, KYC providers, session
   liveness) but have only run against simulated sources.
-- The sandbox payout is blocked by a Safaricom-side lock on the shared test initiator (result code 8006),
-  so a full sandbox payout end to end is still pending.
+- A full sandbox payout has run end to end (15 Dec 2026, receipt ULF030GX4F, confirmed by status query;
+  see `SANDBOX-RUN.md`). Production M-PESA access has not been requested or granted.
