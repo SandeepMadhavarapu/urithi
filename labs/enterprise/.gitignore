@@ -1,0 +1,8 @@
+local/
+*.db*
+*.pem
+*.key
+.env*
+bank.cjs
+demo-export.json
+deskV2.png
