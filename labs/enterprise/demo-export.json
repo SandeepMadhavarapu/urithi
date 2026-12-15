@@ -1,0 +1,255 @@
+{
+  "synthetic": true,
+  "prev": "4d43afef1a4377c4b4c49ca42fb13913d03018daa1856e440f5e2c04581d4c58",
+  "trail": [
+    {
+      "tenant": "Acacia",
+      "seq": 1,
+      "role": "lab",
+      "action": "Case created",
+      "request": "initial",
+      "fp": "seed",
+      "prev": "",
+      "after": "85bce7d3a465c0f3eb81e2dc207ae6ffabfcc4daa380ac2bb5ec4026e8887be0",
+      "time": "2026-12-15T03:26:49.610Z",
+      "signature": "7B9e6kGcZQjp9NiC41xmSZXSywd4juU-TzwDdkZBtqT5h7gvM3YWGdRL1aSKRrLVBv06-YTPZAZfwPEb9J5gBQ"
+    },
+    {
+      "tenant": "Acacia",
+      "seq": 2,
+      "role": "Member",
+      "action": "Allow updates",
+      "request": "6544a85f-2517-4b5b-a4b6-ecb0583a539c",
+      "fp": "19097c5fe87b9fd253b09514f64b074188273915d83fd63bfe5e6e2a035c78c8",
+      "prev": "d69df9bca697224b0d87290e668ac38bf910a8d684d1bdfb328f5a172a7bc2ae",
+      "after": "0adfa9730f40eec836e5b556712af3932857a549173909e342f3ba5b2838ab5e",
+      "time": "2026-12-15T03:26:51.254Z",
+      "signature": "cNfUX5FEIaBed3b0RfLD5U3tZmahzy7lOTD5wroAyfBjoOgSz3oT_dJqtwGCCUyz8DF1UiyXBJB4ugpTYioWDQ"
+    },
+    {
+      "tenant": "Acacia",
+      "seq": 3,
+      "role": "Member",
+      "action": "Submit family plan",
+      "request": "5211fa29-40e5-4868-a6ab-78105a4662f8",
+      "fp": "f9683eaa29f29c001e3bed70dbdf3ea2fc21240497ff5306cda17c74a338632a",
+      "prev": "12c7733ce28ca0d5549353b3e2f998afcf0db4ecf8e22efd225189b0abb763fc",
+      "after": "ce2923a165d55331f43bd57f697adbf40363c9a1701a97af82bf5258a134bfde",
+      "time": "2026-12-15T03:26:51.553Z",
+      "signature": "t_kQG4X_eLz7q7aVuQh7K2FbzGifYq4WLE1QRh9shBCVwUKuA40iak8GJL8MqCauNrUz-S0YC7fIULDnATN5Bw"
+    },
+    {
+      "tenant": "Acacia",
+      "seq": 4,
+      "role": "Wanjiru",
+      "action": "Consent",
+      "request": "dade7d3a-b83b-42ac-a9ed-29d58313ffa4",
+      "fp": "bbec5244aa94b31fadfb562dd575710469a8b28d0aa9939e843f798187311f30",
+      "prev": "017db8c19794aaee69a2bea7e31c77ca769e5c935332740b30c8be15c0c66aa5",
+      "after": "3cf1b58ff676c0c482e288b9950612a85f2b93682c25e99125b34e14869e653c",
+      "time": "2026-12-15T03:26:51.857Z",
+      "signature": "ttK5530jWD64kawM78j9-fdUDSn-d6AUVdAetL5o5pJazZamWhfBPTbOhsuIHzRyWfGGpwfB7rFxKMncXglfBg"
+    },
+    {
+      "tenant": "Acacia",
+      "seq": 5,
+      "role": "Daniel",
+      "action": "Consent",
+      "request": "ffb3bfd7-2ac1-47cf-8497-9ed951b548d3",
+      "fp": "9b8fd7d39c7f4234f41918b6b75ad2dcc942f97062fa5d57ef13c708c4e654d5",
+      "prev": "c0b6d1ccca522759f31caa4fcb5d99dc9303812729bc33ad14ea246bc75d5d3a",
+      "after": "9b6581e8b8c3345538674f6463342af72ef8137a33b5d6344eee526027789a09",
+      "time": "2026-12-15T03:26:52.154Z",
+      "signature": "OaNdETlQ8oM7tLBKlW7XRAq-td2FBeTHpINPSEbNtrfM4bT1QZYeXJNLru1446ip9xJVgpcH0mP9sjtS1xl8CA"
+    },
+    {
+      "tenant": "Acacia",
+      "seq": 6,
+      "role": "Reviewer",
+      "action": "Verify evidence",
+      "request": "9a633857-3221-4333-87bd-1b95d77bbba0",
+      "fp": "511f8020fec9c53237f4ff665e4b7035fd86b11027c767f3a270279a93851664",
+      "prev": "4ac6486f4b082859672b0b94769ba18a96405c4dfa410b8f9cfd9047f67ceb9c",
+      "after": "6396dd2749ae388a5229b4689db3f9db0cfbb581b90c4960d8937b741783dedf",
+      "time": "2026-12-15T03:26:52.455Z",
+      "signature": "W-gdsiXh0SkiSuT12GWrTa2Xd8Sn8QFIgEBqgr_pgcmKObFTWNOOqY5wHxHOh2g7foHHlh4CQoicnr-0ZSD5AA"
+    },
+    {
+      "tenant": "Acacia",
+      "seq": 7,
+      "role": "Reviewer",
+      "action": "Recommend",
+      "request": "6feaf822-e46f-46f2-87cb-9cbe1d3c9979",
+      "fp": "6ff3e8d111e7c4093fe8ca32e4d79b5cb1dc93f2e396d0f25103d86815e64355",
+      "prev": "8467fef416e2d3e7477d31a70afa7bc17c48c5d255c9ae2863501c1e5764d6af",
+      "after": "9e8e5bd958ff7da4a56bc7939445e9999e257fc2b2b52fc18def675ed62c88ab",
+      "time": "2026-12-15T03:26:52.519Z",
+      "signature": "rwiwgxxJFN3zdvqi7BI4r0AWqfSo8oJPtvFYiprr5SjqX5oFLls9eE7AoBBbuB59J8cbqlSGd5RwAoLXb9QbAw"
+    },
+    {
+      "tenant": "Acacia",
+      "seq": 8,
+      "role": "Supervisor",
+      "action": "Countersign",
+      "request": "7a79e09e-fbf0-4f2f-9204-53a8f83cee91",
+      "fp": "6680a0e2d64b3ecc70896e98dd15793f49ea7f192b430659073154fa3852c920",
+      "prev": "54062542061f0133f503e9fbfdb659fed66c5d8768d6f2374b610e6fb49243e9",
+      "after": "86cc35e4cb35c9ff3d2ac38e0e38e94849fffce501befdacbf2f37b518603d8a",
+      "time": "2026-12-15T03:26:53.024Z",
+      "signature": "Wu8KJAAA312TKRXOoqr7TDbRWIFH1WgkYbbLHAkGbOgK3hxw6SR1ffdYwYwYfaccUpr5vtvbF7t8qI_yqFe1Bw"
+    },
+    {
+      "tenant": "Acacia",
+      "seq": 9,
+      "role": "Supervisor",
+      "action": "Simulate payout",
+      "request": "0a90445a-0809-408e-b53e-1a62b16527a7",
+      "fp": "54c2130167a0155ae56c877a3cdeba6f2bdaf1153db6bb6dfe110411b6867716",
+      "prev": "50fd96c013b074119cb78a0d0447c708045cc37e4a14e69ac5034e2799b21ce8",
+      "after": "53632f4694c6f009233f981433e01e34d9b596810936071ebb86394022c3404c",
+      "time": "2026-12-15T03:26:53.091Z",
+      "signature": "XZGhBbz_r_Mc_iO7TTHBeCoNMVd-GePRCGl217Kx3kKVpdU8JMveVZgvXgD2GK1yKQRXFWQdBAkAhDQRJHXkAA"
+    }
+  ],
+  "snapshot": {
+    "tenant": "Acacia",
+    "id": "UR-1001",
+    "phase": "Settled",
+    "version": 9,
+    "mode": "grace",
+    "revision": 1,
+    "opted": true,
+    "jobs": [
+      {
+        "id": "f9d437373149d3b02503b8d459db6b2712c65fc6dd4ea744950ad7c36c8a9256",
+        "channel": "email",
+        "status": "Queued",
+        "rev": 1
+      },
+      {
+        "id": "13e4753b545c46d00f6af92a1b99f054a2b1baf8bfca6d21b3cd654e778ba17e",
+        "channel": "sms",
+        "status": "Queued",
+        "rev": 1
+      },
+      {
+        "id": "5b0b65070b6acb5a8b673c5a732707dfcabc51c700836d1044e928a7dfdf85cd",
+        "channel": "print",
+        "status": "Queued",
+        "rev": 1
+      }
+    ],
+    "evidence": {
+      "payload": {
+        "scope": "Acacia/UR-1001",
+        "issuer": "lab",
+        "type": "synthetic-record",
+        "issued": 1797305209608,
+        "expires": 1805081209608,
+        "sha256": "2eff7f46fb07db5cd7e6e8761073c3ca93fde178b2e8b0a69f1e946d3f262bb5"
+      },
+      "sig": "1c-46ZxRWcylc3N5aAQZabPXovmiX3LBOPAEMD2Kzx_G3CdbuKxK3IEQ2P_rLeR5IeFI4T71nsY04-haHh4kCw"
+    },
+    "packet": [
+      "jdhjGx6KnV6KzquP",
+      "IuULrYPWR-dieWqnY6x1zTnPr-Vp7WSFFyCkJpmi48Ld-BgxvaIuTsdRfKPqA-VaeejzNh687GLmudbQYWguFjJe0mPwKLKgup-YXuEahaNHbSA",
+      "qZQ13VCQsK9V9CqDq2wizg"
+    ],
+    "Member": "uH3Scan4Y7d7LIx8Cz_yFc40P6BWKbcB4yhynSwwZswY20jdDsWct03WJjJQyGWn9An4tyTkFyNI35COTP0IDA",
+    "Wanjiru": "e0yJ3AqnUyP-G62XQ-C2QUEMifpyg-KodEsAueQZdYQ8zk3E77PfKQtxbdxntygyVrsDN5AtJWt9YXj7JaV4Dg",
+    "Daniel": "6wqqqsDIi70WzhgmuPYRLPrDxY_eJmEB7tTKvxHKPrdS8UpAJKbr1x2pqfoEknBuWoeQnX28wNFsrX_DyWfzAg",
+    "checked": "2eff7f46fb07db5cd7e6e8761073c3ca93fde178b2e8b0a69f1e946d3f262bb5",
+    "Reviewer": "UftLxoEAnBjYu4s6gvW_ZlS-9NxgCeUMur0_h7M7KfI8hWhGG7_LkQU4xvFuNJp5twcp1WDTju3U_d1XPAOmAQ",
+    "Supervisor": "rwppNuGwOV-W_ROD_5B3bwDcWjEI9fIRxP644XDrLF8pE_RaeDLD4_Hlm1yh-N3EozH9O41hR5sNXygzcoydCA",
+    "ledger": [
+      {
+        "to": "g",
+        "key": "payout-OAV637p_CnKn1cgRL-M3zl-p71rAWuKiwjWb24dG2js",
+        "amount": 13950,
+        "receipt": "RiwjWb24dG2js",
+        "accounts": [
+          "estate:UR-1001",
+          "beneficiary:payout-OAV637p_CnKn1cgRL-M3zl-p71rAWuKiwjWb24dG2js"
+        ],
+        "entries": [
+          -1395000,
+          1395000
+        ],
+        "sends": 1
+      }
+    ]
+  },
+  "designation": {
+    "scope": "Acacia/UR-1001",
+    "revision": 1,
+    "allocation": {
+      "mode": "grace",
+      "roster": [
+        {
+          "id": "g",
+          "name": "Grace",
+          "role": "Adult child",
+          "house": "A",
+          "cents": 450000,
+          "guardian": ""
+        },
+        {
+          "id": "w",
+          "name": "Wanjiru",
+          "role": "Spouse",
+          "house": "A",
+          "cents": 600000,
+          "guardian": ""
+        },
+        {
+          "id": "d",
+          "name": "Daniel",
+          "role": "Adult child",
+          "house": "A",
+          "cents": 345000,
+          "guardian": ""
+        },
+        {
+          "id": "n",
+          "name": "Peter",
+          "role": "Minor child",
+          "house": "A",
+          "cents": 450000,
+          "guardian": "w"
+        }
+      ],
+      "routes": [
+        {
+          "to": "g",
+          "cents": 1395000,
+          "for": [
+            "g",
+            "w",
+            "d"
+          ]
+        }
+      ],
+      "protected": [
+        {
+          "beneficiary": "n",
+          "cents": 450000,
+          "state": "PROTECTED",
+          "recipient": null
+        }
+      ]
+    },
+    "currency": "KES",
+    "cents": 1845000,
+    "document": "2eff7f46fb07db5cd7e6e8761073c3ca93fde178b2e8b0a69f1e946d3f262bb5",
+    "terms": "family-demo-v1"
+  },
+  "publicKeys": {
+    "Member": "-----BEGIN PUBLIC KEY-----\nMCowBQYDK2VwAyEAgIOJTVMBBO3VoXoOc/kCzCg6IJIJjasclVs2aRoWsRE=\n-----END PUBLIC KEY-----\n",
+    "Wanjiru": "-----BEGIN PUBLIC KEY-----\nMCowBQYDK2VwAyEAO0stNyHoPmK7Xgn8YQ6X5CiKrUqgGeLz+ZVOImlFiwU=\n-----END PUBLIC KEY-----\n",
+    "Daniel": "-----BEGIN PUBLIC KEY-----\nMCowBQYDK2VwAyEA60AK9QXF3mpTq/pTA7sTgYVeSE0te+KgtGpFRj7hSj4=\n-----END PUBLIC KEY-----\n",
+    "Reviewer": "-----BEGIN PUBLIC KEY-----\nMCowBQYDK2VwAyEA0HXvhNTiq41SmwHybi96LLn4nIA8VrKl+amlvH/lCB0=\n-----END PUBLIC KEY-----\n",
+    "Supervisor": "-----BEGIN PUBLIC KEY-----\nMCowBQYDK2VwAyEAenvYiKMrh9vGeaLdsEnUKBXtyBScu/8T++f2xMmPCdk=\n-----END PUBLIC KEY-----\n",
+    "Auditor": "-----BEGIN PUBLIC KEY-----\nMCowBQYDK2VwAyEAr2U+/kjAOGChf7CjPFHsFrZhnhrXfss3HA2VlBrsD5I=\n-----END PUBLIC KEY-----\n",
+    "lab": "-----BEGIN PUBLIC KEY-----\nMCowBQYDK2VwAyEA0gbfe4VfTrfxHdCygvqV9wGEALfwUuVP6RUySZedb2Q=\n-----END PUBLIC KEY-----\n"
+  }
+}

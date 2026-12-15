@@ -1,0 +1,264 @@
+/* Offline visual system. Never fetch remote fonts. */
+@font-face {
+  font-family: Geist;
+  src: url('/Geist.woff2') format('woff2');
+  font-weight: 100 900;
+}
+@font-face {
+  font-family: Newsreader;
+  src: url('/Newsreader.ttf') format('truetype');
+  font-weight: 200 800;
+  font-style: italic;
+}
+:root {
+  color-scheme: dark;
+  --night: #0e0c0a;
+  --ink: #141a17;
+  --forest: #1c2421;
+  --line: #262b28;
+  --ivory: #f2ede4;
+  --sand: #a79f92;
+  --brass: #b8925a;
+  --brass-hover: #cba772;
+  --brass-bg: #261f15;
+  --brass-text: #e5cfa8;
+  --clay: #c0614f;
+  --clay-bg: #2a1815;
+  --clay-text: #f0b6aa;
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  background: var(--night);
+  color: var(--ivory);
+  margin: 0;
+  font:
+    15px/1.5 Geist,
+    system-ui,
+    sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+.wrap {
+  width: min(1120px, 92%);
+  margin: auto;
+}
+header {
+  padding: 20px 0;
+  border-bottom: 1px solid var(--line);
+}
+header,
+footer,
+small,
+p,
+.line span,
+label {
+  color: var(--sand);
+}
+header,
+small,
+footer {
+  font-size: 14px;
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 24px;
+  color: var(--ivory);
+}
+.brand i {
+  width: 21px;
+  height: 21px;
+  border: 2px solid var(--brass);
+  border-bottom-width: 10px;
+  border-radius: 50%;
+}
+.row,
+.actions,
+.line,
+.person {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  justify-content: space-between;
+}
+.row,
+.actions {
+  flex-wrap: wrap;
+}
+.actions {
+  justify-content: start;
+  gap: 8px;
+}
+.title {
+  margin: 32px 0 24px;
+}
+h1,
+h2 {
+  font:
+    italic 450 32px/1.1 Newsreader,
+    Georgia,
+    serif;
+  margin: 0;
+}
+h1 {
+  font-size: clamp(36px, 5vw, 56px);
+  margin-top: 10px;
+}
+h2 {
+  margin-bottom: 14px;
+}
+section,
+dialog {
+  padding: 26px;
+  background: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: 22px;
+  min-width: 0;
+}
+section + section {
+  margin-top: 16px;
+}
+.grid {
+  display: grid;
+  grid-template-columns: 1.55fr 1fr;
+  gap: 16px;
+}
+.hero {
+  background: var(--forest);
+}
+.amount {
+  font-size: clamp(36px, 5vw, 56px);
+  letter-spacing: -0.045em;
+  margin: 14px 0;
+}
+.bar {
+  height: 8px;
+  background: var(--sand);
+  border-radius: 999px;
+  overflow: hidden;
+}
+.bar::before {
+  content: '';
+  display: block;
+  height: 100%;
+  width: 75.609756%;
+  background: var(--brass);
+}
+.breakdown {
+  margin-top: 14px;
+  font-size: 14px;
+}
+.accent,
+summary {
+  color: var(--brass-text);
+}
+.pill {
+  background: var(--brass-bg);
+  color: var(--brass-text);
+  padding: 5px 12px;
+  border-radius: 999px;
+  font-size: 14px;
+}
+.line,
+.person {
+  padding: 12px 0;
+  border-top: 1px solid var(--line);
+}
+.line b,
+.person div:last-child {
+  text-align: right;
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+.person small {
+  display: block;
+}
+button,
+input,
+select {
+  padding: 11px 16px;
+  background: var(--ink);
+  color: var(--ivory);
+  border: 1px solid var(--sand);
+  border-radius: 14px;
+  font: inherit;
+  max-width: 100%;
+}
+button,
+summary,
+select {
+  cursor: pointer;
+}
+.primary {
+  background: var(--brass);
+  border-color: var(--brass);
+  color: var(--night);
+  font-weight: 650;
+}
+button:hover {
+  border-color: var(--brass-hover);
+}
+.primary:hover {
+  background: var(--brass-hover);
+}
+.danger,
+#error:not(:empty) {
+  background: var(--clay-bg);
+  border: 1px solid var(--clay);
+  color: var(--clay-text);
+}
+#error:not(:empty) {
+  padding: 12px;
+  border-radius: 14px;
+}
+:focus-visible {
+  outline: 3px solid var(--brass-hover);
+  outline-offset: 4px;
+}
+input,
+select {
+  display: block;
+  width: 100%;
+  margin: 8px 0 18px;
+}
+#login {
+  max-width: 520px;
+  margin: 10vh auto;
+}
+details {
+  margin-top: 12px;
+}
+code,
+pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+footer {
+  padding: 32px 0;
+  text-align: center;
+}
+@media (max-width: 800px) {
+  .grid {
+    grid-template-columns: 1fr;
+  }
+  section {
+    padding: 18px;
+  }
+  header,
+  small,
+  footer {
+    font-size: 13px;
+  }
+  .title {
+    margin: 22px 0 18px;
+  }
+  .breakdown {
+    display: grid;
+    gap: 4px;
+  }
+  button {
+    padding-inline: 12px;
+  }
+}

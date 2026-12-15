@@ -898,6 +898,7 @@ export default function Site() {
             <a href="https://github.com/SandeepMadhavarapu/urithi">{t("Run it yourself.")}</a>
           </p>
           <nav className="proof-evidence" aria-label={t("Evidence")}>
+            <a href="https://github.com/SandeepMadhavarapu/urithi/tree/main/labs/enterprise">{t("Staff desk demo")}</a>
             <a href="https://github.com/SandeepMadhavarapu/urithi/blob/main/labs/ledger-20m/README.md">{t("20 million settlement kit")}</a>
             <a href="https://github.com/SandeepMadhavarapu/urithi/blob/main/labs/backend-10m/README.md">{t("10 million case test kit")}</a>
             <a href="https://github.com/SandeepMadhavarapu/urithi/blob/main/labs/security/README.md">{t("Security lab report")}</a>

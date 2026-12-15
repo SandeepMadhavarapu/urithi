@@ -64,7 +64,7 @@ Accounts and syncing across devices. The code and schema are in the repo, clearl
 - **Records and identity:** adapters for the death register, the national ID registry (through a
   licensed KYC provider), SIM-swap (GSMA CAMARA) and liveness, each with a simulated twin that the
   demo uses and a stated outage behaviour. See `lib/integrations/identity.ts`.
-- **Labs:** `labs/security` (V3), `labs/family` (V5: several heirs, a protected minor), `labs/backend-10m` (10 million synthetic cases across ten backend suites; run `node run.cjs --run` there) and `labs/ledger-20m` (20 million simulated settlement histories across 20 failure patterns, a SQLite crash model and a Postgres interruption check; run `node run.cjs` there).
+- **Labs:** `labs/security` (V3), `labs/family` (V5: several heirs, a protected minor), `labs/backend-10m` (10 million synthetic cases across ten backend suites; run `node run.cjs --run` there) `labs/enterprise` (staff desk: member, heirs, reviewer, supervisor and auditor take one case from family plan to simulated payout, with signed history, two-person sign-off and Peter's share locked; run `node server.mjs` there) and `labs/ledger-20m` (20 million simulated settlement histories across 20 failure patterns, a SQLite crash model and a Postgres interruption check; run `node run.cjs` there).
   Open `/labs/family.html` and `/labs/security-report.html` when running the app.
 
 Details, contracts and sources: [docs/INTEGRATIONS.md](docs/INTEGRATIONS.md).

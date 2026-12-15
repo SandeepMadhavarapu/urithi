@@ -273,6 +273,7 @@ export const swahili: Readonly<Record<string, string>> = {
   "Simulated payout settlements across 20 failure patterns. Every one was paid exactly once or sent to a person.":
     "Malipo ya kuigwa katika aina 20 za hitilafu. Kila moja lililipwa mara moja tu au likapelekwa kwa mhudumu.",
   "20 million settlement kit": "Kifaa cha majaribio ya malipo milioni 20",
+  "Staff desk demo": "Onyesho la dawati la wahudumu",
   "15 of 15": "15 kati ya 15",
   "Deliberate bugs caught by targeted tests.":
     "Hitilafu zilizowekwa kimakusudi na kugunduliwa na majaribio maalum.",
