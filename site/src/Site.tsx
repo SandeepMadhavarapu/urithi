@@ -171,12 +171,12 @@ function Hero() {
         <div className="hero-proof">
           <Icon name="shield" size={15} />
           <span>
-            {t("Payout flow tested against the Daraja sandbox · Synthetic data · Open source")}
+            {t("Payout flow tested end to end against the Daraja sandbox · Synthetic data · Open source")}
           </span>
         </div>
         <p className="hero-sandbox-note">
           {t(
-            "The sandbox accepted the test requests, but no payment completed. The payout shown here is simulated.",
+            "A sandbox payout completed end to end and was confirmed by a status check. The payout in this demo is simulated; no real money moves.",
           )}
         </p>
       </div>

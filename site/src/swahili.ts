@@ -11,8 +11,8 @@ export const swahili: Readonly<Record<string, string>> = {
   "KSh 3.2 billion": "KSh bilioni 3.2",
   "A prototype for claiming a loved one’s mobile-money balance of up to {amount} from your phone. The design aims for about 15 minutes, without a shop visit.":
     "Toleo la majaribio la kudai salio la pesa za simu la mpendwa wako, hadi {amount}, kwa kutumia simu yako. Lengo ni kutumia takriban dakika 15 bila kwenda dukani.",
-  "The sandbox accepted the test requests, but no payment completed. The payout shown here is simulated.":
-    "Mazingira ya majaribio yalikubali maombi ya majaribio, lakini hakuna malipo yaliyokamilika. Malipo yanayoonyeshwa hapa ni ya mfano.",
+  "A sandbox payout completed end to end and was confirmed by a status check. The payout in this demo is simulated; no real money moves.":
+    "Malipo ya majaribio yalikamilika kikamilifu na kuthibitishwa kwa ukaguzi wa hali. Malipo katika onyesho hili ni ya mfano; hakuna pesa halisi zinazotumwa.",
   "Claim {reference}": "Ombi {reference}",
   "Claim {reference} · Sample events": "Ombi {reference} · Matukio ya mfano",
   "{reference} · Ready for review": "{reference} · Tayari kukaguliwa",
@@ -94,8 +94,8 @@ export const swahili: Readonly<Record<string, string>> = {
   "Watch Grace’s claim": "Fuata ombi la Grace",
   "Prototype shortcut": "Njia ya mkato ya kufungua toleo la majaribio",
   "Open the prototype": "Fungua toleo la majaribio",
-  "Payout flow tested against the Daraja sandbox · Synthetic data · Open source":
-    "Mchakato wa malipo umejaribiwa kwenye mazingira ya majaribio ya Daraja · Data ya mfano · Msimbo wazi",
+  "Payout flow tested end to end against the Daraja sandbox · Synthetic data · Open source":
+    "Mchakato wa malipo umejaribiwa kikamilifu kwenye mazingira ya majaribio ya Daraja · Data ya mfano · Msimbo wazi",
   "01 / The cost of waiting": "01 / Gharama ya kusubiri",
   "M-PESA funds surrendered as unclaimed assets, as at November 2024 (UFAA).":
     "Pesa za M-PESA zilizokabidhiwa kama mali isiyodaiwa kufikia Novemba 2024 (UFAA).",
