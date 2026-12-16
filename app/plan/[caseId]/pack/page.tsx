@@ -12,7 +12,7 @@ import { getCaseById } from "@/lib/demo-store";
 function Box({ on }: { on: boolean }) {
   return (
     <span
-      className={`inline-flex h-4 w-4 items-center justify-center rounded-[3px] border-2 text-[10px] font-bold leading-none ${on ? "border-emerald-600 bg-emerald-600 text-white" : "border-urithi-900"}`}
+      className={`inline-flex h-4 w-4 items-center justify-center rounded-[3px] border-2 text-[10px] font-bold leading-none ${on ? "border-nb-sage bg-nb-sage text-nb-night" : "border-nb-brass"}`}
       aria-label={on ? "have it" : "still needed"}
     >
       {on ? "✓" : ""}
@@ -22,15 +22,15 @@ function Box({ on }: { on: boolean }) {
 
 function Row({ doc, have }: { doc: ChecklistDocument; have: boolean }) {
   return (
-    <tr className="border-t border-sand-200 align-top">
+    <tr className="border-t border-nb-line align-top">
       <td className="py-2 pr-3">
         <Box on={have} />
       </td>
       <td className="py-2 pr-3">
-        <p className="font-semibold text-urithi-950">{doc.name}</p>
-        <p className="text-xs text-urithi-600">{doc.where_to_get_it}</p>
+        <p className="font-semibold text-nb-ivory">{doc.name}</p>
+        <p className="text-xs text-nb-sand">{doc.where_to_get_it}</p>
       </td>
-      <td className="py-2 text-xs text-urithi-800">{doc.bring_as}</td>
+      <td className="py-2 text-xs text-nb-ivory">{doc.bring_as}</td>
     </tr>
   );
 }
@@ -47,7 +47,7 @@ export default function VisitPackPage() {
   if (record === undefined) return null;
   if (!record || !plan) {
     return (
-      <p className="text-sm text-urithi-600">
+      <p className="text-sm text-nb-sand">
         Plan not found on this device. <Link href="/start" className="underline">Start a new plan</Link>.
       </p>
     );
@@ -74,7 +74,7 @@ export default function VisitPackPage() {
   return (
     <div className="mx-auto max-w-3xl">
       <div className="no-print mb-6 flex flex-wrap items-center justify-between gap-3">
-        <Link href={`/plan/${record.id}`} className="inline-flex items-center gap-1.5 text-sm text-urithi-700 hover:underline">
+        <Link href={`/plan/${record.id}`} className="inline-flex items-center gap-1.5 text-sm text-nb-mist hover:underline">
           <ArrowLeft className="h-4 w-4" aria-hidden="true" /> Back to plan
         </Link>
         <button type="button" onClick={() => window.print()} className="btn-primary">
@@ -83,28 +83,28 @@ export default function VisitPackPage() {
       </div>
 
       <article className="card space-y-6 p-8 print:border-0 print:p-0 print:shadow-none">
-        <header className="flex items-start justify-between gap-4 border-b-2 border-urithi-950 pb-4">
+        <header className="flex items-start justify-between gap-4 border-b-2 border-nb-brass pb-4">
           <div>
             <p className="eyebrow">Visit pack · {office}</p>
-            <h1 className="mt-1 font-serif text-3xl text-urithi-950">{plan.path_name}</h1>
-            <p className="mt-1 text-sm text-urithi-700">
+            <h1 className="mt-1 font-display text-3xl text-nb-ivory">{plan.path_name}</h1>
+            <p className="mt-1 text-sm text-nb-mist">
               {record.account_nickname} · claimant: {record.claimant_relationship.toLowerCase()} · {record.input.county} County
             </p>
           </div>
-          <div className="text-right text-xs text-urithi-600">
-            <p className="font-serif text-lg text-urithi-950">Urithi</p>
+          <div className="text-right text-xs text-nb-sand">
+            <p className="font-display text-lg text-nb-ivory">Urithi</p>
             <p>Prepared {today}</p>
           </div>
         </header>
 
         <section className="grid grid-cols-3 gap-3 text-center print-break">
-          <div className="rounded-xl bg-sand-100 p-3">
-            <p className="text-[10px] uppercase tracking-wide text-urithi-500">Ready</p>
-            <p className="font-serif text-2xl text-urithi-950">{readiness.percent}%</p>
+          <div className="rounded-xl bg-nb-forest p-3">
+            <p className="text-[10px] uppercase tracking-wide text-nb-sand">Ready</p>
+            <p className="font-display text-2xl text-nb-ivory">{readiness.percent}%</p>
           </div>
-          <div className="rounded-xl bg-sand-100 p-3">
-            <p className="text-[10px] uppercase tracking-wide text-urithi-500">UFAA clock</p>
-            <p className="font-serif text-2xl text-urithi-950">
+          <div className="rounded-xl bg-nb-forest p-3">
+            <p className="text-[10px] uppercase tracking-wide text-nb-sand">UFAA clock</p>
+            <p className="font-display text-2xl text-nb-ivory">
               {plan.deadline_status.days_remaining === null
                 ? "Unknown"
                 : plan.deadline_status.days_remaining < 0
@@ -112,19 +112,19 @@ export default function VisitPackPage() {
                   : `${plan.deadline_status.days_remaining} days`}
             </p>
           </div>
-          <div className="rounded-xl bg-sand-100 p-3">
-            <p className="text-[10px] uppercase tracking-wide text-urithi-500">Payout to</p>
-            <p className="text-sm font-semibold text-urithi-950">
+          <div className="rounded-xl bg-nb-forest p-3">
+            <p className="text-[10px] uppercase tracking-wide text-nb-sand">Payout to</p>
+            <p className="text-sm font-semibold text-nb-ivory">
               {plan.routed_to_ufaa ? "Bank / payout form" : "Claimant's registered M‑PESA"}
             </p>
           </div>
         </section>
 
         <section className="print-break">
-          <h2 className="font-semibold text-urithi-950">Bring these documents</h2>
+          <h2 className="font-semibold text-nb-ivory">Bring these documents</h2>
           <table className="mt-2 w-full text-sm">
             <thead>
-              <tr className="text-left text-[10px] uppercase tracking-wide text-urithi-500">
+              <tr className="text-left text-[10px] uppercase tracking-wide text-nb-sand">
                 <th className="w-8 pb-1" />
                 <th className="pb-1">Document</th>
                 <th className="w-40 pb-1">Bring as</th>
@@ -140,7 +140,7 @@ export default function VisitPackPage() {
             </tbody>
           </table>
           {option && (
-            <p className="mt-2 text-xs text-urithi-600">
+            <p className="mt-2 text-xs text-nb-sand">
               Supporting route chosen: <span className="font-semibold">{option.label}</span>. Other accepted routes are listed in the
               full plan.
             </p>
@@ -149,14 +149,14 @@ export default function VisitPackPage() {
 
         <section className="grid gap-4 sm:grid-cols-2 print:grid-cols-2 print-break">
           <div>
-            <h2 className="font-semibold text-urithi-950">Questions to ask at the counter</h2>
-            <ol className="mt-2 list-decimal space-y-1 pl-5 text-sm text-urithi-800">
+            <h2 className="font-semibold text-nb-ivory">Questions to ask at the counter</h2>
+            <ol className="mt-2 list-decimal space-y-1 pl-5 text-sm text-nb-ivory">
               {questions.map((q) => (
                 <li key={q}>{q}</li>
               ))}
             </ol>
           </div>
-          <div className="rounded-xl border-2 border-red-300 p-3 text-xs text-red-900">
+          <div className="rounded-xl border-2 border-nb-clay/60 p-3 text-xs text-nb-clay-text">
             <p className="font-semibold">Remember</p>
             <ul className="mt-1 space-y-1">
               <li>• Never use the deceased&apos;s PIN or SIM to withdraw — it is treated as a crime.</li>
@@ -166,7 +166,7 @@ export default function VisitPackPage() {
           </div>
         </section>
 
-        <footer className="border-t border-sand-200 pt-3 text-[10px] leading-relaxed text-urithi-500">
+        <footer className="border-t border-nb-line pt-3 text-[10px] leading-relaxed text-nb-sand">
           Based on rules v{plan.rules_version}, checked {plan.rules_last_verified} against {plan.source_urls.join(" · ")}. Urithi is an
           independent student prototype, not affiliated with Safaricom PLC or UFAA. General information, not legal advice.
         </footer>

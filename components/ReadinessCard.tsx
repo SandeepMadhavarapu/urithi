@@ -27,21 +27,21 @@ export function ReadinessCard({ readiness, title }: { readiness: ClaimReadiness;
           />
         </svg>
         <div>
-          <p className="font-serif text-4xl text-urithi-950">{readiness.percent}%</p>
-          <p className="text-sm font-medium text-urithi-700">{readiness.headline}</p>
+          <p className="font-display text-4xl text-nb-ivory">{readiness.percent}%</p>
+          <p className="text-sm font-medium text-nb-mist">{readiness.headline}</p>
         </div>
       </div>
       {missing.length > 0 ? (
-        <ul className="mt-4 space-y-1.5 text-sm text-urithi-700">
+        <ul className="mt-4 space-y-1.5 text-sm text-nb-mist">
           {missing.slice(0, 4).map((d) => (
             <li key={d.id} className="flex items-start gap-2">
-              <CircleDashed className="mt-0.5 h-4 w-4 shrink-0 text-urithi-400" aria-hidden="true" />
+              <CircleDashed className="mt-0.5 h-4 w-4 shrink-0 text-nb-sand" aria-hidden="true" />
               {d.name}
             </li>
           ))}
         </ul>
       ) : (
-        <p className="mt-4 flex items-center gap-2 text-sm font-medium text-emerald-700">
+        <p className="mt-4 flex items-center gap-2 text-sm font-medium text-nb-sage">
           <CheckCircle2 className="h-4 w-4" aria-hidden="true" /> Everything on the list is ticked.
         </p>
       )}

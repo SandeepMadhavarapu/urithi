@@ -59,31 +59,31 @@ function DocRow({
 }) {
   const glossaryKey = DOC_GLOSSARY[doc.id];
   return (
-    <li className={`rounded-xl border p-4 transition ${checked ? "border-emerald-200 bg-emerald-50/50" : "border-sand-200 bg-white"}`}>
+    <li className={`rounded-xl border p-4 transition ${checked ? "border-nb-sage-line bg-nb-sage-bg/50" : "border-nb-line bg-nb-ink"}`}>
       <div className="flex items-start gap-3">
         <input
           type="checkbox"
           id={`doc-${doc.id}`}
           checked={checked}
           onChange={onToggle}
-          className="mt-1 h-5 w-5 shrink-0 accent-emerald-600"
+          className="mt-1 h-5 w-5 shrink-0 accent-nb-sage"
         />
         <div className="min-w-0 flex-1 space-y-1">
-          <label htmlFor={`doc-${doc.id}`} className="block cursor-pointer font-semibold text-urithi-950">
+          <label htmlFor={`doc-${doc.id}`} className="block cursor-pointer font-semibold text-nb-ivory">
             {doc.name}
             {!doc.required && (
-              <span className="ml-2 rounded-md bg-sand-100 px-1.5 py-0.5 text-[11px] font-medium text-urithi-600">
+              <span className="ml-2 rounded-md bg-nb-forest px-1.5 py-0.5 text-[11px] font-medium text-nb-sand">
                 Only if it applies
               </span>
             )}
           </label>
           {glossaryKey && <LegalTermTooltip termKey={glossaryKey} />}
-          <p className="text-sm text-urithi-600">{doc.what_it_is}</p>
-          <p className="text-xs text-urithi-500">
-            <span className="font-semibold text-urithi-700">Get it from:</span> {doc.where_to_get_it} ·{" "}
-            <span className="font-semibold text-urithi-700">Bring:</span> {doc.bring_as}
+          <p className="text-sm text-nb-sand">{doc.what_it_is}</p>
+          <p className="text-xs text-nb-sand">
+            <span className="font-semibold text-nb-mist">Get it from:</span> {doc.where_to_get_it} ·{" "}
+            <span className="font-semibold text-nb-mist">Bring:</span> {doc.bring_as}
           </p>
-          {doc.conditional_note && <p className="text-xs text-amber-800">{doc.conditional_note}</p>}
+          {doc.conditional_note && <p className="text-xs text-nb-brass-text">{doc.conditional_note}</p>}
         </div>
       </div>
     </li>
@@ -114,13 +114,13 @@ export default function ClaimPlanPage() {
   const readiness = useMemo(() => (plan ? computeReadiness(plan, checked) : null), [plan, checked]);
 
   if (record === undefined) {
-    return <div className="h-64 animate-pulse rounded-2xl bg-sand-100" aria-busy="true" />;
+    return <div className="h-64 animate-pulse rounded-2xl bg-nb-forest" aria-busy="true" />;
   }
   if (record === null || !plan || !readiness) {
     return (
       <div className="card mx-auto max-w-md space-y-4 p-8 text-center">
-        <h1 className="font-serif text-2xl text-urithi-950">Plan not found</h1>
-        <p className="text-sm text-urithi-600">
+        <h1 className="font-display text-2xl text-nb-ivory">Plan not found</h1>
+        <p className="text-sm text-nb-sand">
           Plans are stored only in the browser where they were made. It may have been deleted, or made on another device.
         </p>
         <Link href="/start" className="btn-primary">
@@ -206,14 +206,14 @@ export default function ClaimPlanPage() {
     <div className="space-y-6">
       {/* Title */}
       <section className="space-y-4">
-        <div className="flex flex-wrap items-center gap-2 text-xs text-urithi-500">
+        <div className="flex flex-wrap items-center gap-2 text-xs text-nb-sand">
           <Link href="/" className="hover:underline">
             Home
           </Link>
           <span>/</span>
           <span>{record.account_nickname}</span>
           {isDemo && (
-            <span className="rounded-md bg-amber-100 px-1.5 py-0.5 font-semibold text-amber-900">Example family</span>
+            <span className="rounded-md bg-nb-brass-bg px-1.5 py-0.5 font-semibold text-nb-brass-text">Example family</span>
           )}
         </div>
         <div className="flex flex-wrap items-end justify-between gap-4">
@@ -221,7 +221,7 @@ export default function ClaimPlanPage() {
             <p className="eyebrow">
               {record.claimant_relationship} · {record.input.county} County
             </p>
-            <h1 className="mt-2 font-serif text-3xl leading-tight text-urithi-950 sm:text-4xl">{plan.path_name}</h1>
+            <h1 className="mt-2 font-display text-3xl leading-tight text-nb-ivory sm:text-4xl">{plan.path_name}</h1>
           </div>
           <div className="no-print flex flex-wrap gap-2">
             <Link href={`/plan/${record.id}/pack`} className="btn-primary">
@@ -239,11 +239,11 @@ export default function ClaimPlanPage() {
       {/* Critical warnings — compact */}
       <section aria-label="Important warnings" className="grid gap-3 sm:grid-cols-2">
         {critical.map((f) => (
-          <div key={f.id} role="note" className="flex gap-3 rounded-xl border border-red-200 bg-red-50 p-4 text-red-950">
-            <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-red-600" aria-hidden="true" />
+          <div key={f.id} role="note" className="flex gap-3 rounded-xl border border-nb-clay/40 bg-nb-clay-bg p-4 text-nb-ivory">
+            <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-nb-clay-text" aria-hidden="true" />
             <div>
               <p className="text-sm font-semibold">{f.title}</p>
-              <p className="mt-0.5 text-xs leading-relaxed text-red-900">{f.message}</p>
+              <p className="mt-0.5 text-xs leading-relaxed text-nb-clay-text">{f.message}</p>
             </div>
           </div>
         ))}
@@ -256,8 +256,8 @@ export default function ClaimPlanPage() {
       </div>
 
       {warnings.map((f) => (
-        <div key={f.id} className="flex gap-3 rounded-xl border border-amber-300 bg-amber-50 p-4 text-amber-950">
-          <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-amber-600" aria-hidden="true" />
+        <div key={f.id} className="flex gap-3 rounded-xl border border-nb-brass/50 bg-nb-brass-bg p-4 text-nb-ivory">
+          <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-nb-brass-text" aria-hidden="true" />
           <div>
             <p className="text-sm font-semibold">{f.title}</p>
             <p className="mt-0.5 text-sm leading-relaxed">{f.message}</p>
@@ -269,9 +269,9 @@ export default function ClaimPlanPage() {
       {explanation && (
         <section className="card border-l-4 border-l-urithi-900 p-6">
           <p className="eyebrow">{t.plan.plainWords}</p>
-          <p className="mt-2 text-base leading-relaxed text-urithi-900">{explanation}</p>
+          <p className="mt-2 text-base leading-relaxed text-nb-ivory">{explanation}</p>
           {plan.unknown_balance_explanation && (
-            <p className="mt-3 text-sm leading-relaxed text-urithi-600">{plan.unknown_balance_explanation}</p>
+            <p className="mt-3 text-sm leading-relaxed text-nb-sand">{plan.unknown_balance_explanation}</p>
           )}
         </section>
       )}
@@ -279,8 +279,8 @@ export default function ClaimPlanPage() {
       {/* Checklist */}
       <section className="card space-y-5 p-6">
         <div>
-          <h2 className="font-serif text-2xl text-urithi-950">{t.plan.checklist}</h2>
-          <p className="mt-1 text-sm text-urithi-600">Tick each document when it&apos;s in your hands. Your ticks are saved on this device.</p>
+          <h2 className="font-display text-2xl text-nb-ivory">{t.plan.checklist}</h2>
+          <p className="mt-1 text-sm text-nb-sand">Tick each document when it&apos;s in your hands. Your ticks are saved on this device.</p>
         </div>
 
         <div>
@@ -302,13 +302,13 @@ export default function ClaimPlanPage() {
                 return (
                   <div
                     key={opt.option_id}
-                    className={`rounded-2xl border p-4 ${done ? "border-emerald-300 bg-emerald-50/40" : isBest ? "border-urithi-300 bg-urithi-50/60" : "border-sand-200 bg-sand-50"}`}
+                    className={`rounded-2xl border p-4 ${done ? "border-nb-sage-line bg-nb-sage-bg/40" : isBest ? "border-nb-edge bg-nb-brass-bg/60" : "border-nb-line bg-nb-ink"}`}
                   >
-                    <p className="flex items-center gap-2 text-sm font-semibold text-urithi-950">
-                      {done && <CheckCircle2 className="h-4 w-4 text-emerald-600" aria-hidden="true" />}
+                    <p className="flex items-center gap-2 text-sm font-semibold text-nb-ivory">
+                      {done && <CheckCircle2 className="h-4 w-4 text-nb-sage" aria-hidden="true" />}
                       {opt.label}
                       {isBest && !done && (
-                        <span className="rounded-md bg-urithi-900 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-white">
+                        <span className="rounded-md bg-nb-brass px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-nb-night">
                           Closest
                         </span>
                       )}
@@ -326,7 +326,7 @@ export default function ClaimPlanPage() {
         ))}
 
         {plan.notes.length > 0 && (
-          <ul className="space-y-1.5 border-t border-sand-200 pt-4 text-sm text-urithi-700">
+          <ul className="space-y-1.5 border-t border-nb-line pt-4 text-sm text-nb-mist">
             {plan.notes.map((n) => (
               <li key={n}>• {n}</li>
             ))}
@@ -337,13 +337,13 @@ export default function ClaimPlanPage() {
       {/* Where to go */}
       <section className="card p-6">
         <div className="flex items-center gap-2">
-          <Building2 className="h-5 w-5 text-urithi-500" aria-hidden="true" />
-          <h2 className="font-serif text-2xl text-urithi-950">Where to go: {plan.next_office_to_visit.name}</h2>
+          <Building2 className="h-5 w-5 text-nb-sand" aria-hidden="true" />
+          <h2 className="font-display text-2xl text-nb-ivory">Where to go: {plan.next_office_to_visit.name}</h2>
         </div>
-        <p className="mt-2 text-sm leading-relaxed text-urithi-700">{plan.next_office_to_visit.action}</p>
-        <p className="mt-1 text-sm text-urithi-600">{plan.next_office_to_visit.county_note}</p>
+        <p className="mt-2 text-sm leading-relaxed text-nb-mist">{plan.next_office_to_visit.action}</p>
+        <p className="mt-1 text-sm text-nb-sand">{plan.next_office_to_visit.county_note}</p>
         {plan.next_office_to_visit.payout_note && (
-          <p className="mt-3 rounded-xl bg-sand-100 p-3 text-sm font-medium text-urithi-800">
+          <p className="mt-3 rounded-xl bg-nb-forest p-3 text-sm font-medium text-nb-ivory">
             {plan.next_office_to_visit.payout_note}
           </p>
         )}
@@ -363,13 +363,13 @@ export default function ClaimPlanPage() {
       {paperwork.length > 0 && (
         <section className="card space-y-4 p-6 no-print">
           <div>
-            <h2 className="font-serif text-2xl text-urithi-950">{t.plan.paperwork}</h2>
-            <p className="mt-1 text-sm text-urithi-600">
+            <h2 className="font-display text-2xl text-nb-ivory">{t.plan.paperwork}</h2>
+            <p className="mt-1 text-sm text-nb-sand">
               Drafts are created on your phone — your name is never sent or saved. Every page is watermarked as a draft.
             </p>
           </div>
           <div className="max-w-sm">
-            <label htmlFor="claimantName" className="text-sm font-medium text-urithi-950">
+            <label htmlFor="claimantName" className="text-sm font-medium text-nb-ivory">
               Your full name (for the letters)
             </label>
             <input
@@ -379,10 +379,10 @@ export default function ClaimPlanPage() {
               maxLength={120}
               value={claimantName}
               onChange={(e) => setClaimantName(e.target.value)}
-              className="mt-2 w-full rounded-xl border border-sand-300 px-4 py-3"
+              className="mt-2 w-full rounded-xl border border-nb-edge px-4 py-3"
             />
             {pdfError && (
-              <p role="alert" className="mt-2 text-sm font-medium text-red-700">
+              <p role="alert" className="mt-2 text-sm font-medium text-nb-clay-text">
                 {pdfError}
               </p>
             )}
@@ -396,14 +396,14 @@ export default function ClaimPlanPage() {
                   type="button"
                   disabled={busy !== null}
                   onClick={() => download(p.template, p.authority)}
-                  className="flex items-start gap-3 rounded-xl border border-sand-200 bg-white p-4 text-left transition hover:border-urithi-300 disabled:opacity-60"
+                  className="flex items-start gap-3 rounded-xl border border-nb-line bg-nb-ink p-4 text-left transition hover:border-nb-edge disabled:opacity-60"
                 >
-                  <Download className="mt-0.5 h-5 w-5 shrink-0 text-urithi-500" aria-hidden="true" />
+                  <Download className="mt-0.5 h-5 w-5 shrink-0 text-nb-sand" aria-hidden="true" />
                   <span>
-                    <span className="block text-sm font-semibold text-urithi-950">
+                    <span className="block text-sm font-semibold text-nb-ivory">
                       {busy === key ? "Preparing…" : p.label}
                     </span>
-                    <span className="block text-xs text-urithi-600">{p.note}</span>
+                    <span className="block text-xs text-nb-sand">{p.note}</span>
                   </span>
                 </button>
               );
@@ -414,7 +414,7 @@ export default function ClaimPlanPage() {
 
       {/* Progress */}
       <section className="card p-6 no-print">
-        <h2 className="font-serif text-2xl text-urithi-950">{t.plan.progress}</h2>
+        <h2 className="font-display text-2xl text-nb-ivory">{t.plan.progress}</h2>
         <div className="mt-4 flex flex-wrap gap-2">
           {steps.map((st) => {
             const active = status === st.value;
@@ -426,8 +426,8 @@ export default function ClaimPlanPage() {
                 aria-pressed={active}
                 className={
                   active
-                    ? "inline-flex items-center gap-1.5 rounded-full bg-urithi-900 px-4 py-2 text-sm font-semibold text-white"
-                    : "inline-flex items-center gap-1.5 rounded-full border border-sand-300 bg-white px-4 py-2 text-sm text-urithi-700 hover:bg-sand-50"
+                    ? "inline-flex items-center gap-1.5 rounded-full bg-nb-brass px-4 py-2 text-sm font-semibold text-nb-night"
+                    : "inline-flex items-center gap-1.5 rounded-full border border-nb-edge bg-nb-ink px-4 py-2 text-sm text-nb-mist hover:bg-nb-ink"
                 }
               >
                 {active && <CheckCircle2 className="h-4 w-4" aria-hidden="true" />}
@@ -439,7 +439,7 @@ export default function ClaimPlanPage() {
       </section>
 
       {/* Sources + delete */}
-      <section className="flex flex-wrap items-center justify-between gap-4 border-t border-sand-200 pt-5 text-xs text-urithi-500 no-print">
+      <section className="flex flex-wrap items-center justify-between gap-4 border-t border-nb-line pt-5 text-xs text-nb-sand no-print">
         <div className="space-y-1">
           <p>
             Rules v{plan.rules_version} · last checked against official sources on {plan.rules_last_verified}
@@ -456,7 +456,7 @@ export default function ClaimPlanPage() {
         <button
           type="button"
           onClick={handleDelete}
-          className="inline-flex items-center gap-1.5 rounded-lg border border-red-200 px-3 py-2 font-semibold text-red-700 hover:bg-red-50"
+          className="inline-flex items-center gap-1.5 rounded-lg border border-nb-clay/40 px-3 py-2 font-semibold text-nb-clay-text hover:bg-nb-clay-bg"
         >
           {isDemo ? <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" /> : <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />}
           {isDemo ? "Reset example" : "Delete this plan"}

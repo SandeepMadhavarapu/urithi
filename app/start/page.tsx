@@ -73,11 +73,11 @@ function Choice({
   register: ReturnType<typeof useForm<WizardValues>>["register"];
 }) {
   return (
-    <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-sand-200 bg-white p-4 transition hover:border-urithi-300 has-[:checked]:border-urithi-900 has-[:checked]:bg-urithi-50">
-      <input type="radio" value={value} {...register(name)} className="mt-1 h-4 w-4 accent-urithi-900" />
+    <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-nb-line bg-nb-ink p-4 transition hover:border-nb-edge has-[:checked]:border-nb-brass has-[:checked]:bg-nb-brass-bg">
+      <input type="radio" value={value} {...register(name)} className="mt-1 h-4 w-4 accent-nb-brass" />
       <span>
-        <span className="block font-medium text-urithi-950">{label}</span>
-        {hint && <span className="mt-0.5 block text-xs text-urithi-600">{hint}</span>}
+        <span className="block font-medium text-nb-ivory">{label}</span>
+        {hint && <span className="mt-0.5 block text-xs text-nb-sand">{hint}</span>}
       </span>
     </label>
   );
@@ -143,19 +143,19 @@ export default function StartWizardPage() {
 
   const err = (field: keyof WizardValues) =>
     errors[field]?.message ? (
-      <p role="alert" className="mt-2 text-sm font-medium text-red-700">
+      <p role="alert" className="mt-2 text-sm font-medium text-nb-clay-text">
         {String(errors[field]?.message)}
       </p>
     ) : null;
 
   const inputClass =
-    "mt-2 w-full rounded-xl border border-sand-300 bg-white px-4 py-3 text-base text-urithi-950 focus:border-urithi-700";
+    "mt-2 w-full rounded-xl border border-nb-edge bg-nb-ink px-4 py-3 text-base text-nb-ivory focus:border-nb-sand";
 
   return (
     <div className="mx-auto max-w-xl space-y-6">
       <div>
-        <h1 className="font-serif text-3xl text-urithi-950">{t.wizard.title}</h1>
-        <p className="mt-2 text-sm text-urithi-600">{t.wizard.subtitle}</p>
+        <h1 className="font-display text-3xl text-nb-ivory">{t.wizard.title}</h1>
+        <p className="mt-2 text-sm text-nb-sand">{t.wizard.subtitle}</p>
       </div>
 
       <div className="space-y-2" aria-live="polite">
@@ -166,7 +166,7 @@ export default function StartWizardPage() {
           {Array.from({ length: TOTAL_STEPS }, (_, i) => (
             <div
               key={i}
-              className={`h-1.5 flex-1 rounded-full ${i < step ? "bg-urithi-900" : "bg-sand-200"}`}
+              className={`h-1.5 flex-1 rounded-full ${i < step ? "bg-nb-brass" : "bg-nb-line"}`}
             />
           ))}
         </div>
@@ -176,7 +176,7 @@ export default function StartWizardPage() {
         {step === 1 && (
           <div className="space-y-5">
             <div>
-              <label htmlFor="relationship" className="text-lg font-semibold text-urithi-950">
+              <label htmlFor="relationship" className="text-lg font-semibold text-nb-ivory">
                 What was your relationship to the person who passed away?
               </label>
               <select id="relationship" {...register("relationship")} className={inputClass}>
@@ -190,8 +190,8 @@ export default function StartWizardPage() {
               </select>
             </div>
             <div>
-              <label htmlFor="account_nickname" className="font-medium text-urithi-950">
-                A name for this plan <span className="font-normal text-urithi-500">(optional)</span>
+              <label htmlFor="account_nickname" className="font-medium text-nb-ivory">
+                A name for this plan <span className="font-normal text-nb-sand">(optional)</span>
               </label>
               <input
                 id="account_nickname"
@@ -201,7 +201,7 @@ export default function StartWizardPage() {
                 {...register("account_nickname")}
                 className={inputClass}
               />
-              <p className="mt-2 text-xs text-urithi-500">
+              <p className="mt-2 text-xs text-nb-sand">
                 A nickname is enough. Please don&apos;t type phone numbers, ID numbers or PINs.
               </p>
             </div>
@@ -210,10 +210,10 @@ export default function StartWizardPage() {
 
         {step === 2 && (
           <div>
-            <label htmlFor="county" className="text-lg font-semibold text-urithi-950">
+            <label htmlFor="county" className="text-lg font-semibold text-nb-ivory">
               Which county did they live in?
             </label>
-            <p className="mt-1 text-sm text-urithi-600">
+            <p className="mt-1 text-sm text-nb-sand">
               This tells you where to get the chief&apos;s or commissioner&apos;s letter.
             </p>
             <select id="county" {...register("county")} className={inputClass}>
@@ -228,10 +228,10 @@ export default function StartWizardPage() {
 
         {step === 3 && (
           <fieldset className="space-y-3">
-            <legend className="text-lg font-semibold text-urithi-950">
+            <legend className="text-lg font-semibold text-nb-ivory">
               Roughly how much was in their M-PESA account?
             </legend>
-            <p className="text-sm text-urithi-600">
+            <p className="text-sm text-nb-sand">
               Safaricom asks for different documents depending on the amount. A rough band is enough.
             </p>
             {BALANCE_OPTIONS.map((o) => (
@@ -242,10 +242,10 @@ export default function StartWizardPage() {
 
         {step === 4 && (
           <div>
-            <label htmlFor="date_of_death" className="text-lg font-semibold text-urithi-950">
+            <label htmlFor="date_of_death" className="text-lg font-semibold text-nb-ivory">
               When did they pass away?
             </label>
-            <p className="mt-1 text-sm text-urithi-600">Month and year only. We&apos;re sorry for your loss.</p>
+            <p className="mt-1 text-sm text-nb-sand">Month and year only. We&apos;re sorry for your loss.</p>
             <input
               id="date_of_death"
               type="month"
@@ -259,10 +259,10 @@ export default function StartWizardPage() {
 
         {step === 5 && (
           <fieldset className="space-y-3">
-            <legend className="text-lg font-semibold text-urithi-950">
+            <legend className="text-lg font-semibold text-nb-ivory">
               Do you know the last time money moved in their M-PESA?
             </legend>
-            <p className="text-sm text-urithi-600">
+            <p className="text-sm text-nb-sand">
               The 2-year clock before the money goes to UFAA starts from the last transaction, not the date of death.
             </p>
             <Choice name="activity_known" value="yes" label="Yes, I know roughly when" register={register} />
@@ -275,7 +275,7 @@ export default function StartWizardPage() {
             />
             {activityKnown === "yes" && (
               <div className="pt-1">
-                <label htmlFor="last_known_activity_date" className="font-medium text-urithi-950">
+                <label htmlFor="last_known_activity_date" className="font-medium text-nb-ivory">
                   Approximate date of the last transaction
                 </label>
                 <input
@@ -294,21 +294,21 @@ export default function StartWizardPage() {
         {step === 6 && (
           <div className="space-y-6">
             <fieldset className="space-y-3">
-              <legend className="text-lg font-semibold text-urithi-950">Did they leave a written will?</legend>
+              <legend className="text-lg font-semibold text-nb-ivory">Did they leave a written will?</legend>
               <Choice name="has_will" value="yes" label="Yes" register={register} />
               <Choice name="has_will" value="no" label="No" register={register} />
               <Choice name="has_will" value="unknown" label="Not sure" register={register} />
             </fieldset>
             <fieldset className="space-y-3">
-              <legend className="font-semibold text-urithi-950">
+              <legend className="font-semibold text-nb-ivory">
                 Does the family already have a court grant (Letters of Administration or Grant of Probate)?
               </legend>
               <Choice name="already_has_grant" value="no" label="No, not yet" register={register} />
               <Choice name="already_has_grant" value="yes" label="Yes, we have it" register={register} />
             </fieldset>
 
-            <div className="rounded-xl border border-sand-200 bg-sand-50 p-4 text-sm text-urithi-700">
-              <p className="flex items-center gap-2 font-semibold text-urithi-950">
+            <div className="rounded-xl border border-nb-line bg-nb-ink p-4 text-sm text-nb-mist">
+              <p className="flex items-center gap-2 font-semibold text-nb-ivory">
                 <Lock className="h-4 w-4" aria-hidden="true" /> Your privacy
               </p>
               <p className="mt-1.5 leading-relaxed">
@@ -316,8 +316,8 @@ export default function StartWizardPage() {
                 time from the plan page or the Privacy page.
               </p>
               <label className="mt-3 flex cursor-pointer items-start gap-2.5">
-                <input type="checkbox" {...register("consent_accepted")} className="mt-0.5 h-4 w-4 accent-urithi-900" />
-                <span className="font-medium text-urithi-950">
+                <input type="checkbox" {...register("consent_accepted")} className="mt-0.5 h-4 w-4 accent-nb-brass" />
+                <span className="font-medium text-nb-ivory">
                   I understand Urithi is an independent tool, not Safaricom or UFAA, and gives general information,
                   not legal advice.
                 </span>
@@ -327,7 +327,7 @@ export default function StartWizardPage() {
           </div>
         )}
 
-        <div className="flex items-center justify-between border-t border-sand-200 pt-5">
+        <div className="flex items-center justify-between border-t border-nb-line pt-5">
           {step > 1 ? (
             <button type="button" onClick={() => setStep((s) => s - 1)} className="btn-secondary">
               <ArrowLeft className="h-4 w-4" aria-hidden="true" />

@@ -46,20 +46,20 @@ export default function PrivacyPage() {
     <div className="mx-auto max-w-2xl space-y-6">
       <div>
         <p className="eyebrow">Privacy</p>
-        <h1 className="mt-2 font-serif text-3xl text-urithi-950">Your family&apos;s information stays with you</h1>
+        <h1 className="mt-2 font-display text-3xl text-nb-ivory">Your family&apos;s information stays with you</h1>
       </div>
 
-      <section className="card divide-y divide-sand-200">
+      <section className="card divide-y divide-nb-line">
         {sections.map((s) => (
           <div key={s.title} className="p-6">
-            <h2 className="font-semibold text-urithi-950">{s.title}</h2>
-            <p className="mt-1.5 text-sm leading-relaxed text-urithi-700">{s.body}</p>
+            <h2 className="font-semibold text-nb-ivory">{s.title}</h2>
+            <p className="mt-1.5 text-sm leading-relaxed text-nb-mist">{s.body}</p>
           </div>
         ))}
       </section>
 
       <section className="card space-y-4 p-6">
-        <h2 className="font-semibold text-urithi-950">Your data, your control</h2>
+        <h2 className="font-semibold text-nb-ivory">Your data, your control</h2>
         <div className="flex flex-wrap gap-3">
           <button type="button" onClick={handleExport} className="btn-secondary">
             <Download className="h-4 w-4" aria-hidden="true" /> Export my data
@@ -67,13 +67,13 @@ export default function PrivacyPage() {
           <button
             type="button"
             onClick={handleDeleteAll}
-            className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-red-700 px-5 py-3 text-sm font-semibold text-white hover:bg-red-800"
+            className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-nb-clay px-5 py-3 text-sm font-semibold text-nb-night hover:bg-nb-clay-text"
           >
             <Trash2 className="h-4 w-4" aria-hidden="true" /> Delete everything now
           </button>
         </div>
         {statusMsg && (
-          <p role="status" className="text-sm font-medium text-emerald-800">
+          <p role="status" className="text-sm font-medium text-nb-sage">
             {statusMsg}
           </p>
         )}

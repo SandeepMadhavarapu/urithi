@@ -4,31 +4,37 @@
 
 html {
   scroll-behavior: smooth;
+  color-scheme: dark;
 }
 
 body {
-  background-color: #fbf9f5;
-  color: #0b1422;
+  background-color: #0e0c0a;
+  color: #f2ede4;
+  font-family: "Geist Variable", ui-sans-serif, system-ui, sans-serif;
   -webkit-font-smoothing: antialiased;
 }
 
+::selection {
+  background: rgba(184, 146, 90, 0.35);
+}
+
 :focus-visible {
-  outline: 2px solid #3a506e;
+  outline: 2px solid #cba772;
   outline-offset: 2px;
 }
 
 @layer components {
   .card {
-    @apply rounded-2xl border border-sand-200 bg-white shadow-[0_1px_2px_rgba(11,20,34,0.04)];
+    @apply rounded-[22px] border border-nb-line bg-nb-ink;
   }
   .btn-primary {
-    @apply inline-flex items-center justify-center gap-2 rounded-xl bg-urithi-900 px-5 py-3 text-sm font-semibold text-white transition hover:bg-urithi-800 disabled:opacity-60 min-h-[44px];
+    @apply inline-flex items-center justify-center gap-2 rounded-[14px] bg-nb-brass px-5 py-3 text-sm font-semibold text-nb-night transition hover:bg-nb-brass-hover disabled:opacity-60 min-h-[44px];
   }
   .btn-secondary {
-    @apply inline-flex items-center justify-center gap-2 rounded-xl border border-urithi-200 bg-white px-5 py-3 text-sm font-semibold text-urithi-900 transition hover:bg-urithi-50 disabled:opacity-60 min-h-[44px];
+    @apply inline-flex items-center justify-center gap-2 rounded-[14px] border border-nb-edge bg-transparent px-5 py-3 text-sm font-semibold text-nb-ivory transition hover:bg-nb-forest disabled:opacity-60 min-h-[44px];
   }
   .eyebrow {
-    @apply text-[11px] font-semibold uppercase tracking-[0.14em] text-urithi-500;
+    @apply text-[11px] font-semibold uppercase tracking-[0.14em] text-nb-brass-text;
   }
 }
 
@@ -38,8 +44,16 @@ body {
   .no-print {
     display: none !important;
   }
+  /* Paper is white: print the dark theme as dark text on white so the document pack stays readable. */
+  html { color-scheme: light; }
+  body, body * {
+    background: transparent !important;
+    color: #111 !important;
+    border-color: #999 !important;
+    box-shadow: none !important;
+  }
   body {
-    background: white;
+    background: white !important;
   }
   main {
     max-width: none !important;
