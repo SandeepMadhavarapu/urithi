@@ -31,6 +31,11 @@ const LAB_CSP = [
 ].join("; ");
 
 export function middleware(request: NextRequest) {
+  // Pages are read-only: the family guide has no server forms or server actions, so anything but
+  // GET/HEAD to a page is refused. API routes keep their own method checks.
+  if (!request.nextUrl.pathname.startsWith("/api/") && !["GET", "HEAD"].includes(request.method)) {
+    return new NextResponse(null, { status: 405, headers: { Allow: "GET, HEAD" } });
+  }
   if (request.nextUrl.pathname.startsWith("/labs/")) {
     const res = NextResponse.next();
     res.headers.set("Content-Security-Policy", LAB_CSP);

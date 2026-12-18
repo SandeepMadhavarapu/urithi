@@ -1,7 +1,7 @@
 {
   "appName": "Urithi",
   "headerTagline": "M-PESA after a loss",
-  "antiPhishingBar": "Urithi will never ask for an M-PESA PIN, OTP or password, and never sends links by SMS.",
+  "antiPhishingBar": "Urithi never asks for an M-PESA PIN, OTP or password. The only real address is urithi-app.vercel.app.",
   "nav": {
     "home": "Home",
     "start": "Start a claim",

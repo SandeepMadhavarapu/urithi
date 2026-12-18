@@ -2,7 +2,7 @@
   "_review_note": "Machine-drafted Kiswahili — marked for review by a native speaker before launch.",
   "appName": "Urithi",
   "headerTagline": "M-PESA baada ya msiba",
-  "antiPhishingBar": "Urithi haitakuomba kamwe PIN ya M-PESA, OTP au nenosiri, na haitumi viungo kwa SMS.",
+  "antiPhishingBar": "Urithi haitakuomba kamwe PIN ya M-PESA, OTP au nenosiri. Anwani halisi pekee ni urithi-app.vercel.app.",
   "nav": {
     "home": "Nyumbani",
     "start": "Anza dai",

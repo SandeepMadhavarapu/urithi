@@ -5,7 +5,7 @@ test("landing shows the problem, sources and disclaimers", async ({ page }) => {
   await expect(page.getByRole("heading", { level: 1 })).toContainText(/M.PESA money/);
   await expect(page.getByText("KSh 3.2B")).toBeVisible();
   await expect(page.getByText(/free, independent guide/i)).toBeVisible();
-  await expect(page.getByText(/never ask for an M-PESA PIN/i)).toBeVisible();
+  await expect(page.getByText(/never asks for an M-PESA PIN.*only real address is urithi-app.vercel.app/i)).toBeVisible();
 });
 
 test("new family: wizard → plan → tick documents → ready", async ({ page }) => {

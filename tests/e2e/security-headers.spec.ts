@@ -26,3 +26,26 @@ test("payout callback routes don't exist while payouts are switched off", async 
   const res = await request.post("/api/payouts/daraja/status-result/anything", { data: {} });
   expect(res.status()).toBe(404);
 });
+
+test("attacker probes find nothing to inject into or redirect through", async ({ page, request, baseURL }) => {
+  // A script in the URL is shown as text at most, never run.
+  let ran = false;
+  page.on("dialog", async (d) => { ran = true; await d.dismiss(); });
+  await page.goto("/plan/%3Cimg%20src%3Dx%20onerror%3Dalert(1)%3E");
+  await page.goto("/start?next=%3Cscript%3Ealert(1)%3C/script%3E");
+  expect(ran).toBe(false);
+
+  // No open redirects to other sites.
+  for (const path of ["//evil.example", "/\\evil.example", "/start?redirect=https://evil.example"]) {
+    const res = await request.get(`${baseURL}${path}`, { maxRedirects: 0 });
+    const location = res.headers()["location"] ?? "";
+    // A redirect may only stay on this site: a single-slash path, never "//host", "/\\host" or a full URL elsewhere.
+    expect(location === "" || /^\/(?![\/\\])/.test(location) || location.startsWith(baseURL!)).toBe(true);
+  }
+
+  // Pages can't be changed by other HTTP methods, and there is a published way to report problems.
+  expect((await request.post("/start", { data: "x" })).status()).not.toBe(200);
+  const sec = await request.get("/.well-known/security.txt");
+  expect(sec.status()).toBe(200);
+  expect(await sec.text()).toContain("Contact: mailto:");
+});
