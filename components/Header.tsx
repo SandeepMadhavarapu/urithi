@@ -40,7 +40,8 @@ export function Header() {
             <Globe className="h-3.5 w-3.5" aria-hidden="true" />
             <span className="sm:hidden">{locale === "en" ? "SW" : "EN"}</span>
             <span className="hidden sm:inline">{locale === "en" ? "Kiswahili" : "English"}</span>
-            <span className="sr-only">{locale === "en" ? " (badilisha lugha / switch language)" : " (switch language / badilisha lugha)"}</span>
+            {/* Phones show "SW"/"EN"; screen readers also hear the full language name. */}
+            <span className="sr-only sm:hidden">{locale === "en" ? " (Kiswahili)" : " (English)"}</span>
           </button>
           <Link href="/start" className="btn-primary !min-h-[38px] !px-3 !py-2 sm:!px-4">
             {t.nav.start}
