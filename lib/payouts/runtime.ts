@@ -12,6 +12,26 @@ import { SupabasePayoutStore } from "./supabase-store";
 const fetchClient: HttpClient = (url, init) => fetch(url, init);
 
 let memory: MemoryPayoutStore | undefined;
+
+/**
+ * Connection safety (OWASP Database Security Cheat Sheet):
+ * - TLS is required for any database that is not on this machine, with the server certificate verified,
+ *   unless the URL itself says otherwise (sslmode=...).
+ * - Timeouts so a stuck query or a forgotten transaction can never hold a payout row hostage.
+ */
+export function poolConfig(url: string, max?: string) {
+  const { hostname, searchParams } = new URL(url);
+  const local = ["localhost", "127.0.0.1", "::1", "[::1]"].includes(hostname);
+  return {
+    connectionString: url,
+    max: Number(max ?? 10),
+    ...(!local && !searchParams.has("sslmode") ? { ssl: { rejectUnauthorized: true } } : {}),
+    connectionTimeoutMillis: 5_000,
+    statement_timeout: 10_000,
+    lock_timeout: 3_000,
+    idle_in_transaction_session_timeout: 15_000,
+  };
+}
 const pools = new Map<string, Pool>();
 
 export type PayoutRuntime = { cfg: DarajaConfig; store: PayoutStore; http: HttpClient; cidrs: string[] };
@@ -23,7 +43,7 @@ export function payoutRuntime(env: Record<string, string | undefined> = process.
   if (env.DATABASE_URL) {
     // Direct Postgres (Supabase's connection string works too). One pool per URL per process.
     let pool = pools.get(env.DATABASE_URL);
-    if (!pool) pools.set(env.DATABASE_URL, (pool = new Pool({ connectionString: env.DATABASE_URL, max: Number(env.DATABASE_POOL_MAX ?? 10) })));
+    if (!pool) pools.set(env.DATABASE_URL, (pool = new Pool(poolConfig(env.DATABASE_URL, env.DATABASE_POOL_MAX))));
     store = new PgPayoutStore(pool);
   } else if (env.SUPABASE_URL && env.SUPABASE_SERVICE_ROLE_KEY) {
     store = new SupabasePayoutStore(env.SUPABASE_URL, env.SUPABASE_SERVICE_ROLE_KEY, http);

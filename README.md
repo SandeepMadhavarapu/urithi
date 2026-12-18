@@ -81,6 +81,9 @@ Details, contracts and sources: [docs/INTEGRATIONS.md](docs/INTEGRATIONS.md).
   reverse. It needs a receipt from the status check; an exact replay changes nothing (or restores a lost
   pair); a contradicting answer after payment sends the payout to human review. The database refuses to
   insert anything but a prepared instruction, and the ordinary update path can never confirm.
+- **Database rules enforced by Postgres itself:** the ledger is append-only even for its owner, every payout's
+  entries must be one balanced pair at commit, and an integrity view lists anything inconsistent. See
+  [docs/DATABASE.md](docs/DATABASE.md) for each guarantee and its test.
 - **Real Postgres:** `PgPayoutStore` runs on the real migration in CI (`postgres:16` service). It covers the
   store contract, database-level money guards, and races on separate connections: 32 senders and the
   provider is asked once; 32 duplicate status answers and exactly one ledger pair. Run `npm run test:pg`

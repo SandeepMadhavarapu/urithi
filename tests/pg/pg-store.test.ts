@@ -39,7 +39,23 @@ describe.skipIf(!URL)("payout store on Postgres", () => {
     store = new PgPayoutStore(pool);
   });
   afterAll(() => pool.end());
-  beforeEach(() => pool.query("truncate public.payout_postings, public.payouts"));
+  // The ledger refuses UPDATE/DELETE/TRUNCATE even for its owner. Only an administrator deliberately
+  // skipping triggers (replica mode, superuser only) can reset or damage it, which is what these helpers do.
+  const asAdmin = async (sql: string, params: unknown[] = []) => {
+    const c = await pool.connect();
+    try {
+      await c.query("begin");
+      await c.query("set local session_replication_role = replica");
+      await c.query(sql, params);
+      await c.query("commit");
+    } catch (e) {
+      await c.query("rollback");
+      throw e;
+    } finally {
+      c.release();
+    }
+  };
+  beforeEach(() => asAdmin("truncate public.payout_postings, public.payouts"));
 
   const ledger = async () => (await pool.query<{ n: string; sum: string | null }>("select count(*) n, sum(delta_cents) sum from public.payout_postings")).rows[0]!;
 
@@ -95,11 +111,11 @@ describe.skipIf(!URL)("payout store on Postgres", () => {
       await preparePayout(store, "UR-8407", i7, T0);
       await sendPayout(store, i7.key, async () => ({ kind: "accepted", conversationId: "AG_7", originatorConversationId: i7.key }), T0);
       const done = await store.settle(await recordStatusRequested(store, i7.key, "q-7", T0 + 1), "SBXPG0007", T0 + 2);
-      await pool.query("delete from public.payout_postings where key = $1", [i7.key]);
+      await asAdmin("delete from public.payout_postings where key = $1", [i7.key]);
       const repaired = await store.settle(done, "SBXPG0007", T0 + 3);
       expect(repaired.events.at(-1)!.action).toBe("ledger_repaired");
       expect(await ledger()).toEqual({ n: "2", sum: "0" });
-      await pool.query("delete from public.payout_postings where key = $1 and account like 'estate:%'", [i7.key]);
+      await asAdmin("delete from public.payout_postings where key = $1 and account like 'estate:%'", [i7.key]);
       await expect(store.settle(repaired, "SBXPG0007", T0 + 4)).rejects.toThrow(/existing entries require reconciliation/);
     });
 
@@ -139,7 +155,7 @@ describe.skipIf(!URL)("payout store on Postgres", () => {
       for (const n of ["beneficiary:254712345411", "beneficiary:0712345411", "beneficiary:0112345411", "beneficiary:x-254112345411"]) {
         await expect(post(n)).rejects.toThrow(/payout_postings_no_phone_numbers/);
       }
-      await post(`beneficiary:${ins(11).key}`);
+      await expect(post(`beneficiary:${ins(11).key}`)).rejects.toThrow(/one balanced pair/); // allowed name, but a lone entry
     });
 
     it("only prepared instructions can be inserted, and compare-and-set can never confirm", async () => {
@@ -148,6 +164,54 @@ describe.skipIf(!URL)("payout store on Postgres", () => {
       await expect(store.update(p.key, 1, { ...p, state: "confirmed", version: 2 })).rejects.toBeInstanceOf(PayoutConflictError);
       await expect(store.update(p.key, 1, { ...p, state: "sending", version: 2, receipt: "FAKE" })).rejects.toBeInstanceOf(PayoutConflictError);
       expect((await store.get(p.key))!.state).toBe("prepared");
+    });
+  });
+
+  describe("append-only ledger, enforced by the database", () => {
+    const settled = async (n: number) => {
+      const i = ins(n);
+      await preparePayout(store, `UR-84${n}`, i, T0);
+      await sendPayout(store, i.key, async () => ({ kind: "accepted", conversationId: `AG_${n}`, originatorConversationId: i.key }), T0);
+      return store.settle(await recordStatusRequested(store, i.key, `q-${n}`, T0 + 1), `SBXPG00${n}`, T0 + 2);
+    };
+
+    it("refuses UPDATE, DELETE and TRUNCATE on ledger rows, and DELETE/TRUNCATE on payouts, even for the owner", async () => {
+      const p = await settled(50);
+      await expect(pool.query("update public.payout_postings set delta_cents = 1 where key = $1", [p.key])).rejects.toThrow(/append-only/);
+      await expect(pool.query("delete from public.payout_postings where key = $1", [p.key])).rejects.toThrow(/append-only/);
+      await expect(pool.query("truncate public.payout_postings")).rejects.toThrow(/append-only/);
+      await expect(pool.query("delete from public.payouts where key = $1", [p.key])).rejects.toThrow(/append-only/);
+      await expect(pool.query("truncate public.payouts cascade")).rejects.toThrow(/append-only/);
+      expect(await ledger()).toEqual({ n: "2", sum: "0" });
+    });
+
+    it("refuses to commit an unbalanced or partial pair, whoever writes it", async () => {
+      await preparePayout(store, "UR-8451", ins(51), T0);
+      const key = ins(51).key;
+      const insert = (rows: [string, number][]) =>
+        pool.query(
+          `insert into public.payout_postings (key, account, delta_cents) values ${rows.map((_, i) => `($1, $${i * 2 + 2}, $${i * 2 + 3})`).join(", ")}`,
+          [key, ...rows.flat()],
+        );
+      await expect(insert([["estate:UR-8451", -1_395_000], [`beneficiary:${key}`, 1_395_100]])).rejects.toThrow(/one balanced pair/);
+      await expect(insert([["estate:UR-8451", -1_395_000]])).rejects.toThrow(/one balanced pair/);
+      expect(await ledger()).toEqual({ n: "0", sum: null });
+    });
+
+    it("the integrity view is empty for healthy data and names each kind of damage", async () => {
+      await settled(52);
+      await preparePayout(store, "UR-8453", ins(53), T0);
+      const problems = async () =>
+        (await pool.query<{ key: string; problem: string }>("select key, problem from public.payout_integrity order by key")).rows;
+      expect(await problems()).toEqual([]);
+      await asAdmin("delete from public.payout_postings where key = $1 and account like 'estate:%'", [ins(52).key]);
+      await asAdmin("insert into public.payout_postings (key, account, delta_cents) values ($1, 'estate:UR-8453', -100), ($1, $2, 100)", [ins(53).key, `beneficiary:${ins(53).key}`]);
+      expect(await problems()).toEqual([
+        { key: ins(52).key, problem: "unbalanced ledger" },
+        { key: ins(53).key, problem: "ledger pair without confirmation" },
+      ]);
+      await asAdmin("delete from public.payout_postings where key = $1", [ins(52).key]);
+      expect((await problems())[0]).toEqual({ key: ins(52).key, problem: "confirmed without ledger pair" });
     });
   });
 

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { payoutRuntime, reconcile, sendPrepared } from "@/lib/payouts/runtime";
+import { payoutRuntime, poolConfig, reconcile, sendPrepared } from "@/lib/payouts/runtime";
 import { MemoryPayoutStore, preparePayout } from "@/lib/payouts/service";
 import { SupabasePayoutStore } from "@/lib/payouts/supabase-store";
 import { PgPayoutStore } from "@/lib/payouts/pg-store";
@@ -67,6 +67,11 @@ describe("payout runtime", () => {
     const a = payoutRuntime({ ...ENV, DATABASE_URL: "postgres://u@127.0.0.1:1/x", SUPABASE_URL: "https://db.example", SUPABASE_SERVICE_ROLE_KEY: "k" })!;
     const b = payoutRuntime({ ...ENV, DATABASE_URL: "postgres://u@127.0.0.1:1/x", DATABASE_POOL_MAX: "4" })!;
     expect(a.store).toBeInstanceOf(PgPayoutStore);
+    // Remote databases get verified TLS unless the URL chooses; every pool gets timeouts.
+    expect(poolConfig("postgres://u@127.0.0.1:5432/x")).toMatchObject({ max: 10, statement_timeout: 10_000, lock_timeout: 3_000 });
+    expect(poolConfig("postgres://u@127.0.0.1:5432/x")).not.toHaveProperty("ssl");
+    expect(poolConfig("postgres://u@db.example.supabase.co:5432/x", "4")).toMatchObject({ max: 4, ssl: { rejectUnauthorized: true } });
+    expect(poolConfig("postgres://u@db.example.co:5432/x?sslmode=require")).not.toHaveProperty("ssl");
     expect((a.store as unknown as { pool: unknown }).pool).toBe((b.store as unknown as { pool: unknown }).pool);
     const rt = payoutRuntime({ ...ENV, URITHI_PAYOUT_STORE: "memory", DARAJA_CALLBACK_CIDRS: "196.201.214.0/24, ,10.0.0.1" })!;
     expect(rt.store).toBeInstanceOf(MemoryPayoutStore);

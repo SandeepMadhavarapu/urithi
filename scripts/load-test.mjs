@@ -42,8 +42,18 @@ const qid = (i) => `q-load-${String(i).padStart(6, "0")}`;
 const AMOUNT = 1_395_000;
 
 async function seed() {
-  await pool.query("delete from public.payout_postings where key like 'payout-LOAD-%'");
-  await pool.query("delete from public.payouts where key like 'payout-LOAD-%'");
+  // The ledger is append-only even for its owner; clearing an earlier test run needs an administrator
+  // session with triggers skipped (replica mode, superuser only). Test data only: payout-LOAD-* keys.
+  const admin = await pool.connect();
+  try {
+    await admin.query("begin");
+    await admin.query("set local session_replication_role = replica");
+    await admin.query("delete from public.payout_postings where key like 'payout-LOAD-%'");
+    await admin.query("delete from public.payouts where key like 'payout-LOAD-%'");
+    await admin.query("commit");
+  } finally {
+    admin.release();
+  }
   const at = Date.now() - 60_000;
   const events = (i) => JSON.stringify([
     { at, action: "prepared", detail: "load test" },
