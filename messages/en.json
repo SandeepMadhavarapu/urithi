@@ -2,13 +2,20 @@
   "appName": "Urithi",
   "headerTagline": "M-PESA after a loss",
   "antiPhishingBar": "Urithi will never ask for an M-PESA PIN, OTP or password, and never sends links by SMS.",
-  "nav": { "home": "Home", "start": "Start a claim", "privacy": "Privacy" },
+  "nav": {
+    "home": "Home",
+    "start": "Start a claim",
+    "privacy": "Privacy",
+    "online": "Online claim"
+  },
   "disclaimers": {
     "independence": "Urithi is an independent student prototype. It is not affiliated with, endorsed by, or connected to Safaricom PLC or UFAA.",
     "notLegalAdvice": "General information, not legal advice. Rules can change — confirm with Safaricom, UFAA or an advocate.",
     "demo": "Demo build: your answers are kept only in this browser. Nothing is sent to a server."
   },
-  "footer": { "sources": "Official sources" },
+  "footer": {
+    "sources": "Official sources"
+  },
   "landing": {
     "eyebrow": "For families after a loss",
     "heroTitle": "When someone you love dies, their M‑PESA money shouldn't be lost too.",
@@ -37,12 +44,8 @@
     "trust2Body": "Plans, letters and scan checks are all done in your browser. No account, no server, no tracking.",
     "trust3Title": "Never touches M-PESA",
     "trust3Body": "No PIN, no OTP, no account access. Urithi warns families that using a loved one's PIN is a crime.",
-    "trust4Title": "Tested like money code",
-    "trust4Body": "62 unit tests (100% rules coverage) and 5 end-to-end journeys cover every tier boundary, the 2-year clock, leap years and privacy controls.",
-    "retailTitle": "Why it helps retail centres too",
-    "retailBody": "Families arrive with the right tier's documents the first time — fewer wasted trips, fewer turned-away claims, and less money drifting to UFAA unclaimed.",
     "demoTitle": "Example families",
-    "demoSubtitle": "Synthetic cases — each one shows a different branch of the rules.",
+    "demoSubtitle": "Sample families to explore. They are made up, not real people.",
     "myCasesTitle": "Your plans on this device"
   },
   "wizard": {

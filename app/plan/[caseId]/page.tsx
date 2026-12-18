@@ -132,8 +132,12 @@ export default function ClaimPlanPage() {
 
   const isDemo = DEMO_CASES.some((d) => d.id === record.id);
   const explanation = PLAIN_LANGUAGE[plan.rule_id]?.[locale];
-  const critical = plan.risk_flags.filter((f) => f.severity === "critical");
-  const warnings = plan.risk_flags.filter((f) => f.severity !== "critical");
+  // Fixed safety notices (same for every family) go in one calm "Stay safe" box lower down;
+  // only warnings specific to this family stay at the top.
+  const caseWarnings = plan.risk_flags.filter((f) => f.id === "dormancy-date-unknown");
+  const safety = plan.risk_flags.filter((f) => f.id !== "dormancy-date-unknown");
+  // The first note restates the plain-words explanation, so skip it when that box is shown.
+  const extraNotes = explanation ? plan.notes.slice(1) : plan.notes;
   const steps = plan.routed_to_ufaa ? UFAA_STEPS : SAFARICOM_STEPS;
   const band = plan.effective_balance_band;
   const tierLabel = plan.path_name.split("·")[1]?.trim();
@@ -236,27 +240,8 @@ export default function ClaimPlanPage() {
         </div>
       </section>
 
-      {/* Critical warnings — compact */}
-      <section aria-label="Important warnings" className="grid gap-3 sm:grid-cols-2">
-        {critical.map((f) => (
-          <div key={f.id} role="note" className="flex gap-3 rounded-xl border border-nb-clay/40 bg-nb-clay-bg p-4 text-nb-ivory">
-            <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-nb-clay-text" aria-hidden="true" />
-            <div>
-              <p className="text-sm font-semibold">{f.title}</p>
-              <p className="mt-0.5 text-xs leading-relaxed text-nb-clay-text">{f.message}</p>
-            </div>
-          </div>
-        ))}
-      </section>
-
-      {/* Clock + readiness */}
-      <div className="grid gap-4 md:grid-cols-2">
-        <DeadlineMeter status={plan.deadline_status} />
-        <ReadinessCard readiness={readiness} title={t.plan.readiness} />
-      </div>
-
-      {warnings.map((f) => (
-        <div key={f.id} className="flex gap-3 rounded-xl border border-nb-brass/50 bg-nb-brass-bg p-4 text-nb-ivory">
+      {caseWarnings.map((f) => (
+        <div key={f.id} role="note" className="flex gap-3 rounded-xl border border-nb-brass/50 bg-nb-brass-bg p-4 text-nb-ivory">
           <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-nb-brass-text" aria-hidden="true" />
           <div>
             <p className="text-sm font-semibold">{f.title}</p>
@@ -265,9 +250,15 @@ export default function ClaimPlanPage() {
         </div>
       ))}
 
+      {/* Clock + readiness */}
+      <div className="grid gap-4 md:grid-cols-2">
+        <DeadlineMeter status={plan.deadline_status} />
+        <ReadinessCard readiness={readiness} title={t.plan.readiness} />
+      </div>
+
       {/* Plain words */}
       {explanation && (
-        <section className="card border-l-4 border-l-urithi-900 p-6">
+        <section className="card border-l-4 border-l-nb-brass p-6">
           <p className="eyebrow">{t.plan.plainWords}</p>
           <p className="mt-2 text-base leading-relaxed text-nb-ivory">{explanation}</p>
           {plan.unknown_balance_explanation && (
@@ -309,7 +300,7 @@ export default function ClaimPlanPage() {
                       {opt.label}
                       {isBest && !done && (
                         <span className="rounded-md bg-nb-brass px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-nb-night">
-                          Closest
+                          Fewest missing
                         </span>
                       )}
                     </p>
@@ -325,13 +316,32 @@ export default function ClaimPlanPage() {
           </div>
         ))}
 
-        {plan.notes.length > 0 && (
-          <ul className="space-y-1.5 border-t border-nb-line pt-4 text-sm text-nb-mist">
-            {plan.notes.map((n) => (
-              <li key={n}>• {n}</li>
+        {extraNotes.length > 0 && (
+          <div className="space-y-1.5 border-t border-nb-line pt-4 text-sm leading-relaxed text-nb-mist">
+            {extraNotes.map((n) => (
+              <p key={n}>{n}</p>
             ))}
-          </ul>
+          </div>
         )}
+      </section>
+
+      {/* Stay safe: the fixed safety notices, together and calm */}
+      <section aria-label="Stay safe" className="card space-y-3 p-6">
+        <h2 className="font-display text-2xl text-nb-ivory">Stay safe</h2>
+        <ul className="space-y-3">
+          {safety.map((f) => (
+            <li key={f.id} className="flex gap-3">
+              <AlertTriangle
+                className={`mt-0.5 h-4 w-4 shrink-0 ${f.severity === "critical" ? "text-nb-clay-text" : "text-nb-brass-text"}`}
+                aria-hidden="true"
+              />
+              <div>
+                <p className="text-sm font-semibold text-nb-ivory">{f.title}</p>
+                <p className="mt-0.5 text-sm leading-relaxed text-nb-sand">{f.message}</p>
+              </div>
+            </li>
+          ))}
+        </ul>
       </section>
 
       {/* Where to go */}

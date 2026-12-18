@@ -12,13 +12,13 @@ export function ReadinessCard({ readiness, title }: { readiness: ClaimReadiness;
       <p className="eyebrow">{title}</p>
       <div className="mt-4 flex items-center gap-5">
         <svg viewBox="0 0 100 100" className="h-24 w-24 shrink-0 -rotate-90" aria-hidden="true">
-          <circle cx="50" cy="50" r={r} fill="none" stroke="#ebe3d2" strokeWidth="9" />
+          <circle cx="50" cy="50" r={r} fill="none" stroke="#262b28" strokeWidth="9" />
           <circle
             cx="50"
             cy="50"
             r={r}
             fill="none"
-            stroke={readiness.ready_to_visit ? "#10b981" : "#132034"}
+            stroke={readiness.ready_to_visit ? "#93b59a" : "#b8925a"}
             strokeWidth="9"
             strokeLinecap="round"
             strokeDasharray={circumference}

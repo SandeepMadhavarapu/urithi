@@ -3,13 +3,20 @@
   "appName": "Urithi",
   "headerTagline": "M-PESA baada ya msiba",
   "antiPhishingBar": "Urithi haitakuomba kamwe PIN ya M-PESA, OTP au nenosiri, na haitumi viungo kwa SMS.",
-  "nav": { "home": "Nyumbani", "start": "Anza dai", "privacy": "Faragha" },
+  "nav": {
+    "home": "Nyumbani",
+    "start": "Anza dai",
+    "privacy": "Faragha",
+    "online": "Dai mtandaoni"
+  },
   "disclaimers": {
     "independence": "Urithi ni mfano huru wa mwanafunzi. Haihusiani na, haijaidhinishwa na, wala haiunganishwi na Safaricom PLC au UFAA.",
     "notLegalAdvice": "Hii ni taarifa ya jumla, si ushauri wa kisheria. Sheria zinaweza kubadilika — thibitisha na Safaricom, UFAA au wakili.",
     "demo": "Toleo la maonyesho: majibu yako yanahifadhiwa kwenye kivinjari hiki pekee. Hakuna kinachotumwa kwa seva."
   },
-  "footer": { "sources": "Vyanzo rasmi" },
+  "footer": {
+    "sources": "Vyanzo rasmi"
+  },
   "landing": {
     "eyebrow": "Kwa familia baada ya msiba",
     "heroTitle": "Mpendwa wako anapofariki, pesa zake za M‑PESA hazipaswi kupotea pia.",
@@ -38,12 +45,8 @@
     "trust2Body": "Mipango, barua na ukaguzi wa picha hufanyika kwenye kivinjari chako. Hakuna akaunti, seva wala ufuatiliaji.",
     "trust3Title": "Haigusi M-PESA",
     "trust3Body": "Hakuna PIN, OTP wala kuingia kwenye akaunti. Urithi inaonya kuwa kutumia PIN ya marehemu ni kosa la jinai.",
-    "trust4Title": "Imejaribiwa kama programu ya pesa",
-    "trust4Body": "Majaribio 62 ya vipengele na safari 5 kamili yanakagua kila mpaka wa kiwango, saa ya miaka 2 na udhibiti wa faragha.",
-    "retailTitle": "Kwa nini inasaidia maduka pia",
-    "retailBody": "Familia hufika na nyaraka sahihi mara ya kwanza — safari chache zisizo na faida, madai machache yanayokataliwa, na pesa chache zinazopotelea UFAA.",
     "demoTitle": "Familia za mfano",
-    "demoSubtitle": "Kesi bandia — kila moja inaonyesha tawi tofauti la sheria.",
+    "demoSubtitle": "Familia za mfano za kuchunguza. Si watu halisi.",
     "myCasesTitle": "Mipango yako kwenye kifaa hiki"
   },
   "wizard": {

@@ -24,25 +24,27 @@ export function Header() {
         </Link>
 
         <nav aria-label="Main" className="flex items-center gap-1 sm:gap-2 text-sm">
-          <Link href="/" className="rounded-lg px-3 py-2 text-nb-mist hover:bg-nb-forest">
+          {/* On phones the logo is the way home and Privacy lives in the footer, so the bar stays on one line. */}
+          <Link href="/" className="hidden rounded-lg px-3 py-2 text-nb-mist hover:bg-nb-forest md:inline-flex">
             {t.nav.home}
           </Link>
-          <Link href="/verify" className="rounded-lg px-3 py-2 text-nb-mist hover:bg-nb-forest">
-            Verify (concept)
+          <Link href="/verify" className="rounded-lg px-2 py-2 text-nb-mist hover:bg-nb-forest sm:px-3">
+            {t.nav.online}
           </Link>
-          <Link href="/privacy" className="rounded-lg px-3 py-2 text-nb-mist hover:bg-nb-forest">
+          <Link href="/privacy" className="hidden rounded-lg px-3 py-2 text-nb-mist hover:bg-nb-forest sm:inline-flex">
             {t.nav.privacy}
           </Link>
           <button
             type="button"
             onClick={() => setLocale(locale === "en" ? "sw" : "en")}
             aria-label="Toggle language between English and Kiswahili"
-            className="inline-flex items-center gap-1.5 rounded-lg border border-nb-edge px-3 py-2 text-xs font-semibold text-nb-ivory hover:bg-nb-brass-bg"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-nb-edge px-2.5 py-2 text-xs font-semibold text-nb-ivory hover:bg-nb-brass-bg sm:px-3"
           >
             <Globe className="h-3.5 w-3.5" aria-hidden="true" />
-            {locale === "en" ? "Kiswahili" : "English"}
+            <span className="sm:hidden">{locale === "en" ? "SW" : "EN"}</span>
+            <span className="hidden sm:inline">{locale === "en" ? "Kiswahili" : "English"}</span>
           </button>
-          <Link href="/start" className="btn-primary !px-4 !py-2 !min-h-[38px] hidden sm:inline-flex">
+          <Link href="/start" className="btn-primary !min-h-[38px] !px-3 !py-2 sm:!px-4">
             {t.nav.start}
           </Link>
         </nav>

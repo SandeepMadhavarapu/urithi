@@ -4,7 +4,6 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import {
   ArrowRight,
-  BadgeCheck,
   ClipboardList,
   FileSignature,
   Footprints,
@@ -12,7 +11,6 @@ import {
   MessageCircleQuestion,
   ShieldOff,
   Smartphone,
-  TestTube2,
 } from "lucide-react";
 import { useI18n } from "@/lib/i18n";
 import { DEMO_CASES, DemoCaseRecord } from "@/lib/rules/demo-cases";
@@ -93,7 +91,6 @@ export default function LandingPage() {
     { icon: Link2, title: l.trust1Title, body: l.trust1Body },
     { icon: Smartphone, title: l.trust2Title, body: l.trust2Body },
     { icon: ShieldOff, title: l.trust3Title, body: l.trust3Body },
-    { icon: TestTube2, title: l.trust4Title, body: l.trust4Body },
   ];
 
   return (
@@ -183,7 +180,7 @@ export default function LandingPage() {
       {/* Trust */}
       <section className="rounded-3xl border border-nb-line bg-nb-forest px-6 py-10 text-nb-ivory sm:px-10">
         <h2 className="max-w-2xl font-display text-3xl leading-tight">{l.trustTitle}</h2>
-        <div className="mt-8 grid gap-6 sm:grid-cols-2">
+        <div className="mt-8 grid gap-6 sm:grid-cols-3">
           {trust.map((item) => (
             <div key={item.title} className="flex gap-4">
               <item.icon className="mt-0.5 h-5 w-5 shrink-0 text-nb-brass" aria-hidden="true" />
@@ -196,14 +193,6 @@ export default function LandingPage() {
         </div>
       </section>
 
-      {/* Retail angle */}
-      <section className="card flex flex-col gap-4 p-6 sm:flex-row sm:items-center sm:p-8">
-        <BadgeCheck className="h-10 w-10 shrink-0 text-nb-sand" aria-hidden="true" />
-        <div>
-          <h2 className="font-display text-2xl text-nb-ivory">{l.retailTitle}</h2>
-          <p className="mt-2 max-w-3xl text-sm leading-relaxed text-nb-mist">{l.retailBody}</p>
-        </div>
-      </section>
     </div>
   );
 }

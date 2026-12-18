@@ -266,7 +266,7 @@ export function Site({ onWatch, onTry, onStaff }: { onWatch: () => void; onTry: 
               </button>
             </div>
             <p className="mt-8 flex flex-wrap gap-x-3 gap-y-1 text-[13px] text-[#A79F92]">
-              <span>Payout flow tested against the Safaricom Daraja sandbox</span>
+              <span>Payout flow tested end to end against the Safaricom Daraja sandbox</span>
               <span className="text-[#B8925A]">·</span>
               <span>Synthetic data</span>
               <span className="text-[#B8925A]">·</span>
@@ -427,7 +427,7 @@ export function Site({ onWatch, onTry, onStaff }: { onWatch: () => void; onTry: 
             <H2>Behind the screen.</H2>
             <p className="mt-4 text-[18px] text-[#A79F92]">Every decision is signed, sent once and auditable.</p>
           </div>
-          <span className="rounded-full border border-[#B8925A]/50 px-4 py-2 text-[13px] text-[#E5CFA8]">Payout flow tested against the Safaricom Daraja sandbox</span>
+          <span className="rounded-full border border-[#B8925A]/50 px-4 py-2 text-[13px] text-[#E5CFA8]">Payout flow tested end to end against the Safaricom Daraja sandbox</span>
         </div>
         <div ref={log.ref} className="mt-12 grid gap-5 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
           <div className="overflow-hidden rounded-[22px] border border-white/[.08] bg-[#0A0908]">
