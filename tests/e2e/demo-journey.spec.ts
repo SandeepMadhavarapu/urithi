@@ -4,7 +4,7 @@ test("landing shows the problem, sources and disclaimers", async ({ page }) => {
   await page.goto("/");
   await expect(page.getByRole("heading", { level: 1 })).toContainText(/M.PESA money/);
   await expect(page.getByText("KSh 3.2B")).toBeVisible();
-  await expect(page.getByText(/independent student prototype/i)).toBeVisible();
+  await expect(page.getByText(/free, independent guide/i)).toBeVisible();
   await expect(page.getByText(/never ask for an M-PESA PIN/i)).toBeVisible();
 });
 
@@ -49,4 +49,17 @@ test("no console errors from the security policy", async ({ page }) => {
   await page.getByRole("button", { name: /Kiswahili/ }).click();
   await expect(page.getByText("Kwa maneno rahisi")).toBeVisible();
   expect(errors.filter((e) => /Content Security Policy|hydrat/i.test(e))).toEqual([]);
+});
+
+test("terms page and feedback link are reachable for families", async ({ page }) => {
+  await page.goto("/terms");
+  await expect(page.getByRole("heading", { level: 1 })).toContainText(/Plain terms/);
+  await expect(page.getByText(/does not claim, hold or move money/i)).toBeVisible();
+  await expect(page.locator('footer a[href^="mailto:madhavarapusandeep@gmail.com"]')).toBeVisible();
+});
+
+test("online-claim preview is clearly labelled as not available yet", async ({ page }) => {
+  await page.goto("/verify");
+  await expect(page.getByRole("note")).toContainText(/can't claim online yet/i);
+  await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /noindex/);
 });

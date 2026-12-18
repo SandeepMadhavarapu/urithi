@@ -28,7 +28,7 @@ const optionIds = (input: ClaimInput) =>
 describe("ruleset integrity", () => {
   it("loads, validates and is death-only", () => {
     const rules = loadRuleset();
-    expect(rules.version).toBe("1.1.0");
+    expect(rules.version).toBe("1.2.0");
     expect(rules).not.toHaveProperty("incapacitated");
     expect(rules).not.toHaveProperty("phone_line");
   });
@@ -294,6 +294,7 @@ describe("claim readiness", () => {
       "certified_id_copy",
       "kra_pin_certificate",
       "ufaa_payment_details_form",
+      "holder_remittance_letter",
       "certificate_summary_admin",
     ]);
     expect(r.ready_to_visit).toBe(true);

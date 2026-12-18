@@ -9,12 +9,15 @@
     "online": "Online claim"
   },
   "disclaimers": {
-    "independence": "Urithi is an independent student prototype. It is not affiliated with, endorsed by, or connected to Safaricom PLC or UFAA.",
+    "independence": "Urithi is a free, independent guide. It is not affiliated with, endorsed by, or connected to Safaricom PLC or UFAA.",
     "notLegalAdvice": "General information, not legal advice. Rules can change — confirm with Safaricom, UFAA or an advocate.",
-    "demo": "Demo build: your answers are kept only in this browser. Nothing is sent to a server."
+    "demo": "Your answers stay in this browser. Nothing is sent to a server."
   },
   "footer": {
-    "sources": "Official sources"
+    "sources": "Official sources",
+    "contactLead": "Questions, or a rule that looks wrong?",
+    "contactCta": "Email Urithi",
+    "terms": "Terms of use"
   },
   "landing": {
     "eyebrow": "For families after a loss",
@@ -64,5 +67,9 @@
     "progress": "Track your progress",
     "visitPack": "Print visit pack",
     "checkScan": "Check a document scan"
+  },
+  "preview": {
+    "banner": "This is a preview of a future feature. You can't claim online yet.",
+    "cta": "Make your family's plan instead"
   }
 }

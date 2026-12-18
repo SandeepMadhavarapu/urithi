@@ -17,7 +17,7 @@ export const PLAIN_LANGUAGE: Record<string, { en: string; sw: string }> = {
     sw: "Kwa salio zaidi ya KSh 200,000 (au salio lisilojulikana), Safaricom inakubali tu hati ya mahakama (Grant of Probate au Letters of Administration). Barua za Chifu au DCC hazikubaliwi katika kiwango hiki.",
   },
   "ke-ufaa-beneficiary-claim": {
-    en: "Because 2 years of dormancy have passed, Safaricom may already have sent the money to UFAA. Dial *361# or search 'Find & Claim' on ufaa.go.ke first. There is no deadline to claim from UFAA, and complete beneficiary claims (Form 4B + Form 5 + KRA PIN + grant/summary certificate) take about 90 days.",
+    en: "Because 2 years of dormancy have passed, Safaricom may already have sent the money to UFAA. Dial *361# or search 'Find & Claim' on ufaa.go.ke first. There is no deadline to claim from UFAA, and complete beneficiary claims (Form 4B, Form 5, KRA PIN, bank details, Safaricom's letter confirming the money went to UFAA, and a grant or summary certificate) take about 90 days.",
     sw: "Kwa sababu miaka 2 ya kutotumika imepita, Safaricom huenda imeshatuma pesa kwa UFAA. Piga *361# au tafuta kwenye ufaa.go.ke kwanza. Hakuna ukomo wa muda kudai kutoka UFAA, na madai kamili huchukua takriban siku 90.",
   },
 };

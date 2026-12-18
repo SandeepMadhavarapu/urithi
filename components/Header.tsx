@@ -24,12 +24,10 @@ export function Header() {
         </Link>
 
         <nav aria-label="Main" className="flex items-center gap-1 sm:gap-2 text-sm">
-          {/* On phones the logo is the way home and Privacy lives in the footer, so the bar stays on one line. */}
+          {/* On phones the logo is the way home and Privacy lives in the footer, so the bar stays on one line.
+              The online-claim preview (/verify) is not in the menu: families can't claim online yet. */}
           <Link href="/" className="hidden rounded-lg px-3 py-2 text-nb-mist hover:bg-nb-forest md:inline-flex">
             {t.nav.home}
-          </Link>
-          <Link href="/verify" className="rounded-lg px-2 py-2 text-nb-mist hover:bg-nb-forest sm:px-3">
-            {t.nav.online}
           </Link>
           <Link href="/privacy" className="hidden rounded-lg px-3 py-2 text-nb-mist hover:bg-nb-forest sm:inline-flex">
             {t.nav.privacy}

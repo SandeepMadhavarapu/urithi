@@ -14,6 +14,15 @@ export function Footer() {
           <p className="font-medium text-nb-ivory">{t.disclaimers.independence}</p>
           <p>{t.disclaimers.notLegalAdvice}</p>
           <p>{t.disclaimers.demo}</p>
+          <p className="pt-2 text-nb-mist">
+            {t.footer.contactLead}{" "}
+            <a
+              className="underline hover:text-nb-ivory"
+              href="mailto:madhavarapusandeep@gmail.com?subject=Urithi%20feedback"
+            >
+              {t.footer.contactCta}
+            </a>
+          </p>
         </div>
         <div className="space-y-2">
           <p className="eyebrow">{t.footer.sources}</p>
@@ -43,6 +52,9 @@ export function Footer() {
           </a>
           <Link href="/privacy" className="block underline hover:text-nb-ivory">
             {t.nav.privacy}
+          </Link>
+          <Link href="/terms" className="block underline hover:text-nb-ivory">
+            {t.footer.terms}
           </Link>
         </div>
       </div>

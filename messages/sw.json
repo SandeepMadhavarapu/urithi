@@ -10,12 +10,15 @@
     "online": "Dai mtandaoni"
   },
   "disclaimers": {
-    "independence": "Urithi ni mfano huru wa mwanafunzi. Haihusiani na, haijaidhinishwa na, wala haiunganishwi na Safaricom PLC au UFAA.",
+    "independence": "Urithi ni mwongozo huru na wa bure. Haihusiani na, haijaidhinishwa na, wala haiunganishwi na Safaricom PLC au UFAA.",
     "notLegalAdvice": "Hii ni taarifa ya jumla, si ushauri wa kisheria. Sheria zinaweza kubadilika — thibitisha na Safaricom, UFAA au wakili.",
-    "demo": "Toleo la maonyesho: majibu yako yanahifadhiwa kwenye kivinjari hiki pekee. Hakuna kinachotumwa kwa seva."
+    "demo": "Majibu yako yanabaki kwenye kivinjari hiki. Hakuna kinachotumwa kwa seva."
   },
   "footer": {
-    "sources": "Vyanzo rasmi"
+    "sources": "Vyanzo rasmi",
+    "contactLead": "Una swali, au sheria inayoonekana si sahihi?",
+    "contactCta": "Tuma barua pepe kwa Urithi",
+    "terms": "Masharti ya matumizi"
   },
   "landing": {
     "eyebrow": "Kwa familia baada ya msiba",
@@ -65,5 +68,9 @@
     "progress": "Fuatilia maendeleo",
     "visitPack": "Chapisha kifurushi cha ziara",
     "checkScan": "Kagua picha ya hati"
+  },
+  "preview": {
+    "banner": "Huu ni mwonekano wa huduma ya baadaye. Bado huwezi kudai mtandaoni.",
+    "cta": "Tengeneza mpango wa familia yako badala yake"
   }
 }

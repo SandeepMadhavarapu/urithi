@@ -1,7 +1,7 @@
 {
-  "version": "1.1.0",
+  "version": "1.2.0",
   "jurisdiction": "KE",
-  "last_verified": "2026-12-10",
+  "last_verified": "2026-12-18",
   "source_urls": [
     "https://www.safaricom.co.ke/personal/m-pesa/m-pesa-legal/m-pesa-next-of-kin-claim",
     "https://ufaa.go.ke/faqs/",
@@ -16,8 +16,8 @@
     "beneficiary_processing_days": 90,
     "original_owner_processing_days": 30,
     "source_url": "https://ufaa.go.ke/faqs/",
-    "last_verified": "2026-12-10",
-    "notes": "Funds dormant for 2 years are remitted to UFAA. After remittance, Safaricom cannot pay the claim. UFAA has no deadline to claim."
+    "last_verified": "2026-12-18",
+    "notes": "Mobile money idle for over 2 years is remitted to UFAA; Safaricom remits once a year, by 1 November. After remittance, Safaricom cannot pay the claim. UFAA has no deadline to claim."
   },
   "safety_rules": [
     {
@@ -26,7 +26,7 @@
       "title": "Do not withdraw using the deceased person's PIN or SIM",
       "message": "Using another person's M-PESA PIN or SIM after their death is unauthorized access and is treated as a crime. Any loans (such as Fuliza or M-Shwari loans) are not inherited by family members.",
       "source_url": "https://www.safaricom.co.ke/personal/m-pesa/m-pesa-legal/m-pesa-next-of-kin-claim",
-      "last_verified": "2026-12-10",
+      "last_verified": "2026-12-18",
       "notes": "Hard safety rule shown as a red warning card on every claim plan."
     },
     {
@@ -35,7 +35,7 @@
       "title": "Urithi will NEVER ask for your M-PESA PIN, OTP, or password",
       "message": "Urithi does not connect to M-PESA and never sends links by SMS. If anyone asks for a PIN or one-time code while claiming to represent Urithi, Safaricom, or UFAA, stop immediately.",
       "source_url": "https://www.safaricom.co.ke/personal/m-pesa/m-pesa-legal/m-pesa-next-of-kin-claim",
-      "last_verified": "2026-12-10",
+      "last_verified": "2026-12-18",
       "notes": "Anti-phishing control."
     },
     {
@@ -44,7 +44,7 @@
       "title": "Impersonating a claimant is perjury",
       "message": "Urithi provides public process information only. Filing a false affidavit or impersonating a next of kin is perjury and fraud under Kenyan law.",
       "source_url": "https://www.safaricom.co.ke/personal/m-pesa/m-pesa-legal/m-pesa-next-of-kin-claim",
-      "last_verified": "2026-12-10",
+      "last_verified": "2026-12-18",
       "notes": "Abuse-case control against fraudulent claims."
     }
   ],
@@ -172,16 +172,24 @@
     "ufaa_payment_details_form": {
       "id": "ufaa_payment_details_form",
       "name": "UFAA payment details form",
-      "what_it_is": "Form providing the bank or payout details where UFAA should remit the approved claim.",
+      "what_it_is": "Form giving the bank account where UFAA should pay the approved claim, with a recent one-page bank statement or a deposit or withdrawal slip for that account.",
       "where_to_get_it": "Download from ufaa.go.ke.",
       "typical_issuer": "Unclaimed Financial Assets Authority (UFAA)",
-      "bring_as": "Filled form"
+      "bring_as": "Filled form + one-page bank statement or deposit/withdrawal slip"
+    },
+    "holder_remittance_letter": {
+      "id": "holder_remittance_letter",
+      "name": "Letter from Safaricom confirming the money was sent to UFAA",
+      "what_it_is": "Official letter from the holder (Safaricom) confirming the deceased's M-PESA balance was remitted to UFAA.",
+      "where_to_get_it": "Request it from Safaricom (any retail centre or customer care).",
+      "typical_issuer": "Safaricom PLC",
+      "bring_as": "Original"
     }
   },
   "deceased_safaricom": {
     "id": "ke-safaricom-nok-deceased",
     "source_url": "https://www.safaricom.co.ke/personal/m-pesa/m-pesa-legal/m-pesa-next-of-kin-claim",
-    "last_verified": "2026-12-10",
+    "last_verified": "2026-12-18",
     "notes": "Submit in person at any Safaricom retail centre. Account is frozen once death is reported. Payout is strictly to the beneficiary's registered M-PESA account.",
     "always_required": [
       "safaricom_nok_form",
@@ -197,7 +205,7 @@
         "label": "KSh 1 – 30,000",
         "max_ksh": 30000,
         "source_url": "https://www.safaricom.co.ke/personal/m-pesa/m-pesa-legal/m-pesa-next-of-kin-claim",
-        "last_verified": "2026-12-10",
+        "last_verified": "2026-12-18",
         "notes": "Any ONE of the four supporting document options is acceptable.",
         "options": [
           {
@@ -237,7 +245,7 @@
         "min_ksh": 30001,
         "max_ksh": 200000,
         "source_url": "https://www.safaricom.co.ke/personal/m-pesa/m-pesa-legal/m-pesa-next-of-kin-claim",
-        "last_verified": "2026-12-10",
+        "last_verified": "2026-12-18",
         "notes": "Chief's letter is NOT sufficient in this tier. Requires DCC/CC/Public Trustee letter OR court grant.",
         "options": [
           {
@@ -268,7 +276,7 @@
         "label": "Above KSh 200,000",
         "min_ksh": 200001,
         "source_url": "https://www.safaricom.co.ke/personal/m-pesa/m-pesa-legal/m-pesa-next-of-kin-claim",
-        "last_verified": "2026-12-10",
+        "last_verified": "2026-12-18",
         "notes": "Letters of Administration or Grant of Probate ONLY. Administrative letters are not accepted above KSh 200,000.",
         "options": [
           {
@@ -285,12 +293,13 @@
   "ufaa_beneficiary": {
     "id": "ke-ufaa-beneficiary-claim",
     "source_url": "https://www.ufaa.go.ke/claiming-instructions/",
-    "last_verified": "2026-12-10",
-    "notes": "Used once dormant/unclaimed funds have been remitted to UFAA after 2 years. No deadline to claim; fully supported beneficiary claims take about 90 days (original-owner claims ~30 days).",
+    "last_verified": "2026-12-18",
+    "notes": "Used once dormant/unclaimed funds have been remitted to UFAA after 2 years (Safaricom remits annually, by 1 November). No deadline to claim; fully supported beneficiary claims take about 90 days (original-owner claims ~30 days).",
     "required_documents": [
       "ufaa_form_4b",
       "ufaa_form_5",
       "certified_id_copy",
+      "holder_remittance_letter",
       "kra_pin_certificate",
       "ufaa_payment_details_form"
     ],

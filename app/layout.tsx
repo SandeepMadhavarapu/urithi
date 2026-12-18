@@ -9,9 +9,9 @@ import { Footer } from "@/components/Footer";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "Urithi — Claim a loved one's M-PESA money (Prototype)",
+  title: "Urithi — Claim a loved one's M-PESA money",
   description:
-    "Independent prototype that walks Kenyan families through claiming a deceased relative's M-PESA funds — the right documents, the right office, before the 2-year UFAA deadline.",
+    "Free, independent guide for Kenyan families claiming a deceased relative's M-PESA money: the right documents, the right office, before the 2-year UFAA deadline.",
 };
 
 export default function RootLayout({
