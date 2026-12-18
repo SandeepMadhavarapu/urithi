@@ -11,6 +11,9 @@ const securityHeaders = [
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  // Put title, description and share previews in <head> for every visitor, not only known bots,
+  // so WhatsApp, SMS apps and search engines all see them.
+  htmlLimitedBots: /.*/,
   async headers() {
     return [{ source: "/(.*)", headers: securityHeaders }];
   },

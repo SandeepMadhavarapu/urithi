@@ -35,12 +35,12 @@ export function Header() {
           <button
             type="button"
             onClick={() => setLocale(locale === "en" ? "sw" : "en")}
-            aria-label="Toggle language between English and Kiswahili"
             className="inline-flex items-center gap-1.5 rounded-lg border border-nb-edge px-2.5 py-2 text-xs font-semibold text-nb-ivory hover:bg-nb-brass-bg sm:px-3"
           >
             <Globe className="h-3.5 w-3.5" aria-hidden="true" />
             <span className="sm:hidden">{locale === "en" ? "SW" : "EN"}</span>
             <span className="hidden sm:inline">{locale === "en" ? "Kiswahili" : "English"}</span>
+            <span className="sr-only">{locale === "en" ? " (badilisha lugha / switch language)" : " (switch language / badilisha lugha)"}</span>
           </button>
           <Link href="/start" className="btn-primary !min-h-[38px] !px-3 !py-2 sm:!px-4">
             {t.nav.start}

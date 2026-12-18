@@ -114,7 +114,8 @@ export default function ClaimPlanPage() {
   const readiness = useMemo(() => (plan ? computeReadiness(plan, checked) : null), [plan, checked]);
 
   if (record === undefined) {
-    return <div className="h-64 animate-pulse rounded-2xl bg-nb-forest" aria-busy="true" />;
+    // Tall placeholder keeps the footer below the fold while the plan loads from this browser (no layout jump).
+    return <div className="min-h-[110svh] animate-pulse rounded-2xl bg-nb-forest" aria-busy="true" />;
   }
   if (record === null || !plan || !readiness) {
     return (
