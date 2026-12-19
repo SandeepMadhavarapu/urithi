@@ -6,6 +6,8 @@ import {
   ScrollRestoration,
 } from "react-router";
 import { LanguageProvider, useLanguage } from "./language";
+// The home page is what nearly every visitor opens first, so it ships with the main code (no second round trip).
+import Site from "./Site";
 
 function RouteLoading() {
   const { t } = useLanguage();
@@ -26,7 +28,7 @@ const router = createHashRouter([
     ),
     hydrateFallbackElement: <RouteLoading />,
     children: [
-      { index: true, lazy: async () => ({ Component: (await import("./Site")).default }) },
+      { index: true, Component: Site },
       { path: "/logo", lazy: async () => ({ Component: (await import("./LogoStudio")).default }) },
       { path: "/app", element: <Navigate to="/app/welcome" replace /> },
       {

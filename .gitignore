@@ -29,3 +29,4 @@ tsconfig.tsbuildinfo
 site/node_modules
 site/dist
 site/film-720.mp4
+site/dist-single

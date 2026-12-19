@@ -6,7 +6,8 @@
   "description": "Urithi marketing site and 16-screen prototype (designed in Figma Make, Night & Brass). Builds to one self-contained HTML file.",
   "scripts": {
     "dev": "vite",
-    "build": "vite build"
+    "build": "vite build",
+    "build:single": "vite build --mode single"
   },
   "dependencies": {
     "@fontsource-variable/geist": "^5.3.1",
