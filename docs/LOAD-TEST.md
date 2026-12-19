@@ -4,6 +4,10 @@ What was measured: how the payout callback route holds up when Daraja delivers s
 times, including several copies of the same answer at the same moment, with the real Postgres store.
 The money checks come first; the speed numbers are only reported if those pass.
 
+> **Rate limits (since 20 Dec 2026):** the load test sends thousands of callbacks from one address, which the
+> app now refuses with 429 by design. Start the server with `RATE_LIMIT_ENABLED=false` for engine load tests only;
+> never set it in production.
+
 ## Result (13 Dec 2026)
 
 | | Duplicates racing (burst) | Duplicates spread out |

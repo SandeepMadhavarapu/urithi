@@ -70,8 +70,10 @@ it needs a person, not code.
 
 | Threat | Control | Proof |
 |---|---|---|
-| Flood the site | Vercel's edge network; the family app is static with no server work per visit; works offline after one visit. | Lighthouse, offline e2e |
-| Flood or oversize callbacks | Unknown path returns 404 before any work; body size cap; database timeouts (statement 10 s, lock 3 s). | Load test, unit tests |
+| Flood the site | App-level rate limits (above) on any host, plus the host's network protection (Vercel's firewall, or your load balancer when self-hosted); works offline after one visit. | Stress test (Vercel returned 403 to a flood), e2e |
+| Flood the pages from one address | Per-visitor rate limit in the app's own code (GCRA, 300 a minute), 429 with Retry-After; works on any host. | `tests/security/rate-limit.test.ts`, e2e `rate-limit.spec.ts` (mutation-checked), container CI job |
+| Flood or oversize callbacks, or guess the secret path | Shared Postgres rate limit (600 a minute per caller) checked before anything else, fails closed; unknown path returns 404; body size cap; database timeouts (statement 10 s, lock 3 s). | `tests/pg/rate-limit.test.ts` (100 simultaneous hits, exactly 10 allowed), e2e, load test |
+| Spoof the caller address to dodge limits or the IP allowlist | Address read only from the proxy-added right end of X-Forwarded-For (configurable header and hop count); the client-written left end is ignored. | `tests/security/rate-limit.test.ts`, e2e (changing the left part doesn't help) |
 | Site down without anyone knowing | Hourly live check emails the owner. **Owner:** 5-minute uptime monitor. | `uptime.yml` |
 | Database lost | **Planned at go-live:** Supabase point-in-time recovery; monthly restore drill. | `scripts/restore-drill.sh` (passes on a good copy, fails on a tampered one) |
 

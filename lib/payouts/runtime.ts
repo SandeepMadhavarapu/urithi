@@ -36,14 +36,21 @@ const pools = new Map<string, Pool>();
 
 export type PayoutRuntime = { cfg: DarajaConfig; store: PayoutStore; http: HttpClient; cidrs: string[] };
 
+/** The process-wide Postgres pool for DATABASE_URL, or null when there is no database. */
+export function databasePool(env: Record<string, string | undefined> = process.env): Pool | null {
+  if (!env.DATABASE_URL) return null;
+  let pool = pools.get(env.DATABASE_URL);
+  if (!pool) pools.set(env.DATABASE_URL, (pool = new Pool(poolConfig(env.DATABASE_URL, env.DATABASE_POOL_MAX))));
+  return pool;
+}
+
 export function payoutRuntime(env: Record<string, string | undefined> = process.env, http: HttpClient = fetchClient): PayoutRuntime | null {
   const cfg = darajaConfigFromEnv(env);
   if (!cfg) return null;
   let store: PayoutStore;
-  if (env.DATABASE_URL) {
+  const pool = databasePool(env);
+  if (pool) {
     // Direct Postgres (Supabase's connection string works too). One pool per URL per process.
-    let pool = pools.get(env.DATABASE_URL);
-    if (!pool) pools.set(env.DATABASE_URL, (pool = new Pool(poolConfig(env.DATABASE_URL, env.DATABASE_POOL_MAX))));
     store = new PgPayoutStore(pool);
   } else if (env.SUPABASE_URL && env.SUPABASE_SERVICE_ROLE_KEY) {
     store = new SupabasePayoutStore(env.SUPABASE_URL, env.SUPABASE_SERVICE_ROLE_KEY, http);

@@ -1,4 +1,22 @@
 import { NextResponse, type NextRequest } from "next/server";
+import { MemoryRateLimitStore, clientIp, rateLimitConfig, rateLimitHeaders, type RateLimitConfig } from "@/lib/security/rate-limit";
+
+// Per-visitor page limit, in Urithi's own code so it works on any host. Each server instance keeps its own
+// buckets in memory: exact on a single server, a per-instance cap on serverless. The money routes use the
+// shared database limiter as well (app/api/payouts). A family needs a few dozen page views for a whole claim.
+let limits: RateLimitConfig;
+try {
+  limits = rateLimitConfig(process.env);
+} catch (e) {
+  console.error(JSON.stringify({ event: "rate_limit_config_invalid", message: (e as Error).message }));
+  limits = rateLimitConfig();
+}
+const pageBuckets = new MemoryRateLimitStore();
+
+const TOO_MANY = `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Please wait</title>
+<body style="font-family:system-ui,sans-serif;background:#0e0c0a;color:#f2ede4;max-width:32rem;margin:15vh auto;padding:0 1.5rem;line-height:1.5">
+<h1 style="font-weight:500">Please wait a moment</h1><p>Too many requests came from this connection. Try again in a minute.</p>
+<p lang="sw">Maombi mengi sana yametoka kwenye muunganisho huu. Jaribu tena baada ya dakika moja.</p></body></html>`;
 
 function generateNonce(): string {
   const bytes = new Uint8Array(16);
@@ -30,17 +48,36 @@ const LAB_CSP = [
   "form-action 'none'",
 ].join("; ");
 
-export function middleware(request: NextRequest) {
+export async function middleware(request: NextRequest) {
   // Pages are read-only: the family guide has no server forms or server actions, so anything but
   // GET/HEAD to a page is refused. API routes keep their own method checks.
+  let limitHeaders: Record<string, string> = {};
+  if (limits.enabled) {
+    const ip = clientIp((n) => request.headers.get(n), limits.ipHeader, limits.ipHops);
+    // No trustworthy address (no proxy in front): skip the page limit rather than lump every visitor into
+    // one bucket that a single flood could fill. Deployments must sit behind a proxy that sets the header
+    // (Vercel, nginx, a load balancer): see docs/SELF-HOSTING.md.
+    if (ip) {
+      const d = await pageBuckets.hit(ip, limits.page, Date.now());
+      if (!d.allowed) {
+        console.warn(JSON.stringify({ event: "rate_limited", scope: "page", path: request.nextUrl.pathname }));
+        return new NextResponse(request.method === "HEAD" ? null : TOO_MANY, {
+          status: 429,
+          headers: { ...rateLimitHeaders(d, limits.page), "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" },
+        });
+      }
+      limitHeaders = rateLimitHeaders(d, limits.page);
+    }
+  }
   if (!request.nextUrl.pathname.startsWith("/api/") && !["GET", "HEAD"].includes(request.method)) {
-    return new NextResponse(null, { status: 405, headers: { Allow: "GET, HEAD" } });
+    return new NextResponse(null, { status: 405, headers: { Allow: "GET, HEAD", ...limitHeaders } });
   }
   if (request.nextUrl.pathname.startsWith("/labs/")) {
     const res = NextResponse.next();
     res.headers.set("Content-Security-Policy", LAB_CSP);
     res.headers.set("X-Content-Type-Options", "nosniff");
     res.headers.set("Referrer-Policy", "no-referrer");
+    for (const [k, v] of Object.entries(limitHeaders)) res.headers.set(k, v);
     return res;
   }
   const nonce = generateNonce();
@@ -79,6 +116,7 @@ export function middleware(request: NextRequest) {
     "Permissions-Policy",
     "camera=(), microphone=(), geolocation=(), payment=(), usb=()"
   );
+  for (const [k, v] of Object.entries(limitHeaders)) response.headers.set(k, v);
   return response;
 }
 

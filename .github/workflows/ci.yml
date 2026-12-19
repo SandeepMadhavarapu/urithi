@@ -61,6 +61,7 @@ jobs:
           psql "$TEST_DATABASE_URL" -v ON_ERROR_STOP=1 -f supabase/migrations/20261218000001_ledger_hardening.sql
           psql "$TEST_DATABASE_URL" -v ON_ERROR_STOP=1 -f supabase/migrations/20261219000001_payout_integrity.sql
           psql "$TEST_DATABASE_URL" -v ON_ERROR_STOP=1 -f supabase/migrations/20261219000002_audit_anchor.sql
+          psql "$TEST_DATABASE_URL" -v ON_ERROR_STOP=1 -f supabase/migrations/20261220000001_rate_limits.sql
       - name: Postgres store tests + 100% coverage
         run: npm run test:pg
 
@@ -76,7 +77,39 @@ jobs:
       - run: npm ci
       - run: npx playwright install --with-deps chromium
       - name: Playwright E2E (builds and serves the production bundle)
+        env:
+          # Low only for the test server, so the money-route rate-limit test stays quick. Production default: 600.
+          RATE_LIMIT_CALLBACK_PER_MIN: "20"
         run: npm run test:e2e
+
+  container:
+    # Proves the app runs outside Vercel: builds the Docker image, runs it locked down (read-only disk,
+    # no Linux capabilities, non-root), then checks health, pages, security headers and the rate limit.
+    runs-on: ubuntu-latest
+    needs: quality
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - name: Build image
+        run: docker build -t urithi:ci .
+      - name: Run locked down and check it serves families
+        run: |
+          set -euo pipefail
+          docker run -d --name urithi -p 3000:3000 --read-only --tmpfs /tmp --tmpfs /app/.next/cache:uid=1000,gid=1000 \
+            --cap-drop ALL --security-opt no-new-privileges urithi:ci
+          for i in $(seq 1 30); do curl -sf localhost:3000/api/health >/dev/null && break; sleep 2; done
+          curl -sf localhost:3000/api/health | grep -q '"ok":true'
+          test "$(docker exec urithi id -u)" != "0"
+          for p in / /start /plan/demo-amina-30k-200k /privacy /terms; do
+            code=$(curl -s -o /dev/null -w "%{http_code}" "localhost:3000$p"); echo "$p $code"; test "$code" = 200
+          done
+          curl -sI localhost:3000/ | grep -qi "content-security-policy: .*nonce-"
+          test "$(curl -s -o /dev/null -w "%{http_code}" -X POST localhost:3000/start)" = 405
+          codes=$(for i in $(seq 1 320); do curl -s -o /dev/null -w "%{http_code}\n" -H "x-forwarded-for: 203.0.113.5" localhost:3000/terms; done | sort | uniq -c)
+          echo "$codes"
+          echo "$codes" | grep -q " 429"
+      - name: Container logs
+        if: always()
+        run: docker logs urithi 2>&1 | tail -40
 
   labs:
     # The security and family labs use node:sqlite and node:test-style scripts: Node 24.

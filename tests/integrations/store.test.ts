@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { payoutRuntime, poolConfig, reconcile, sendPrepared } from "@/lib/payouts/runtime";
+import { databasePool, payoutRuntime, poolConfig, reconcile, sendPrepared } from "@/lib/payouts/runtime";
 import { MemoryPayoutStore, preparePayout } from "@/lib/payouts/service";
 import { SupabasePayoutStore } from "@/lib/payouts/supabase-store";
 import { PgPayoutStore } from "@/lib/payouts/pg-store";
@@ -60,6 +60,10 @@ const ENV = {
 describe("payout runtime", () => {
   it("is off without Daraja settings and refuses a memory store outside sandbox", () => {
     expect(payoutRuntime({})).toBeNull();
+    expect(databasePool({})).toBeNull();
+    const shared = databasePool({ DATABASE_URL: "postgres://u@127.0.0.1:1/db" });
+    expect(shared).not.toBeNull();
+    expect(databasePool({ DATABASE_URL: "postgres://u@127.0.0.1:1/db" })).toBe(shared); // one pool per URL per process
     expect(() => payoutRuntime(ENV)).toThrow(/durable store/);
     expect(() => payoutRuntime({ ...ENV, DARAJA_ENV: "production", URITHI_PAYOUT_STORE: "memory" })).toThrow(/durable store/);
     expect(payoutRuntime({ ...ENV, SUPABASE_URL: "https://db.example", SUPABASE_SERVICE_ROLE_KEY: "k" })!.store).toBeInstanceOf(SupabasePayoutStore);

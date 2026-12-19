@@ -11,6 +11,9 @@ const securityHeaders = [
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  // Self-hosting (Docker, a VM, Kubernetes): NEXT_OUTPUT=standalone builds a minimal server bundle in
+  // .next/standalone. Left off for Vercel builds. See docs/SELF-HOSTING.md.
+  ...(process.env.NEXT_OUTPUT === "standalone" ? { output: "standalone" as const } : {}),
   // Put title, description and share previews in <head> for every visitor, not only known bots,
   // so WhatsApp, SMS apps and search engines all see them.
   htmlLimitedBots: /.*/,

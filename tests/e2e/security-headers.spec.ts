@@ -49,3 +49,10 @@ test("attacker probes find nothing to inject into or redirect through", async ({
   expect(sec.status()).toBe(200);
   expect(await sec.text()).toContain("Contact: mailto:");
 });
+
+test("health check answers for load balancers and reveals nothing", async ({ request }) => {
+  const res = await request.get("/api/health");
+  expect(res.status()).toBe(200);
+  expect(await res.json()).toEqual({ ok: true, database: "none" });
+  expect(res.headers()["cache-control"]).toBe("no-store");
+});
