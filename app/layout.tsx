@@ -5,6 +5,7 @@ import { I18nProvider } from "@/lib/i18n";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { ServiceWorker } from "@/components/ServiceWorker";
+import { AkpGuide } from "@/components/akp/AkpGuide";
 import { SITE_URL } from "@/lib/site-url";
 
 // Rendered per request so the CSP nonce from middleware.ts reaches every inline script.
@@ -49,6 +50,7 @@ export default function RootLayout({
           </main>
           <Footer />
           <ServiceWorker />
+          <AkpGuide />
         </I18nProvider>
       </body>
     </html>

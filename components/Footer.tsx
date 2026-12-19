@@ -7,7 +7,7 @@ export function Footer() {
   const { t } = useI18n();
 
   return (
-    <footer className="mt-16 border-t border-nb-line bg-nb-forest/60">
+    <footer className="mt-16 border-t border-nb-line bg-nb-forest/60 pb-16">
       <div className="mx-auto max-w-5xl px-4 py-10 grid gap-6 sm:grid-cols-[2fr_1fr] text-xs text-nb-sand">
         <div className="space-y-2">
           <p className="font-display text-lg text-nb-ivory">{t.appName}</p>
