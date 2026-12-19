@@ -21,30 +21,30 @@
     "@fontsource-variable/instrument-sans": "5.3.1",
     "@fontsource/big-shoulders-display": "5.3.1",
     "@fontsource/newsreader": "5.3.1",
-    "@hookform/resolvers": "^7.0.13",
+    "@hookform/resolvers": "^7.0.22",
     "lucide-react": "^0.475.0",
-    "next": "15.5.29",
+    "next": "15.5.31",
     "pdf-lib": "^1.17.1",
     "pg": "8.23.1",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
-    "react-hook-form": "^7.93.0",
+    "react-hook-form": "^7.94.0",
     "zod": "^4.6.7"
   },
   "devDependencies": {
-    "@playwright/test": "^1.50.1",
-    "@types/node": "^22.13.1",
+    "@playwright/test": "^1.66.1",
+    "@types/node": "^24.19.5",
     "@types/pg": "8.23.1",
-    "@types/react": "^19.0.6",
+    "@types/react": "^19.3.4",
     "@types/react-dom": "^19.0.3",
     "@vitest/coverage-v8": "^5.1.2",
     "autocannon": "9.0.0",
     "autoprefixer": "^10.4.20",
     "esbuild": "0.28.2",
     "eslint": "^9.20.0",
-    "eslint-config-next": "^15.5.29",
+    "eslint-config-next": "15.5.31",
     "fast-check": "4.11.0",
-    "postcss": "^8.5.34",
+    "postcss": "^8.5.35",
     "tailwindcss": "^3.4.17",
     "typescript": "^5.7.3",
     "vitest": "^5.1.2"
@@ -53,6 +53,6 @@
     "postcss": "$postcss"
   },
   "engines": {
-    "node": ">=20"
+    "node": "24.x"
   }
 }
