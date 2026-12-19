@@ -13,6 +13,7 @@ function Box({ on }: { on: boolean }) {
   return (
     <span
       className={`inline-flex h-4 w-4 items-center justify-center rounded-[3px] border-2 text-[10px] font-bold leading-none ${on ? "border-nb-sage bg-nb-sage text-nb-night" : "border-nb-brass"}`}
+      role="img"
       aria-label={on ? "have it" : "still needed"}
     >
       {on ? "✓" : ""}
@@ -125,7 +126,9 @@ export default function VisitPackPage() {
           <table className="mt-2 w-full text-sm">
             <thead>
               <tr className="text-left text-[10px] uppercase tracking-wide text-nb-sand">
-                <th className="w-8 pb-1" />
+                <th className="w-8 pb-1">
+                  <span className="sr-only">Have it</span>
+                </th>
                 <th className="pb-1">Document</th>
                 <th className="w-40 pb-1">Bring as</th>
               </tr>

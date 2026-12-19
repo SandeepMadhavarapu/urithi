@@ -168,6 +168,15 @@ describe("2-year dormancy clock", () => {
     expect(s.days_remaining).toBe(122);
   });
 
+  it("turns amber on exactly the 183rd day before remittance, not a day later", () => {
+    const edge = calculateDeadlineStatus("2025-06-12", undefined, AS_OF);
+    expect(edge.days_remaining).toBe(183);
+    expect(edge.level).toBe("amber");
+    const dayBefore = calculateDeadlineStatus("2025-06-13", undefined, AS_OF);
+    expect(dayBefore.days_remaining).toBe(184);
+    expect(dayBefore.level).toBe("green");
+  });
+
   it("amber exactly on the remittance day (0 days left)", () => {
     expect(calculateDeadlineStatus("2024-12-11", undefined, AS_OF).level).toBe("amber");
   });

@@ -59,6 +59,13 @@ describe("M-PESA statement reconciliation", () => {
     expect(r.clean).toBe(false);
   });
 
+  it("flags a difference of even one shilling", () => {
+    const line = parseStatementCsv("Receipt No.,Completion Time,Details,Transaction Status,Paid In,Withdrawn\nSBX0000001,t,Business Payment,Completed,,-18451.00");
+    expect(reconcileStatement([LEDGER[0]!], line).amountMismatch).toEqual([
+      { key: "payout-UR-1-a", receipt: "SBX0000001", ledgerCents: 1_845_000, statementCents: 1_845_100 },
+    ]);
+  });
+
   it("is clean when every shilling matches", () => {
     const lines = parseStatementCsv(CSV).filter((l) => ["SBX0000001", "SBX0000004"].includes(l.receipt));
     const r = reconcileStatement([LEDGER[0]!, LEDGER[3]!], lines);

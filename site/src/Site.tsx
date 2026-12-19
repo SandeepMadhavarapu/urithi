@@ -72,7 +72,7 @@ function PrototypeBar() {
   return (
     <nav className="prototype-bar" aria-label={t("Prototype shortcut")}>
       <div className="wrap prototype-bar-inner">
-        <a href="#top" aria-label={t("Back to top")}>
+        <a href="#top" aria-label={`Urithi, ${t("Back to top")}`}>
           <Brand small />
         </a>
         <Link className="button button-outline" to="/app/welcome">
@@ -923,7 +923,7 @@ export default function Site() {
       </main>
       <footer className="site-footer">
         <div className="wrap">
-          <a href="#top" aria-label={t("Back to top")}>
+          <a href="#top" aria-label={`Urithi, ${t("Back to top")}`}>
             <Brand small />
           </a>
           <p>

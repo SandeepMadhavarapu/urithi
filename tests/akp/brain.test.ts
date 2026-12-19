@@ -55,6 +55,9 @@ describe("AKP answers from checked knowledge only", () => {
     const r = answer("can I claim his land title deed?", "en");
     expect(r.entryId).toBeNull();
     expect(r.text).toMatch(/won't guess/);
+    const sw = answer("je, ninaweza kurithi ardhi yake?", "sw");
+    expect(sw.entryId).toBeNull();
+    expect(sw.text).toMatch(/^Sina jibu la uhakika/);
   });
 
   it("handles greetings, thanks and grief gently", () => {

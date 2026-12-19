@@ -64,7 +64,7 @@ export function LanguageToggle() {
       <button
         type="button"
         lang="en"
-        aria-label={t("English")}
+        aria-label={`EN, ${t("English")}`}
         aria-pressed={language === "en"}
         onClick={() => setLanguage("en")}
       >
@@ -74,7 +74,7 @@ export function LanguageToggle() {
       <button
         type="button"
         lang="sw"
-        aria-label="Kiswahili"
+        aria-label="SW, Kiswahili"
         aria-pressed={language === "sw"}
         onClick={() => setLanguage("sw")}
       >

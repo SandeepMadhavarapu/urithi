@@ -17,11 +17,12 @@ export function LegalTermTooltip({ termKey }: { termKey: keyof typeof LEGAL_GLOS
         type="button"
         onClick={() => setOpen((prev) => !prev)}
         aria-expanded={open}
-        aria-label={`Explain ${entry.term}`}
         className="inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-xs font-medium text-nb-mist bg-nb-brass-bg hover:bg-nb-brass-bg border border-nb-edge ml-1"
       >
         <HelpCircle className="h-3.5 w-3.5" aria-hidden="true" />
-        <span>What is this?</span>
+        <span>{locale === "sw" ? "Hii ni nini?" : "What is this?"}</span>
+        {/* Screen readers hear which term it explains; the visible words stay the start of the name. */}
+        <span className="sr-only">{` ${entry.term}`}</span>
       </button>
       {open && (
         <span

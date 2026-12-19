@@ -73,7 +73,6 @@ export default function LogoStudio() {
           <a
             className="studio-feature"
             href="#final-monogram"
-            aria-label={t("See the final U-monogram")}
           >
             <span className="feature-code">{t("Final mark")}</span>
             <span className="feature-mark">
