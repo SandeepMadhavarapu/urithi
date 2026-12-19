@@ -27,7 +27,7 @@ test("AKP speaks Kiswahili and says when she doesn't know", async ({ page }) => 
   await page.addInitScript(() => localStorage.setItem("urithi.akp.tourSeen.v1", "1"));
   await page.goto("/start");
   await page.getByRole("button", { name: /Ask AKP/ }).click();
-  await page.getByLabel("Type your question…").fill("Can I claim his Equity bank account?");
+  await page.getByLabel("Type your question…").fill("Can I claim his land title deed?");
   await page.keyboard.press("Enter");
   const dialog = page.getByRole("dialog", { name: "AKP" });
   await expect(dialog).toContainText(/won't guess/);
