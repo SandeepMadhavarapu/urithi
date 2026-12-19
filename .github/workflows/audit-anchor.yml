@@ -1,0 +1,63 @@
+name: Audit anchor
+
+# Every hour: verify the payout audit chain, check every saved anchor still matches it, then save the
+# current chain head to the "audit-anchors" branch. Git history keeps every anchor, outside the database,
+# so even a database admin can't rebuild the chain without it showing up here.
+#
+# Dormant until payouts go live: it does nothing until the AUDIT_DATABASE_URL secret is added
+# (a connection as the login-less urithi_auditor role, via a login role granted to it).
+on:
+  schedule:
+    - cron: "41 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: audit-anchor
+  cancel-in-progress: false
+
+jobs:
+  anchor:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      AUDIT_DATABASE_URL: ${{ secrets.AUDIT_DATABASE_URL }}
+    steps:
+      - name: Skip until payouts are live
+        if: env.AUDIT_DATABASE_URL == ''
+        run: echo "No AUDIT_DATABASE_URL secret yet. Nothing to anchor."
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        if: env.AUDIT_DATABASE_URL != ''
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        if: env.AUDIT_DATABASE_URL != ''
+        with:
+          node-version: "20"
+          cache: "npm"
+      - if: env.AUDIT_DATABASE_URL != ''
+        run: npm ci --omit=dev --ignore-scripts
+      - name: Fetch saved anchors
+        if: env.AUDIT_DATABASE_URL != ''
+        run: |
+          git fetch origin audit-anchors:audit-anchors 2>/dev/null || true
+          mkdir -p anchors
+          git show audit-anchors:audit-anchors.jsonl > anchors/audit-anchors.jsonl 2>/dev/null || : > anchors/audit-anchors.jsonl
+      - name: Check every saved anchor still matches (fails loudly on tampering)
+        if: env.AUDIT_DATABASE_URL != ''
+        run: node scripts/audit-anchor.mjs check --file anchors/audit-anchors.jsonl
+      - name: Save the current head
+        if: env.AUDIT_DATABASE_URL != ''
+        run: node scripts/audit-anchor.mjs anchor --file anchors/audit-anchors.jsonl
+      - name: Commit to the audit-anchors branch
+        if: env.AUDIT_DATABASE_URL != ''
+        run: |
+          set -euo pipefail
+          cp anchors/audit-anchors.jsonl /tmp/audit-anchors.jsonl
+          git config user.name "urithi-audit-anchor"
+          git config user.email "SandeepMadhavarapu@users.noreply.github.com"
+          if git rev-parse --verify audit-anchors >/dev/null 2>&1; then git checkout audit-anchors; else git checkout --orphan audit-anchors; git rm -rf --quiet .; fi
+          cp /tmp/audit-anchors.jsonl audit-anchors.jsonl
+          git add audit-anchors.jsonl
+          git commit -m "Anchor $(tail -1 audit-anchors.jsonl | cut -c1-80)"
+          git push origin audit-anchors

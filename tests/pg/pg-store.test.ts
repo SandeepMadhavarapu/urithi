@@ -313,6 +313,31 @@ describe.skipIf(!URL)("payout store on Postgres", () => {
       expect(await verify()).toMatchObject({ intact: true });
     });
 
+    it("the auditor role can read the chain fingerprint and nothing else", async () => {
+      await settled(67);
+      const c = await pool.connect();
+      try {
+        await c.query("begin");
+        await c.query("set local role urithi_auditor");
+        const head = (await c.query("select * from public.payout_audit_anchor()")).rows[0];
+        expect((await c.query("select public.payout_audit_hash_at($1) h", [head.seq])).rows[0].h).toBe(head.hash);
+        expect((await c.query("select intact from public.payout_audit_verify()")).rows[0].intact).toBe(true);
+        await expect(c.query("select * from public.payouts limit 1")).rejects.toThrow(/permission denied/);
+      } finally {
+        await c.query("rollback");
+        c.release();
+      }
+      const c2 = await pool.connect();
+      try {
+        await c2.query("begin");
+        await c2.query("set local role urithi_auditor");
+        await expect(c2.query("select * from public.payout_audit limit 1")).rejects.toThrow(/permission denied/);
+      } finally {
+        await c2.query("rollback");
+        c2.release();
+      }
+    });
+
     it("locks browser roles out of every money table and function, now and for tables added later", async () => {
       const exposed = await pool.query(`
         select c.relname, r.rolname from pg_class c join pg_namespace n on n.oid = c.relnamespace

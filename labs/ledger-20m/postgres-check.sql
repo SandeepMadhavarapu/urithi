@@ -8,6 +8,7 @@ create role service_role;
 \ir ../../supabase/migrations/20261213000002_pseudonymous_ledger.sql
 \ir ../../supabase/migrations/20261218000001_ledger_hardening.sql
 \ir ../../supabase/migrations/20261219000001_payout_integrity.sql
+\ir ../../supabase/migrations/20261219000002_audit_anchor.sql
 insert into public.payouts(key,claim_id,msisdn,amount_cents,state,version)
 values ('payout-100','demo','254712345412',1845000,'prepared',1);
 update public.payouts set state='sending',version=2 where key='payout-100';
