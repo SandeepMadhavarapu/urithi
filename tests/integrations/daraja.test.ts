@@ -103,6 +103,8 @@ describe("B2C request", () => {
   });
   it("refuses bad keys, non-positive amounts and cents (never rounds money)", () => {
     expect(() => buildB2CRequest(CFG, { ...INS, key: "bad key!" })).toThrow(/Payout key/);
+    expect(() => buildB2CRequest(CFG, { ...INS, amountCents: 250_001_00 })).toThrow(/250,000/);
+    expect(buildB2CRequest(CFG, { ...INS, amountCents: 250_000_00 }).Amount).toBe(250000);
     expect(() => buildB2CRequest(CFG, { ...INS, amountCents: 0 })).toThrow(/positive/);
     expect(() => buildB2CRequest(CFG, { ...INS, amountCents: 1.5 })).toThrow(/positive/);
     expect(() => buildB2CRequest(CFG, { ...INS, amountCents: 18_450_50 })).toThrow(/whole shillings/);

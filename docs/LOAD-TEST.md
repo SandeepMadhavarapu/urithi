@@ -13,11 +13,13 @@ The money checks come first; the speed numbers are only reported if those pass.
 | Requests | 10,000 | 10,000 |
 | HTTP 200 | 10,000 | 10,000 |
 | Server errors | 0 | 0 |
-| Throughput | 417 req/s | 625 req/s |
-| Latency p50 / p99 | 115 / 226 ms | 75 / 130 ms |
+| Throughput | 333 req/s (with the audit chain, 19 Dec; 417 before) | 625 req/s (before the audit chain) |
+| Latency p50 / p99 | 138 / 312 ms (226 ms p99 before) | 75 / 130 ms |
 | Payouts confirmed | 2,000 (each exactly once) | 2,000 (each exactly once) |
 | Ledger rows | 4,000 (one pair each) | 4,000 (one pair each) |
 | Ledger sum | 0 | 0 |
+
+After the burst run with the 19 Dec audit chain, `payout_audit_verify()` reported the chain intact and `payout_integrity` was empty.
 
 Forged callbacks (wrong secret in the path): 5,000 sent, 5,000 refused with 404, none reached the database.
 

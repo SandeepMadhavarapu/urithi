@@ -1,5 +1,5 @@
 {
-  "ranAt": "2026-12-13T07:57:59.173Z",
+  "ranAt": "2026-12-19T05:27:53.612Z",
   "machine": "2 CPU cores (Intel(R) Xeon(R) Processor @ 2.30GHz), 8 GB RAM, server + Postgres + load generator on the same machine",
   "setup": {
     "payouts": 2000,
@@ -10,13 +10,13 @@
   },
   "callbacks": {
     "requests": 10000,
-    "durationSec": 24.04,
-    "reqPerSecAvg": 417,
+    "durationSec": 30.04,
+    "reqPerSecAvg": 333,
     "latencyMs": {
-      "p50": 113,
-      "p90": 144,
-      "p99": 203,
-      "max": 366
+      "p50": 138,
+      "p90": 208,
+      "p99": 312,
+      "max": 639
     },
     "status": {
       "2xx": 10000,
@@ -31,10 +31,10 @@
     "durationSec": 9,
     "reqPerSecAvg": 556,
     "latencyMs": {
-      "p50": 85,
-      "p90": 93,
-      "p99": 137,
-      "max": 2495
+      "p50": 80,
+      "p90": 96,
+      "p99": 144,
+      "max": 2487
     },
     "status": {
       "2xx": 0,

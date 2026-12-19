@@ -57,8 +57,6 @@ async function seed() {
   const at = Date.now() - 60_000;
   const events = (i) => JSON.stringify([
     { at, action: "prepared", detail: "load test" },
-    { at, action: "accepted", detail: "load test" },
-    { at, action: "status_requested", detail: "load test" },
   ]);
   for (let start = 0; start < N; start += 500) {
     const rows = [];
@@ -72,7 +70,12 @@ async function seed() {
     // admin role (the application role has no direct UPDATE on payouts).
     await pool.query(`insert into public.payouts (key, claim_id, amount_cents, msisdn, remarks, state, version, events) values ${rows.join(",")}`, vals);
   }
-  await pool.query(`update public.payouts set state = 'submitted', version = 3, status_query_id = 'q-load-' || substr(key, 13)
+  // Walk each payout through the same steps the engine takes, one version at a time: the database only
+  // accepts real state changes and an event history that grows (migration 20261219000001).
+  const ev = (action) => `events = events || jsonb_build_array(jsonb_build_object('at', ${at}::bigint, 'action', '${action}', 'detail', 'load test'))`;
+  await pool.query(`update public.payouts set state = 'sending', version = 2, ${ev("sending")} where key like 'payout-LOAD-%'`);
+  await pool.query(`update public.payouts set state = 'submitted', version = 3, ${ev("accepted")} where key like 'payout-LOAD-%'`);
+  await pool.query(`update public.payouts set version = 4, status_query_id = 'q-load-' || substr(key, 13), ${ev("status_requested")}
                     where key like 'payout-LOAD-%'`);
 }
 

@@ -343,3 +343,13 @@ describe("uniqueness guards (memory store, mirroring the database's unique colum
     await expect(store.settle(asked, "SBX8419K2Q", NOW)).rejects.toThrow(PayoutConflictError);
   });
 });
+
+describe("payout amount limits", () => {
+  it("refuses zero, cents and anything above M-PESA's KSh 250,000 per transaction, before saving", async () => {
+    const store = new MemoryPayoutStore();
+    for (const amountCents of [0, -100, 18_450_50, 250_001_00, 1.5])
+      await expect(preparePayout(store, "UR-8419", { ...INS, amountCents }, NOW)).rejects.toThrow(RangeError);
+    expect(await store.get(INS.key)).toBeUndefined();
+    expect((await preparePayout(store, "UR-8419", { ...INS, amountCents: 250_000_00 }, NOW)).amountCents).toBe(250_000_00);
+  });
+});

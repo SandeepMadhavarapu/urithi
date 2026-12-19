@@ -15,7 +15,7 @@
  * Money is integer cents throughout.
  */
 import type { PayoutInstruction, ProviderResult, SubmitOutcome } from "@/lib/integrations/daraja";
-import { readStatusResult } from "@/lib/integrations/daraja";
+import { MPESA_MAX_PER_TRANSACTION_CENTS, readStatusResult } from "@/lib/integrations/daraja";
 
 export type PayoutState = "prepared" | "sending" | "submitted" | "uncertain" | "refused" | "result_reported" | "confirmed" | "failed" | "review";
 
@@ -88,6 +88,9 @@ async function cas(store: PayoutStore, p: Payout, next: Payout): Promise<Payout>
 
 /** Step 1: record the instruction. Idempotent for the same instruction; refuses a different one under the same key. */
 export async function preparePayout(store: PayoutStore, claimId: string, ins: PayoutInstruction, now: number): Promise<Payout> {
+  if (!Number.isSafeInteger(ins.amountCents) || ins.amountCents <= 0 || ins.amountCents % 100 || ins.amountCents > MPESA_MAX_PER_TRANSACTION_CENTS) {
+    throw new RangeError("Payout must be whole shillings, above zero and at most M-PESA's KSh 250,000 per transaction");
+  }
   const fresh: Payout = { key: ins.key, claimId, amountCents: ins.amountCents, msisdn: ins.msisdn, remarks: ins.remarks, state: "prepared", version: 1, events: [{ at: now, action: "prepared", detail: `KSh ${ins.amountCents / 100} to the claimant's registered number` }] };
   if (await store.create(fresh)) return fresh;
   const existing = (await store.get(ins.key))!;

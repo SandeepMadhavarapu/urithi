@@ -16,6 +16,12 @@ itself**, so it holds whichever code path writes, and each has a test that fails
 | No phone numbers in the ledger | constraint `payout_postings_no_phone_numbers`; accounts are named by payout key | `tests/pg`, property tests |
 | Browser and anonymous roles see nothing | row-level security on, no policies, grants revoked from `anon`/`authenticated` | migration review |
 | Problems are visible | view `payout_integrity` lists unbalanced ledgers, confirmations without a pair or receipt, pairs without confirmation | `tests/pg` (empty when healthy, names each kind of damage) |
+| No payout above M-PESA's limit | constraint `payouts_amount_within_mpesa_limit` (KSh 250,000 per transaction, Safaricom tariffs page), also checked in `preparePayout` and `buildB2CRequest` | `tests/pg` round 2; unit tests |
+| Only real state changes (e.g. never back to `prepared`, never out of `refused`/`failed`) | trigger `payouts_guard_update` with the engine's transition table | `tests/pg` round 2; fails if the trigger is disabled |
+| Amount, phone number, claim and remarks are frozen; receipt, conversation id and provider report are write-once; version +1 exactly; history only grows | same trigger | `tests/pg` round 2 |
+| Tamper-evident audit trail | every payout write and ledger entry is copied to `payout_audit`, each row SHA-256-sealed over the previous one; `payout_audit_verify()` names the first broken row; the audit table is append-only | `tests/pg` round 2 (edits, deletions and off-the-record changes are all detected); fails if the trigger is disabled |
+| Changes made with the safety checks switched off are visible | `payout_integrity` reports "changed outside the audit trail" when a payout differs from its last audited copy | `tests/pg` round 2 |
+| Tables and functions added later aren't exposed to browser roles | default privileges revoked for `anon`/`authenticated`, and `execute` on new functions revoked from `PUBLIC` | `tests/pg` round 2 creates a table and a function and checks |
 
 Connections (OWASP Database Security Cheat Sheet): verified TLS is required for any database not on the same
 machine, and every pool sets `statement_timeout` 10 s, `lock_timeout` 3 s, and
@@ -42,3 +48,9 @@ HTTP 200s, 2,000 payouts confirmed once each and a balanced ledger (`docs/LOAD-T
   extension); not enabled in this repository because it is configured on the server, not by migration.
 
 No code was copied from these projects; the patterns were re-implemented and tested here.
+
+## Round 2 (19 Dec 2026): what it costs and what it doesn't cover
+
+- **Load:** the audit chain writes entries one at a time so it never forks. The burst test (2,000 payouts, each callback delivered 5 times, 50 connections) still passed every money check with zero errors: 10,000 requests at 333 per second, p99 312 ms (455 per second and p99 206 ms before). The audit chain verified across all entries afterwards.
+- **What the hash chain proves:** any edit, deletion or reordering of past audit rows is detected. Someone with full database admin rights could in theory rewrite the whole chain from the start; the defence is to copy the chain head (`payout_audit_head.hash`) somewhere outside the database regularly, so a rewrite no longer matches. Do that when payouts go live.
+- **Backups:** turn on Supabase point-in-time recovery on day one, and run a restore drill (restore to a new project, run `payout_audit_verify()` and `payout_integrity`) before the first real payout.

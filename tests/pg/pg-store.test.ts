@@ -215,6 +215,139 @@ describe.skipIf(!URL)("payout store on Postgres", () => {
     });
   });
 
+  describe("payout integrity, enforced by the database (round 2)", () => {
+    const settled = async (n: number) => {
+      const i = ins(n);
+      await preparePayout(store, `UR-86${n}`, i, T0);
+      await sendPayout(store, i.key, async () => ({ kind: "accepted", conversationId: `AG_${n}`, originatorConversationId: i.key }), T0);
+      return store.settle(await recordStatusRequested(store, i.key, `q-${n}`, T0 + 1), `SBXPG06${n}`, T0 + 2);
+    };
+    // Tampering is done inside a transaction that is always rolled back, so the real audit trail stays intact.
+    const tamper = async <T>(fn: (q: (sql: string, params?: unknown[]) => Promise<{ rows: any[] }>) => Promise<T>) => {
+      const c = await pool.connect();
+      try {
+        await c.query("begin");
+        await c.query("set local session_replication_role = replica");
+        return await fn((sql, params = []) => c.query(sql, params));
+      } finally {
+        await c.query("rollback");
+        c.release();
+      }
+    };
+    const verify = async (q: (sql: string) => Promise<{ rows: any[] }> = (sql) => pool.query(sql)) => {
+      await q("set local session_replication_role = origin").catch(() => undefined);
+      return (await q("select * from public.payout_audit_verify()")).rows[0];
+    };
+
+    it("refuses any payout above M-PESA's KSh 250,000 per-transaction limit", async () => {
+      await expect(preparePayout(store, "UR-8660", { ...ins(60), amountCents: 250_001_00 }, T0)).rejects.toThrow();
+      await expect(
+        pool.query("insert into public.payouts (key, claim_id, amount_cents, msisdn, state, version) values ('payout-UR-8661-a', 'UR-8661', 2500000100, '254712345461', 'prepared', 1)"),
+      ).rejects.toThrow(/payouts_amount_within_mpesa_limit/);
+      expect((await preparePayout(store, "UR-8662", { ...ins(62), amountCents: 250_000_00 }, T0)).amountCents).toBe(250_000_00);
+    });
+
+    it("only allows the engine's real state changes, and never back to 'prepared'", async () => {
+      const i = ins(63);
+      await preparePayout(store, "UR-8663", i, T0);
+      const move = (from: number, to: string) =>
+        pool.query("update public.payouts set state = $2, version = version + 1 where key = $1 and version = $3", [i.key, to, from]);
+      await expect(move(1, "result_reported")).rejects.toThrow(/prepared -> result_reported is not allowed/);
+      await expect(move(1, "confirmed")).rejects.toThrow(/needs a receipt|not allowed/);
+      await expect(move(1, "failed")).rejects.toThrow(/prepared -> failed is not allowed/);
+      await move(1, "sending");
+      await expect(move(2, "prepared")).rejects.toThrow(/sending -> prepared is not allowed/);
+      await move(2, "refused");
+      for (const to of ["sending", "submitted", "review", "confirmed"]) await expect(move(3, to)).rejects.toThrow(/refused -> .* is not allowed|needs a receipt/);
+    });
+
+    it("freezes amount, phone number and claim; receipt is write-once; history only grows", async () => {
+      const p = await settled(64);
+      const upd = (set: string, params: unknown[] = []) =>
+        pool.query(`update public.payouts set ${set}, version = version + 1 where key = $1`, [p.key, ...params]);
+      await expect(upd("amount_cents = 100")).rejects.toThrow(/frozen/);
+      await expect(upd("msisdn = '254700000001'")).rejects.toThrow(/frozen/);
+      await expect(upd("claim_id = 'UR-other'")).rejects.toThrow(/frozen/);
+      await expect(upd("receipt = 'FAKE123'")).rejects.toThrow(/write-once/);
+      await expect(upd("events = '[]'::jsonb")).rejects.toThrow(/append-only/);
+      await expect(upd("events = jsonb_set(events, '{0,detail}', '\"edited\"')")).rejects.toThrow(/append-only/);
+      await expect(pool.query("update public.payouts set state = 'review', version = version + 2 where key = $1", [p.key])).rejects.toThrow(/exactly one/);
+      // The one allowed exit from confirmed: a person reviews it.
+      await upd("state = 'review', events = events || '[{\"action\":\"review\"}]'::jsonb");
+    });
+
+    it("seals every payout write and ledger entry into a hash chain that verifies", async () => {
+      const before = Number((await pool.query("select count(*) n from public.payout_audit")).rows[0].n);
+      const p = await settled(65);
+      const rows = (await pool.query("select kind, payout_key from public.payout_audit where seq > $1 order by seq", [before])).rows;
+      expect(rows.filter((r) => r.payout_key === p.key).map((r) => r.kind)).toEqual([
+        "payout_insert", "payout_update", "payout_update", "payout_update", "posting_insert", "posting_insert", "payout_update",
+      ]);
+      expect(await verify()).toMatchObject({ intact: true, first_bad_seq: null, head_matches: true });
+      // The audit trail itself can't be edited or removed.
+      await expect(pool.query("update public.payout_audit set row_data = '{}' where payout_key = $1", [p.key])).rejects.toThrow(/append-only/);
+      await expect(pool.query("delete from public.payout_audit where payout_key = $1", [p.key])).rejects.toThrow(/append-only/);
+      await expect(pool.query("truncate public.payout_audit")).rejects.toThrow(/append-only/);
+    });
+
+    it("detects tampering even by an administrator who switches the safety checks off", async () => {
+      const p = await settled(66);
+      const seq = Number((await pool.query("select max(seq) s from public.payout_audit where payout_key = $1", [p.key])).rows[0].s);
+      // Edit an old audit row.
+      await tamper(async (q) => {
+        await q("update public.payout_audit set row_data = jsonb_set(row_data, '{amount_cents}', '1') where seq = $1", [seq]);
+        expect(await verify(q)).toMatchObject({ intact: false, first_bad_seq: String(seq) });
+      });
+      // Delete an audit row and re-link nothing: the gap is found.
+      await tamper(async (q) => {
+        await q("delete from public.payout_audit where seq = $1", [seq - 1]);
+        expect((await verify(q)).intact).toBe(false);
+      });
+      // Change a payout directly, bypassing the triggers: the integrity view names it.
+      await tamper(async (q) => {
+        await q("update public.payouts set receipt = 'FORGED1' where key = $1", [p.key]);
+        await q("set local session_replication_role = origin");
+        const found = (await q("select key, problem from public.payout_integrity where key = $1", [p.key])).rows;
+        expect(found).toContainEqual({ key: p.key, problem: "changed outside the audit trail" });
+      });
+      expect(await verify()).toMatchObject({ intact: true });
+    });
+
+    it("locks browser roles out of every money table and function, now and for tables added later", async () => {
+      const exposed = await pool.query(`
+        select c.relname, r.rolname from pg_class c join pg_namespace n on n.oid = c.relnamespace
+        cross join (values ('anon'), ('authenticated')) r(rolname)
+        where n.nspname = 'public' and c.relkind in ('r', 'v') and c.relname like 'payout%'
+          and (has_table_privilege(r.rolname, c.oid, 'select') or has_table_privilege(r.rolname, c.oid, 'insert')
+            or has_table_privilege(r.rolname, c.oid, 'update') or has_table_privilege(r.rolname, c.oid, 'delete'))`);
+      expect(exposed.rows).toEqual([]);
+      const definers = await pool.query(`
+        select p.proname, r.rolname from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+        cross join (values ('anon'), ('authenticated'), ('public')) r(rolname)
+        where n.nspname = 'public' and p.prosecdef
+          and has_function_privilege(case when r.rolname = 'public' then 'anon' else r.rolname end, p.oid, 'execute')`);
+      expect(definers.rows).toEqual([]);
+      const noRls = await pool.query(`
+        select c.relname from pg_class c join pg_namespace n on n.oid = c.relnamespace
+        where n.nspname = 'public' and c.relkind = 'r' and c.relname like 'payout%' and not c.relrowsecurity`);
+      expect(noRls.rows).toEqual([]);
+      // A table or function created later gets no browser access by default.
+      const c = await pool.connect();
+      try {
+        await c.query("begin");
+        await c.query("create table public.future_table (id int)");
+        await c.query("create function public.future_fn() returns int language sql as 'select 1'");
+        const r = await c.query(`select has_table_privilege('anon', 'public.future_table', 'select') t1,
+          has_table_privilege('authenticated', 'public.future_table', 'insert') t2,
+          has_function_privilege('anon', 'public.future_fn()', 'execute') f1`);
+        expect(r.rows[0]).toEqual({ t1: false, t2: false, f1: false });
+      } finally {
+        await c.query("rollback");
+        c.release();
+      }
+    });
+  });
+
   it("an outage is an error, not a conflict: the caller must not treat it as 'someone else won'", async () => {
     const down = new PgPayoutStore({ query: () => Promise.reject(new Error("connection terminated unexpectedly")) } as unknown as Pool);
     const p = { ...(await preparePayout(store, "UR-8409", ins(9), T0)), statusQueryId: "q-9" };

@@ -23,6 +23,9 @@
 import { z } from "zod";
 import { classifyHttpStatus, type HttpClient, ProviderError, requestJson, toMsisdn254 } from "./core";
 
+/** M-PESA's maximum per transaction is KSh 250,000 (Safaricom tariffs page). The database enforces the same cap. */
+export const MPESA_MAX_PER_TRANSACTION_CENTS = 250_000_00;
+
 export const DARAJA_HOSTS = {
   sandbox: "https://sandbox.safaricom.co.ke",
   production: "https://api.safaricom.co.ke",
@@ -108,6 +111,7 @@ export function buildB2CRequest(cfg: DarajaConfig, ins: PayoutInstruction) {
   if (!Number.isSafeInteger(ins.amountCents) || ins.amountCents <= 0) throw new ProviderError("invalid_input", "Amount must be a positive whole number of cents");
   // M-PESA moves whole shillings. Refuse rather than round: rounding moves money nobody approved.
   if (ins.amountCents % 100 !== 0) throw new ProviderError("invalid_input", "M-PESA pays whole shillings; this amount has cents");
+  if (ins.amountCents > MPESA_MAX_PER_TRANSACTION_CENTS) throw new ProviderError("invalid_input", "Above M-PESA's KSh 250,000 per-transaction limit");
   return {
     OriginatorConversationID: ins.key,
     InitiatorName: cfg.initiatorName,
