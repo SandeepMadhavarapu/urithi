@@ -25,6 +25,8 @@ export interface KnowledgeEntry {
 
 const SAFARICOM = rules.deceased_safaricom.source_url;
 const UFAA = rules.dormancy.source_url;
+const UFAA_CLAIMS = "https://www.ufaa.go.ke/?p=6821"; // UFAA "Claiming Instructions"
+const STATEMENT = "https://www.safaricom.co.ke/personal/m-pesa/do-more-with-m-pesa/m-pesa-statement";
 const START = { href: "/start", label: { en: "Start my family's plan", sw: "Anza mpango wa familia" } };
 
 export const KNOWLEDGE: KnowledgeEntry[] = [
@@ -75,7 +77,7 @@ export const KNOWLEDGE: KnowledgeEntry[] = [
   },
   {
     id: "where-go",
-    keywords: ["where", "office", "shop", "retail", "centre", "center", "branch", "go to", "ofisi", "duka", "kituo", "niende"],
+    keywords: ["where", "office", "shop", "retail", "centre", "center", "branch", "which office", "ofisi", "duka", "kituo", "niende"],
     answer: {
       en: "For a Safaricom claim, take your original documents and the filled next-of-kin form in person to any Safaricom retail centre. If the money has already gone to UFAA, the claim goes to UFAA instead. Your plan tells you which one applies.",
       sw: "Kwa dai la Safaricom, peleka hati zako halisi na fomu ya ndugu wa karibu iliyojazwa kwa mtu mwenyewe katika kituo chochote cha Safaricom. Kama pesa zimeshaenda UFAA, dai linapelekwa UFAA. Mpango wako utakuonyesha lipi.",
@@ -87,8 +89,8 @@ export const KNOWLEDGE: KnowledgeEntry[] = [
     id: "documents",
     keywords: ["document", "documents", "papers", "what do i bring", "what to bring", "hati", "nyaraka", "karatasi", "nilete"],
     answer: {
-      en: "Every Safaricom claim needs the filled next-of-kin form, the original death certificate and your original ID. What else you need depends on the balance: tell me roughly how much was in the account (for example 'about 50,000'), or start your plan for the full list.",
-      sw: "Kila dai la Safaricom linahitaji fomu ya ndugu wa karibu iliyojazwa, cheti halisi cha kifo na kitambulisho chako halisi. Hati nyingine zinategemea salio: niambie takriban kiasi kilichokuwa kwenye akaunti (kwa mfano 'karibu 50,000'), au anza mpango wako upate orodha kamili.",
+      en: "Every Safaricom claim needs the filled next-of-kin form, the original death certificate (a burial permit is not accepted) and your original ID. What else you need depends on the balance: tell me roughly how much was in the account (for example 'about 50,000'), or start your plan for the full list.",
+      sw: "Kila dai la Safaricom linahitaji fomu ya ndugu wa karibu iliyojazwa, cheti halisi cha kifo (kibali cha mazishi hakikubaliwi) na kitambulisho chako halisi. Hati nyingine zinategemea salio: niambie takriban kiasi kilichokuwa kwenye akaunti (kwa mfano 'karibu 50,000'), au anza mpango wako upate orodha kamili.",
     },
     link: START,
     source: SAFARICOM,
@@ -106,8 +108,8 @@ export const KNOWLEDGE: KnowledgeEntry[] = [
     id: "chief",
     keywords: ["chief", "chifu", "assistant chief", "affidavit", "kiapo", "commissioner", "dcc", "kamishna", "public trustee", "mdhamini"],
     answer: {
-      en: "A Chief's letter with a sworn affidavit works only for balances up to KSh 30,000. From KSh 30,001 to 200,000 you need a letter from the Deputy County Commissioner, County Commissioner or Public Trustee, or a court grant. Above KSh 200,000 only a court grant is accepted.",
-      sw: "Barua ya Chifu pamoja na kiapo inafaa kwa salio hadi KSh 30,000 tu. Kuanzia KSh 30,001 hadi 200,000 unahitaji barua ya Naibu Kamishna wa Kaunti, Kamishna wa Kaunti au Mdhamini wa Umma, au hati ya mahakama. Zaidi ya KSh 200,000 ni hati ya mahakama pekee.",
+      en: "A Chief's letter, together with an affidavit sworn before a Commissioner for Oaths, works only for balances up to KSh 30,000. From KSh 30,001 to 200,000 you need a letter from the Deputy County Commissioner, County Commissioner or Public Trustee, or a court grant. Above KSh 200,000 only a court grant is accepted.",
+      sw: "Barua ya Chifu, pamoja na hati ya kiapo iliyoapwa mbele ya Kamishna wa Viapo, inafaa kwa salio hadi KSh 30,000 tu. Kuanzia KSh 30,001 hadi 200,000 unahitaji barua ya Naibu Kamishna wa Kaunti, Kamishna wa Kaunti au Mdhamini wa Umma, au hati ya mahakama. Zaidi ya KSh 200,000 ni hati ya mahakama pekee.",
     },
     source: SAFARICOM,
   },
@@ -124,10 +126,10 @@ export const KNOWLEDGE: KnowledgeEntry[] = [
     id: "processing",
     keywords: ["how many days", "processing", "when will i get", "paid", "payment", "siku ngapi", "nitalipwa", "lini nitapata"],
     answer: {
-      en: `Safaricom pays the claim only to a registered M-PESA account. If the money is with UFAA, a complete beneficiary claim takes about ${rules.dormancy.beneficiary_processing_days} days. Urithi itself never holds or moves money.`,
-      sw: `Safaricom hulipa dai kwa akaunti ya M-PESA iliyosajiliwa tu. Kama pesa ziko UFAA, dai kamili huchukua takriban siku ${rules.dormancy.beneficiary_processing_days}. Urithi yenyewe haishiki wala haitumi pesa.`,
+      en: `For balances up to KSh 30,000, Safaricom says it sends the money within 72 hours once your documents are accepted, and only to a registered M-PESA account. If the money is with UFAA, a complete beneficiary claim takes about ${rules.dormancy.beneficiary_processing_days} days. Urithi itself never holds or moves money.`,
+      sw: `Kwa salio hadi KSh 30,000, Safaricom inasema hutuma pesa ndani ya saa 72 baada ya hati zako kukubaliwa, na kwa akaunti ya M-PESA iliyosajiliwa tu. Kama pesa ziko UFAA, dai kamili huchukua takriban siku ${rules.dormancy.beneficiary_processing_days}. Urithi yenyewe haishiki wala haitumi pesa.`,
     },
-    source: UFAA,
+    source: STATEMENT,
   },
   {
     id: "privacy",
@@ -177,6 +179,125 @@ export const KNOWLEDGE: KnowledgeEntry[] = [
     answer: {
       en: "Urithi is free. Some documents can carry their own costs, for example commissioning an affidavit or court filing fees, which you pay directly to those offices.",
       sw: "Urithi ni bure. Baadhi ya hati zinaweza kuwa na gharama zake, kwa mfano kuidhinisha kiapo au ada za mahakama, ambazo unalipa moja kwa moja kwa ofisi hizo.",
+    },
+  },
+
+  // ---- Learned 18 Dec 2026 from questions families ask online, each checked against Safaricom's or UFAA's own pages ----
+  {
+    id: "account-frozen",
+    keywords: ["frozen", "freeze", "blocked", "closed", "account still", "send money to", "receive money", "imefungwa", "imezuiwa", "akaunti yake"],
+    answer: {
+      en: "Once Safaricom is told about the death, the M-PESA account is frozen to protect the estate, so no one can move money in or out. The money stays there until a claim is approved.",
+      sw: "Safaricom ikishaarifiwa kuhusu kifo, akaunti ya M-PESA hufungwa ili kulinda mali ya marehemu, kwa hivyo hakuna anayeweza kuingiza wala kutoa pesa. Pesa zinabaki hadi dai likubaliwe.",
+    },
+    source: SAFARICOM,
+  },
+  {
+    id: "expired-sim",
+    keywords: ["expired", "switched off", "line is off", "sim expired", "lost the phone", "phone is lost", "money lost", "is it lost", "zimepotea", "laini imezimwa", "simu imepotea"],
+    answer: {
+      en: "The money is not lost when the phone or SIM is lost or switched off. You claim it from Safaricom, or from UFAA if it has already been sent there after 2 years. UFAA keeps it with no deadline.",
+      sw: "Pesa hazipotei simu au SIM ikipotea au ikizimwa. Unazidai kutoka Safaricom, au kutoka UFAA kama zimeshapelekwa huko baada ya miaka 2. UFAA huzihifadhi bila ukomo wa muda.",
+    },
+    source: UFAA,
+  },
+  {
+    id: "id-types",
+    keywords: ["passport", "alien", "military", "refugee", "foreigner", "no id", "lost my id", "which id", "pasipoti", "kitambulisho"],
+    answer: {
+      en: "Safaricom accepts the claimant's original National ID, Alien ID, valid passport or Military ID. Copies are not enough for the claim itself.",
+      sw: "Safaricom inakubali kitambulisho halisi cha mdai: kitambulisho cha taifa, cha mgeni (Alien ID), pasipoti halali au kitambulisho cha kijeshi. Nakala hazitoshi kwa dai lenyewe.",
+    },
+    source: SAFARICOM,
+  },
+  {
+    id: "burial-permit",
+    keywords: ["burial permit", "permit", "no death certificate", "don't have the death certificate", "kibali cha mazishi", "cheti cha kifo"],
+    answer: {
+      en: "A burial permit is not accepted. Safaricom needs the death certificate. If you don't have it yet, apply at the Civil Registration office where the death was registered, and start your plan in the meantime.",
+      sw: "Kibali cha mazishi hakikubaliwi. Safaricom inahitaji cheti cha kifo. Kama bado huna, kiombe katika ofisi ya Usajili wa Raia ambapo kifo kilisajiliwa, na uanze mpango wako wakati huo huo.",
+    },
+    link: START,
+    source: STATEMENT,
+  },
+  {
+    id: "statement",
+    keywords: ["statement", "how much is there", "know the balance", "check the balance", "see the balance", "transactions", "for court", "taarifa ya m-pesa", "salio lake", "kujua salio"],
+    answer: {
+      en: "You can ask for the deceased's M-PESA statement at a Safaricom shop. Bring your original ID, a copy of the death certificate (not a burial permit), an affidavit stating your relationship, a letter from the Chief or county administration where they lived, and the next-of-kin statement request form.",
+      sw: "Unaweza kuomba taarifa ya M-PESA ya marehemu katika duka la Safaricom. Leta kitambulisho chako halisi, nakala ya cheti cha kifo (si kibali cha mazishi), hati ya kiapo inayoeleza uhusiano wenu, barua ya Chifu au utawala wa kaunti alikoishi, na fomu ya ombi la taarifa ya ndugu wa karibu.",
+    },
+    source: STATEMENT,
+  },
+  {
+    id: "keep-number",
+    keywords: ["keep the number", "keep his number", "keep her number", "keep the line", "phone number", "his line", "her line", "transfer the line", "change ownership", "namba yake", "laini yake"],
+    answer: {
+      en: "To take over a deceased person's Safaricom line, Safaricom asks for the original death certificate, your original ID, a confirmed Grant of Probate or Letters of Administration, and a filled change-of-ownership form. This is separate from claiming the M-PESA money.",
+      sw: "Kuchukua laini ya Safaricom ya marehemu, Safaricom huomba cheti halisi cha kifo, kitambulisho chako halisi, Grant of Probate au Letters of Administration iliyothibitishwa, na fomu ya kubadilisha umiliki iliyojazwa. Hili ni tofauti na kudai pesa za M-PESA.",
+    },
+    source: SAFARICOM,
+  },
+  {
+    id: "incapacitated",
+    keywords: ["alive", "not dead", "sick", "coma", "dementia", "incapacitated", "hospital", "stroke", "mgonjwa", "hajafariki", "hawezi"],
+    answer: {
+      en: "If your loved one is alive but can't manage their M-PESA (for example after a stroke or with dementia), Safaricom needs a court order, your original ID and their original ID. Urithi's plan is built for claims after a death.",
+      sw: "Kama mpendwa wako yu hai lakini hawezi kusimamia M-PESA yake (kwa mfano baada ya kiharusi au kwa ugonjwa wa kusahau), Safaricom inahitaji amri ya mahakama, kitambulisho chako halisi na kitambulisho chake halisi. Mpango wa Urithi umeundwa kwa madai baada ya kifo.",
+    },
+    source: SAFARICOM,
+  },
+  {
+    id: "who-can-claim",
+    keywords: ["who can claim", "who should claim", "next of kin", "am i the next of kin", "can his wife", "can her husband", "can the wife", "can the children", "can a child", "nani anaweza", "nani adai", "ndugu wa karibu"],
+    answer: {
+      en: "Safaricom describes the next of kin as the closest living blood relative. A legal representative is someone appointed under a will or by the court to deal with the estate. For small balances the next of kin can claim with administrative letters. If the family isn't sure who should claim, a court grant settles it.",
+      sw: "Safaricom inamweleza ndugu wa karibu kama jamaa wa damu wa karibu zaidi aliye hai. Mwakilishi wa kisheria ni mtu aliyeteuliwa kwa wosia au na mahakama kusimamia mali. Kwa salio dogo ndugu wa karibu anaweza kudai kwa barua za utawala. Familia isipokuwa na uhakika nani adai, hati ya mahakama huamua.",
+    },
+    source: SAFARICOM,
+  },
+  {
+    id: "payout-account",
+    keywords: ["bank account", "no m-pesa", "don't have m-pesa", "cash", "receive it", "paid into", "benki", "sina m-pesa", "taslimu"],
+    answer: {
+      en: "Safaricom pays a claim only into a registered M-PESA account, not in cash or to a bank. UFAA can pay into a bank account or M-PESA, and asks for a statement or deposit slip showing the name and number match.",
+      sw: "Safaricom hulipa dai kwa akaunti ya M-PESA iliyosajiliwa tu, si taslimu wala benki. UFAA inaweza kulipa kwa akaunti ya benki au M-PESA, na huomba taarifa au risiti ya kuweka pesa inayoonyesha jina na nambari vinalingana.",
+    },
+    source: SAFARICOM,
+  },
+  {
+    id: "ufaa-online",
+    keywords: ["online", "ecitizen", "e-citizen", "huduma", "ufaa office", "westlands", "mtandaoni", "download the form", "forms"],
+    answer: {
+      en: "UFAA claims can be lodged on eCitizen, and the forms can be downloaded from ufaa.go.ke. UFAA's office is in Westlands, Nairobi, and Huduma Centres can help. Form 4B and Form 5 must be commissioned by a lawyer.",
+      sw: "Madai ya UFAA yanaweza kuwasilishwa kupitia eCitizen, na fomu zinapakuliwa kutoka ufaa.go.ke. Ofisi ya UFAA iko Westlands, Nairobi, na Vituo vya Huduma vinaweza kusaidia. Fomu 4B na Fomu 5 lazima zithibitishwe na wakili.",
+    },
+    source: UFAA,
+  },
+  {
+    id: "joint-claim",
+    keywords: ["joint", "together", "several of us", "all the children", "administrators", "share the money", "pamoja", "wote", "kugawana"],
+    answer: {
+      en: "For a joint UFAA claim, give a joint account statement, or a no-objection letter in which the other claimants nominate one person to be paid. If you claim with a Certificate of Confirmation of Grant, every administrator must sign all the forms.",
+      sw: "Kwa dai la pamoja la UFAA, toa taarifa ya akaunti ya pamoja, au barua ya kutokuwa na pingamizi ambapo wadai wengine wanamteua mtu mmoja alipwe. Ukidai kwa Certificate of Confirmation of Grant, kila msimamizi lazima asaini fomu zote.",
+    },
+    source: UFAA_CLAIMS,
+  },
+  {
+    id: "other-accounts",
+    keywords: ["his bank account", "her bank account", "bank account at", "equity", "co-op", "sacco", "insurance", "pension", "shares", "airtel money", "t-kash", "benki yake", "bima"],
+    answer: {
+      en: "Urithi covers M-PESA only. Banks, SACCOs, insurers and pension funds have their own claim processes. Assets left unclaimed long enough go to UFAA, and you can search for any of them with *361# or 'Find & Claim' on ufaa.go.ke.",
+      sw: "Urithi inahusu M-PESA pekee. Benki, SACCO, kampuni za bima na mifuko ya pensheni zina taratibu zao za madai. Mali zisizodaiwa kwa muda mrefu hupelekwa UFAA, na unaweza kuzitafuta zote kwa *361# au 'Find & Claim' kwenye ufaa.go.ke.",
+    },
+    source: UFAA,
+  },
+  {
+    id: "mshwari-savings",
+    keywords: ["m-shwari savings", "mshwari savings", "lock savings", "kcb m-pesa", "kcb mpesa", "savings", "akiba"],
+    answer: {
+      en: "M-Shwari and KCB M-PESA savings are bank accounts run by partner banks through M-PESA. Safaricom's next-of-kin page doesn't say whether the same claim covers them, so ask at the Safaricom retail centre when you file, and bring the same documents.",
+      sw: "Akiba za M-Shwari na KCB M-PESA ni akaunti za benki zinazoendeshwa na benki washirika kupitia M-PESA. Ukurasa wa Safaricom wa ndugu wa karibu hausemi kama dai hilo hilo linazihusu, kwa hivyo uliza katika kituo cha Safaricom unapowasilisha, na ulete hati zile zile.",
     },
   },
 ];

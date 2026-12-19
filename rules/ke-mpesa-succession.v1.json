@@ -172,10 +172,10 @@
     "ufaa_payment_details_form": {
       "id": "ufaa_payment_details_form",
       "name": "UFAA payment details form",
-      "what_it_is": "Form giving the bank account where UFAA should pay the approved claim, with a recent one-page bank statement or a deposit or withdrawal slip for that account.",
+      "what_it_is": "Form giving the bank or M-PESA account where UFAA should pay the approved claim, with a bank or M-PESA statement, or a current deposit or withdrawal slip, showing the same name and number.",
       "where_to_get_it": "Download from ufaa.go.ke.",
       "typical_issuer": "Unclaimed Financial Assets Authority (UFAA)",
-      "bring_as": "Filled form + one-page bank statement or deposit/withdrawal slip"
+      "bring_as": "Filled form + bank or M-PESA statement, or deposit/withdrawal slip"
     },
     "holder_remittance_letter": {
       "id": "holder_remittance_letter",

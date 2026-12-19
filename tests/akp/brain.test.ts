@@ -51,7 +51,8 @@ describe("AKP answers from checked knowledge only", () => {
   });
 
   it("is honest when it does not know, and never guesses", () => {
-    const r = answer("can I claim his bank account at Equity?", "en");
+    expect(answer("can I claim his bank account at Equity?", "en").entryId).toBe("other-accounts");
+    const r = answer("can I claim his land title deed?", "en");
     expect(r.entryId).toBeNull();
     expect(r.text).toMatch(/won't guess/);
   });
@@ -73,5 +74,32 @@ describe("AKP answers from checked knowledge only", () => {
 
   it("never asks a family for a PIN, OTP or password", () => {
     for (const e of KNOWLEDGE) for (const text of Object.values(e.answer)) expect(text).not.toMatch(/(enter|send|give|share) (me )?your (pin|otp|password)/i);
+  });
+});
+
+describe("AKP learned from families' real questions (checked 18 Dec 2026)", () => {
+  const learned: Array<[string, "en" | "sw", string]> = [
+    ["can people still send money to his account?", "en", "account-frozen"],
+    ["his SIM expired, is the money lost?", "en", "expired-sim"],
+    ["I only have a passport, not a national ID", "en", "id-types"],
+    ["we only have the burial permit", "en", "burial-permit"],
+    ["how can I see the balance before we go to court?", "en", "statement"],
+    ["can I keep my mother's phone number?", "en", "keep-number"],
+    ["my dad is alive but had a stroke", "en", "incapacitated"],
+    ["who can claim, can his wife?", "en", "who-can-claim"],
+    ["I don't have M-PESA, can it go to my bank account?", "en", "payout-account"],
+    ["can I claim from UFAA online on eCitizen?", "en", "ufaa-online"],
+    ["all the children want to claim together", "en", "joint-claim"],
+    ["what about his M-Shwari savings?", "en", "mshwari-savings"],
+    ["tuna kibali cha mazishi tu", "sw", "burial-permit"],
+    ["naweza kudai mtandaoni?", "sw", "ufaa-online"],
+    ["sina m-pesa", "sw", "payout-account"],
+  ];
+  it.each(learned)("%s (%s) → %s", (q, lang, id) => {
+    expect(answer(q, lang).entryId).toBe(id);
+  });
+
+  it("does not let new topics steal the core questions", () => {
+    for (const [q, lang, id] of cases) expect(answer(q, lang).entryId).toBe(id);
   });
 });
