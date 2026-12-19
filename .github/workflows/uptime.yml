@@ -1,0 +1,49 @@
+name: Live site check
+
+# Every hour, check that the family app is up, safe and unchanged in the ways that matter.
+# If anything fails, GitHub emails the repo owner (Settings → Notifications → Actions).
+on:
+  schedule:
+    - cron: "17 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  live:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Pages answer, fast
+        run: |
+          set -euo pipefail
+          base=https://urithi-app.vercel.app
+          for p in / /start /check /privacy /terms /plan/demo-amina-30k-200k /manifest.webmanifest /sw.js /.well-known/security.txt; do
+            out=$(curl -sS -o /dev/null -w "%{http_code} %{time_total}" --max-time 15 "$base$p")
+            code=${out% *}; t=${out#* }
+            echo "$p -> $code in ${t}s"
+            [ "$code" = "200" ] || { echo "::error::$p returned $code"; exit 1; }
+            awk "BEGIN{exit !($t < 5)}" || { echo "::error::$p took ${t}s"; exit 1; }
+          done
+      - name: Security headers still on
+        run: |
+          set -euo pipefail
+          h=$(curl -sSI --max-time 15 https://urithi-app.vercel.app/)
+          for want in "strict-transport-security" "content-security-policy" "x-content-type-options: nosniff" "referrer-policy" "permissions-policy" "x-frame-options: deny"; do
+            echo "$h" | grep -qi "$want" || { echo "::error::missing header: $want"; exit 1; }
+          done
+      - name: Money paths stay switched off, pages stay read-only
+        run: |
+          set -euo pipefail
+          for p in /api/payouts/daraja/result/x /api/payouts/daraja/timeout/x; do
+            code=$(curl -sS -o /dev/null -w "%{http_code}" -X POST --max-time 15 "https://urithi-app.vercel.app$p")
+            [ "$code" = "404" ] || { echo "::error::$p returned $code (expected 404 while payouts are off)"; exit 1; }
+          done
+          code=$(curl -sS -o /dev/null -w "%{http_code}" -X POST --max-time 15 https://urithi-app.vercel.app/start)
+          [ "$code" = "405" ] || { echo "::error::POST /start returned $code"; exit 1; }
+      - name: Anti-phishing notice present
+        run: |
+          set -euo pipefail
+          html=$(curl -sS --max-time 15 https://urithi-app.vercel.app/)
+          echo "$html" | grep -q "only real address is urithi-app.vercel.app" || { echo "::error::anti-phishing notice missing"; exit 1; }
