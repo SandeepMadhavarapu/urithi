@@ -17,6 +17,17 @@ Urithi is a two-minute guide for the family. It works out the right claim path, 
 
 ---
 
+## System overview
+
+[Try the prototype ↗](https://urithi-ke.vercel.app) · [More projects](https://github.com/SandeepMadhavarapu)
+
+```mermaid
+flowchart LR
+  A["Six questions"] --> B["Eligibility rules"] --> C["Printable visit pack"]
+```
+
+The rules use a balance range. Families can prepare letters in their browser without entering an exact balance or a PIN. The prototype has no connection to M-PESA and moves no money.
+
 ## What works today (the demo)
 
 | Feature | Status |
