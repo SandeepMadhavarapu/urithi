@@ -43,7 +43,7 @@
     "autocannon": "9.0.0",
     "autoprefixer": "^10.4.20",
     "esbuild": "0.28.2",
-    "eslint": "^9.20.0",
+    "eslint": "^10.17.0",
     "eslint-config-next": "15.5.31",
     "fast-check": "4.11.0",
     "postcss": "^8.5.35",
