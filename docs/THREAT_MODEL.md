@@ -47,7 +47,8 @@ it needs a person, not code.
 | Edit or delete ledger rows | Append-only triggers on the ledger, payouts and audit trail, even for the table owner; ledger must balance at commit. | `tests/pg`; mutation-checked |
 | Rewrite history with admin rights | SHA-256 hash chain over every payout write and ledger entry; integrity view flags rows changed with triggers off; chain head anchored hourly outside the database. | `tests/pg` round 2; anchor demo: a full chain rebuild passed `payout_audit_verify()` but failed the anchor check |
 | Money leaves M-PESA without a record here | Daily statement reconciliation flags unknown receipts, missing receipts, amount and status mismatches. | `tests/integrations/statement.test.ts`; script run on 2,000 synthetic payouts |
-| Malicious dependency or CI action | Lockfile installs (`npm ci`), `npm audit` in CI, Dependabot, dependency review on pull requests, every action pinned to a commit SHA, CodeQL. | CI |
+| Forged encrypted data accepted via a shortened integrity tag | AES-GCM decryption demands full 16-byte tags and 12-byte IVs. | `tests/security/security.test.ts` (found by Semgrep) |
+| Malicious dependency or CI action | Dependabot waits 7 days before proposing a new version (most hijacked packages are caught within days); lockfile installs (`npm ci`), `npm audit` in CI, Dependabot, dependency review on pull requests, every action pinned to a commit SHA, CodeQL. | CI |
 | A schema change edited after it ran, or run twice by two servers | Own migration runner: SHA-256 fingerprint per applied file (refuses to run if one changed or vanished), advisory lock, one transaction per file, stops at the first failure. CI applies and validates every migration with it. | `tests/pg/migrate.test.ts`; 7 of 8 planted bugs caught, the 8th has no effect because Postgres already runs a multi-statement file as one transaction |
 | Two workers run the same background job, or a crashed worker loses one | Own Postgres queue: `FOR UPDATE SKIP LOCKED`, leases, only the claiming worker can finish a job; every task safe to run twice. | `tests/pg/jobs.test.ts` (20 workers, 200 jobs, each run once); 14 of 14 planted bugs caught |
 | Wrong rule shown to a family | Rules file versioned and dated, each rule linked to its Safaricom or UFAA source; AKP answers only from checked entries and says when she doesn't know. | `tests/rules`, `tests/akp` |
@@ -72,6 +73,8 @@ it needs a person, not code.
 
 | Threat | Control | Proof |
 |---|---|---|
+| Make a page show a server error with a crafted request (screenshot-able "I broke it") | A malformed internal router header made Next.js (15.5.31 and 16.5.3) answer 500, and Next hides that header from middleware; `scripts/patch-next.mjs` runs on every install, makes Next treat it as absent, and fails the install if Next's code changes shape. | Found by our attack run (live site returned 500 before the fix); e2e regression test; 598-request attack run: 0 server errors |
+| Exhaust memory with a huge callback body | Callback bodies are read as a stream and cut off at 16 KB (also refused up front by Content-Length). | Attack run: 5 MB bodies get 413 |
 | Flood the site | App-level rate limits (above) on any host, plus the host's network protection (Vercel's firewall, or your load balancer when self-hosted); works offline after one visit. | Stress test (Vercel returned 403 to a flood), e2e |
 | Flood the pages from one address | Per-visitor rate limit in the app's own code (GCRA, 300 a minute), 429 with Retry-After; works on any host. | `tests/security/rate-limit.test.ts`, e2e `rate-limit.spec.ts` (mutation-checked), container CI job |
 | Flood or oversize callbacks, or guess the secret path | Shared Postgres rate limit (600 a minute per caller) checked before anything else, fails closed; unknown path returns 404; body size cap; database timeouts (statement 10 s, lock 3 s). | `tests/pg/rate-limit.test.ts` (100 simultaneous hits, exactly 10 allowed), e2e, load test |
@@ -85,6 +88,7 @@ it needs a person, not code.
 | Threat | Control | Proof |
 |---|---|---|
 | Application key misused to change records directly | The application role can't `UPDATE`/`DELETE` money tables; it can only call narrow functions that enforce the rules. | `tests/pg` |
+| Script injection on the marketing website | Website policy allows scripts from its own files only (no inline scripts). | Every route checked under the strict policy: 0 violations |
 | Script injection in the browser | Strict CSP with per-request nonce and `strict-dynamic`; `object-src 'none'`, `base-uri`, `form-action`, `frame-ancestors 'none'`; pages accept only GET/HEAD. | `tests/e2e/security-headers.spec.ts`, attacker-probe test |
 | Auditor access used to read payouts | `urithi_auditor` can only read the chain fingerprint and run verification. | `tests/pg` |
 

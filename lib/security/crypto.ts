@@ -2,6 +2,14 @@ import crypto from "node:crypto";
 
 const ALGORITHM = "aes-256-gcm";
 const IV_BYTES = 12;
+const TAG_BYTES = 16;
+
+/** Refuses shortened IVs or tags: a truncated GCM tag makes forged ciphertext far easier to get accepted. */
+function exact(b64: string, bytes: number, what: string): Buffer {
+  const b = Buffer.from(b64, "base64");
+  if (b.byteLength !== bytes) throw new RangeError(`${what} must be exactly ${bytes} bytes`);
+  return b;
+}
 const KEY_BYTES = 32;
 
 export interface EnvelopeEncryptedPayload {
@@ -72,10 +80,11 @@ export function envelopeDecrypt(
   const unwrapDecipher = crypto.createDecipheriv(
     ALGORITHM,
     masterKey,
-    Buffer.from(payload.wrappedDekIvBase64, "base64")
+    exact(payload.wrappedDekIvBase64, IV_BYTES, "Wrapped key IV"),
+    { authTagLength: TAG_BYTES }
   );
   unwrapDecipher.setAuthTag(
-    Buffer.from(payload.wrappedDekAuthTagBase64, "base64")
+    exact(payload.wrappedDekAuthTagBase64, TAG_BYTES, "Wrapped key tag")
   );
   const dek = Buffer.concat([
     unwrapDecipher.update(Buffer.from(payload.wrappedDekBase64, "base64")),
@@ -86,9 +95,10 @@ export function envelopeDecrypt(
     const decipher = crypto.createDecipheriv(
       ALGORITHM,
       dek,
-      Buffer.from(payload.ivBase64, "base64")
+      exact(payload.ivBase64, IV_BYTES, "IV"),
+      { authTagLength: TAG_BYTES }
     );
-    decipher.setAuthTag(Buffer.from(payload.authTagBase64, "base64"));
+    decipher.setAuthTag(exact(payload.authTagBase64, TAG_BYTES, "Tag"));
     const plaintext = Buffer.concat([
       decipher.update(Buffer.from(payload.ciphertextBase64, "base64")),
       decipher.final(),

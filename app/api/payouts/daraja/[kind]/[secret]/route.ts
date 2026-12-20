@@ -21,6 +21,26 @@ function limiter(): RateLimitStore {
   return pool ? (pgBuckets ??= new PgRateLimitStore(pool)) : memoryBuckets;
 }
 
+/** Reads the body but stops at `max` bytes, so a huge upload is refused without ever being held in memory. */
+async function readCapped(req: NextRequest, max: number): Promise<string | null> {
+  if (Number(req.headers.get("content-length") ?? 0) > max) return null;
+  if (!req.body) return "";
+  const reader = req.body.getReader();
+  const chunks: Uint8Array[] = [];
+  let size = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    size += value.byteLength;
+    if (size > max) {
+      await reader.cancel().catch(() => undefined);
+      return null;
+    }
+    chunks.push(value);
+  }
+  return Buffer.concat(chunks).toString("utf8");
+}
+
 /**
  * Daraja result callbacks. Unsigned by design on Safaricom's side, so:
  *  secret in the path (constant-time), optional source-IP allowlist, strict body parsing,
@@ -48,8 +68,8 @@ export async function POST(req: NextRequest, ctx: { params: Promise<{ kind: stri
   if (!rt || !KINDS.has(kind) || !callbackSecretMatches(rt.cfg, secret)) return NextResponse.json({ error: "Not found" }, { status: 404 });
   if (!ipAllowed(ip, rt.cidrs)) return NextResponse.json({ error: "Forbidden" }, { status: 403 });
 
-  const text = await req.text();
-  if (text.length > MAX_BODY) return NextResponse.json({ error: "Too large" }, { status: 413 });
+  const text = await readCapped(req, MAX_BODY);
+  if (text === null) return NextResponse.json({ error: "Too large" }, { status: 413 });
   let json: unknown;
   try {
     json = JSON.parse(text);

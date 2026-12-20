@@ -2,7 +2,7 @@
   "name": "urithi",
   "version": "1.7.0",
   "private": true,
-  "description": "Urithi \u2014 Independent M-PESA Succession Claim Navigator Prototype (Kenya)",
+  "description": "Urithi — Independent M-PESA Succession Claim Navigator Prototype (Kenya)",
   "scripts": {
     "dev": "next dev",
     "build": "next build",
@@ -14,7 +14,8 @@
     "test:coverage": "vitest run --coverage",
     "test:e2e": "playwright test",
     "build:demo": "node scripts/build-verify-demo.mjs",
-    "test:pg": "vitest run -c vitest.pg.config.ts --coverage"
+    "test:pg": "vitest run -c vitest.pg.config.ts --coverage",
+    "postinstall": "node scripts/patch-next.mjs"
   },
   "dependencies": {
     "@fontsource-variable/geist": "5.3.1",

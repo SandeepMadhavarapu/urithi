@@ -62,3 +62,10 @@ test("metrics stay hidden unless a token is configured", async ({ request }) => 
   expect(res.status()).toBe(404);
   expect(res.headers()["cache-control"]).toBe("no-store");
 });
+
+test("a crafted router-state header can't make a page crash", async ({ request }) => {
+  for (const tree of ["%5B%22%22%5D", "garbage", "%E0%A4%A"]) {
+    const res = await request.get("/", { headers: { RSC: "1", "Next-Router-State-Tree": tree } });
+    expect(res.status(), tree).toBeLessThan(500);
+  }
+});

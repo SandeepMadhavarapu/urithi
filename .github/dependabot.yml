@@ -4,13 +4,19 @@ updates:
     directory: "/"
     schedule:
       interval: weekly
+    cooldown:
+      default-days: 7 # skip versions younger than a week: most hijacked packages are caught within days
     open-pull-requests-limit: 5
   - package-ecosystem: npm
     directory: "/site"
     schedule:
       interval: weekly
+    cooldown:
+      default-days: 7 # skip versions younger than a week: most hijacked packages are caught within days
     open-pull-requests-limit: 5
   - package-ecosystem: github-actions
     directory: "/"
     schedule:
       interval: weekly
+    cooldown:
+      default-days: 7 # skip versions younger than a week: most hijacked packages are caught within days

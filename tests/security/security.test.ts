@@ -71,6 +71,12 @@ describe("AES-256-GCM envelope encryption & integrity", () => {
       ciphertextBase64: Buffer.from("tampered-bytes").toString("base64"),
     };
     expect(() => envelopeDecrypt(tampered, masterKey)).toThrow();
+    // A shortened tag or IV is refused outright (GCM truncation attack).
+    const short = (b64: string, n: number) => Buffer.from(b64, "base64").subarray(0, n).toString("base64");
+    expect(() => envelopeDecrypt({ ...encrypted, authTagBase64: short(encrypted.authTagBase64, 4) }, masterKey)).toThrow(/Tag must be exactly 16/);
+    expect(() => envelopeDecrypt({ ...encrypted, wrappedDekAuthTagBase64: short(encrypted.wrappedDekAuthTagBase64, 4) }, masterKey)).toThrow(/Wrapped key tag/);
+    expect(() => envelopeDecrypt({ ...encrypted, ivBase64: short(encrypted.ivBase64, 8) }, masterKey)).toThrow(/IV must be exactly 12/);
+    expect(() => envelopeDecrypt({ ...encrypted, wrappedDekIvBase64: short(encrypted.wrappedDekIvBase64, 8) }, masterKey)).toThrow(/Wrapped key IV/);
   });
 });
 
