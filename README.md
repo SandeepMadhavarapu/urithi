@@ -84,7 +84,7 @@ Details, contracts and sources: [docs/INTEGRATIONS.md](docs/INTEGRATIONS.md).
 - **Database rules enforced by Postgres itself:** the ledger is append-only even for its owner, every payout's
   entries must be one balanced pair at commit, and an integrity view lists anything inconsistent. See
   [docs/DATABASE.md](docs/DATABASE.md) for each guarantee and its test.
-- [Running Urithi anywhere](docs/SELF-HOSTING.md): Docker, plain Node, proxies, rate-limit settings. Nothing depends on Vercel.
+- [Running Urithi anywhere](docs/SELF-HOSTING.md): Docker, plain Node, proxies, rate limits, our own migration runner, background job queue and metrics. Nothing depends on Vercel.
 - **Real Postgres:** `PgPayoutStore` runs on the real migration in CI (`postgres:16` service). It covers the
   store contract, database-level money guards, and races on separate connections: 32 senders and the
   provider is asked once; 32 duplicate status answers and exactly one ledger pair. Run `npm run test:pg`

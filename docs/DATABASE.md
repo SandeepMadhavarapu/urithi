@@ -21,6 +21,8 @@ itself**, so it holds whichever code path writes, and each has a test that fails
 | Amount, phone number, claim and remarks are frozen; receipt, conversation id and provider report are write-once; version +1 exactly; history only grows | same trigger | `tests/pg` round 2 |
 | Tamper-evident audit trail | every payout write and ledger entry is copied to `payout_audit`, each row SHA-256-sealed over the previous one; `payout_audit_verify()` names the first broken row; the audit table is append-only | `tests/pg` round 2 (edits, deletions and off-the-record changes are all detected); fails if the trigger is disabled |
 | Changes made with the safety checks switched off are visible | `payout_integrity` reports "changed outside the audit trail" when a payout differs from its last audited copy | `tests/pg` round 2 |
+| Schema changes are applied exactly once, in order, and never silently edited | our runner `scripts/migrate.mjs`: `schema_migrations` with a SHA-256 per file, advisory lock, one transaction per file | `tests/pg/migrate.test.ts` (two runners at once, edited file, missing file, failing file, baseline) |
+| Background jobs run once, survive crashes, and are never silently dropped | `jobs` / `job_schedules` with `FOR UPDATE SKIP LOCKED`, leases, backoff, kept-as-failed, `NOTIFY urithi_jobs` | `tests/pg/jobs.test.ts`; 14 of 14 planted bugs caught |
 | Tables and functions added later aren't exposed to browser roles | default privileges revoked for `anon`/`authenticated`, and `execute` on new functions revoked from `PUBLIC` | `tests/pg` round 2 creates a table and a function and checks |
 
 Connections (OWASP Database Security Cheat Sheet): verified TLS is required for any database not on the same

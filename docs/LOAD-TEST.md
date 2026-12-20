@@ -49,9 +49,8 @@ anything still open, so no answer is lost. After the fix: 0 server errors in bot
 ## Run it yourself
 
 ```
-# 1. A throwaway Postgres with the migration applied
-psql "$DATABASE_URL" -c "create role anon nologin; create role authenticated nologin;"
-psql "$DATABASE_URL" -f supabase/migrations/20261212000001_payouts.sql
+# 1. A throwaway Postgres with the migrations applied
+node scripts/migrate.mjs up --create-supabase-roles --skip 20261210000001_initial_schema.sql
 
 # 2. Start the production server with placeholder Daraja settings and the database
 #    DARAJA_ENV=sandbox DARAJA_CONSUMER_KEY=... DARAJA_CALLBACK_BASE_URL=https://placeholder.invalid

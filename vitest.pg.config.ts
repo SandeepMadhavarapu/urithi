@@ -9,7 +9,7 @@ export default defineConfig({
     include: ["tests/pg/**/*.test.ts"],
     coverage: {
       provider: "v8",
-      include: ["lib/payouts/pg-store.ts", "lib/security/pg-rate-limit.ts"],
+      include: ["lib/payouts/pg-store.ts", "lib/security/pg-rate-limit.ts", "lib/jobs/queue.ts"],
       thresholds: { lines: 100, functions: 100, branches: 100, statements: 100 },
     },
   },

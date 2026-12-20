@@ -48,6 +48,8 @@ it needs a person, not code.
 | Rewrite history with admin rights | SHA-256 hash chain over every payout write and ledger entry; integrity view flags rows changed with triggers off; chain head anchored hourly outside the database. | `tests/pg` round 2; anchor demo: a full chain rebuild passed `payout_audit_verify()` but failed the anchor check |
 | Money leaves M-PESA without a record here | Daily statement reconciliation flags unknown receipts, missing receipts, amount and status mismatches. | `tests/integrations/statement.test.ts`; script run on 2,000 synthetic payouts |
 | Malicious dependency or CI action | Lockfile installs (`npm ci`), `npm audit` in CI, Dependabot, dependency review on pull requests, every action pinned to a commit SHA, CodeQL. | CI |
+| A schema change edited after it ran, or run twice by two servers | Own migration runner: SHA-256 fingerprint per applied file (refuses to run if one changed or vanished), advisory lock, one transaction per file, stops at the first failure. CI applies and validates every migration with it. | `tests/pg/migrate.test.ts`; 7 of 8 planted bugs caught, the 8th has no effect because Postgres already runs a multi-statement file as one transaction |
+| Two workers run the same background job, or a crashed worker loses one | Own Postgres queue: `FOR UPDATE SKIP LOCKED`, leases, only the claiming worker can finish a job; every task safe to run twice. | `tests/pg/jobs.test.ts` (20 workers, 200 jobs, each run once); 14 of 14 planted bugs caught |
 | Wrong rule shown to a family | Rules file versioned and dated, each rule linked to its Safaricom or UFAA source; AKP answers only from checked entries and says when she doesn't know. | `tests/rules`, `tests/akp` |
 
 ### Repudiation
@@ -74,7 +76,8 @@ it needs a person, not code.
 | Flood the pages from one address | Per-visitor rate limit in the app's own code (GCRA, 300 a minute), 429 with Retry-After; works on any host. | `tests/security/rate-limit.test.ts`, e2e `rate-limit.spec.ts` (mutation-checked), container CI job |
 | Flood or oversize callbacks, or guess the secret path | Shared Postgres rate limit (600 a minute per caller) checked before anything else, fails closed; unknown path returns 404; body size cap; database timeouts (statement 10 s, lock 3 s). | `tests/pg/rate-limit.test.ts` (100 simultaneous hits, exactly 10 allowed), e2e, load test |
 | Spoof the caller address to dodge limits or the IP allowlist | Address read only from the proxy-added right end of X-Forwarded-For (configurable header and hop count); the client-written left end is ignored. | `tests/security/rate-limit.test.ts`, e2e (changing the left part doesn't help) |
-| Site down without anyone knowing | Hourly live check emails the owner. **Owner:** 5-minute uptime monitor. | `uptime.yml` |
+| Site down without anyone knowing | Hourly live check emails the owner; `/api/metrics` (token-protected, Prometheus format) for any monitoring system, with suggested alerts. **Owner:** 5-minute uptime monitor. | `uptime.yml`, `docs/SELF-HOSTING.md` |
+| Scheduled checks stop because an outside cron service is down | Reconciliation, clean-up and audit checks run from our own Postgres job queue inside our server (`URITHI_WORKER=1`); failed jobs are kept and counted (`urithi_jobs_failed`). | `tests/jobs`, `tests/pg/jobs.test.ts`; live run against Postgres |
 | Database lost | **Planned at go-live:** Supabase point-in-time recovery; monthly restore drill. | `scripts/restore-drill.sh` (passes on a good copy, fails on a tampered one) |
 
 ### Elevation of privilege

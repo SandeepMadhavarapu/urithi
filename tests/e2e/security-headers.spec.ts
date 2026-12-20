@@ -56,3 +56,9 @@ test("health check answers for load balancers and reveals nothing", async ({ req
   expect(await res.json()).toEqual({ ok: true, database: "none" });
   expect(res.headers()["cache-control"]).toBe("no-store");
 });
+
+test("metrics stay hidden unless a token is configured", async ({ request }) => {
+  const res = await request.get("/api/metrics", { headers: { Authorization: "Bearer guess" } });
+  expect(res.status()).toBe(404);
+  expect(res.headers()["cache-control"]).toBe("no-store");
+});

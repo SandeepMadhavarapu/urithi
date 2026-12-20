@@ -12,6 +12,9 @@ Vercel, a virtual machine, Kubernetes or a partner's own data centre.
 | Caller address read only from your own proxy's header, counted from the right | `clientIp()` in `lib/security/rate-limit.ts` | Yes |
 | Payout rules, ledger, audit chain, integrity checks | Postgres migrations in `supabase/migrations` | Yes (any Postgres 16) |
 | Health check | `GET /api/health` | Yes |
+| Database migrations: checksummed, one runner at a time, all-or-nothing per file | `scripts/migrate.mjs` | Yes |
+| Background jobs and schedules (payout reconciliation, rate-limit clean-up, audit checks) | Postgres queue (`20261221000001_jobs.sql`) + `lib/jobs/*`, run inside our server | Yes: no outside cron, no Redis |
+| Monitoring numbers (Prometheus format) | `GET /api/metrics` with a token | Yes: any Prometheus-compatible system |
 
 What Vercel adds on top, and what replaces it elsewhere:
 
@@ -86,6 +89,52 @@ caller's address.
 
 ## Database
 
-Apply the migrations in `supabase/migrations` in filename order to any Postgres 16. On Supabase they work as they
-are. On plain Postgres, create the roles `anon`, `authenticated` and `service_role` first (as Supabase does), then
-connect the app with a login role granted `service_role`.
+Use our own migration runner (pattern from Flyway, pgmigrate and postgres-migrations):
+
+```
+DATABASE_URL=... node scripts/migrate.mjs status      # what is applied, pending or skipped
+DATABASE_URL=... node scripts/migrate.mjs up          # apply what is pending
+DATABASE_URL=... node scripts/migrate.mjs validate    # check without changing anything (CI does this)
+```
+
+- One run at a time: a Postgres advisory lock is held for the whole run, so two servers starting together are safe.
+- Each file runs in one transaction together with its history row in `schema_migrations`: applied and recorded, or
+  nothing. It stops at the first failure.
+- Every applied file is fingerprinted (SHA-256). If an applied file is edited or goes missing, the runner refuses to
+  change anything. Fix forward with a new file; there are no "down" migrations.
+- On plain Postgres add `--create-supabase-roles` (creates `anon`, `authenticated`, `service_role` like Supabase does)
+  and `--skip 20261210000001_initial_schema.sql` (that file uses Supabase's sign-in tables). Connect the app with a
+  login role granted `service_role`.
+- A database set up by hand before the runner existed: `up --baseline` records the files as applied without running them.
+
+## Background jobs (no outside cron)
+
+Set `URITHI_WORKER=1` (with `DATABASE_URL`) on at least one server. That server then runs Urithi's job worker from
+our own Postgres queue, built the way Graphile Worker, River and pg-boss work:
+
+| Task | Every | What it does |
+|---|---|---|
+| `payouts.reconcile` | 1 min | Hands over payouts saved but never sent; asks Daraja about any payout whose outcome is unknown. Never resends an uncertain one. Does nothing while payouts are off. |
+| `rate_limits.sweep` | 5 min | Removes finished rate-limit buckets. |
+| `audit.check` | 15 min | Re-verifies the audit hash chain and the payout/ledger rules; logs `{"event":"audit_alert"}` and fails the job on any problem. |
+
+- Workers claim jobs with `FOR UPDATE SKIP LOCKED`, so several servers never take the same job (tested with 20
+  workers racing for 200 jobs). Running the worker on more than one server is safe and gives you a spare.
+- A claimed job has a lease (5 minutes). If the server dies, another worker picks it up when the lease ends.
+- A failing job retries with backoff (2, 4, 8 … seconds, at most an hour); after 10 tries it stays in `jobs` as
+  failed, with its last error, for a person to look at. Nothing is dropped silently.
+- Schedules live in `job_schedules`; however many workers run, each due schedule is queued once.
+- Each job is logged as one JSON line (task, id, attempt, outcome, time), with no personal data.
+
+The hourly copy of the audit chain's head to the `audit-anchors` branch (`.github/workflows/audit-anchor.yml`) stays
+outside our servers on purpose: an anchor only proves something if the database's owner can't rewrite it. Any other
+outside store you control (a partner's server, write-once storage) can take its place with `scripts/audit-anchor.mjs`.
+
+## Monitoring
+
+Set `METRICS_TOKEN` (32+ random characters) and point Prometheus, Grafana Agent or any compatible system at
+`GET /api/metrics` with `Authorization: Bearer <token>`. Without the token setting the route answers 404.
+
+Suggested alerts: `urithi_up` missing, `urithi_database_up == 0`, `urithi_jobs_failed > 0`,
+`urithi_jobs_oldest_ready_seconds > 600` (no worker running), `urithi_audit_chain_intact == 0`,
+`urithi_integrity_problems > 0`. Counts only: no names, phone numbers or amounts per person.

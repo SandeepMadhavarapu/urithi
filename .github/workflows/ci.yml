@@ -52,16 +52,10 @@ jobs:
           node-version: "24"
           cache: "npm"
       - run: npm ci
-      - name: Apply the payouts migrations
+      - name: Apply the migrations with our own runner (checksummed, locked)
         run: |
-          psql "$TEST_DATABASE_URL" -v ON_ERROR_STOP=1 -c "create role anon nologin; create role authenticated nologin; create role service_role nologin;"
-          psql "$TEST_DATABASE_URL" -v ON_ERROR_STOP=1 -f supabase/migrations/20261212000001_payouts.sql
-          psql "$TEST_DATABASE_URL" -v ON_ERROR_STOP=1 -f supabase/migrations/20261213000001_atomic.sql
-          psql "$TEST_DATABASE_URL" -v ON_ERROR_STOP=1 -f supabase/migrations/20261213000002_pseudonymous_ledger.sql
-          psql "$TEST_DATABASE_URL" -v ON_ERROR_STOP=1 -f supabase/migrations/20261218000001_ledger_hardening.sql
-          psql "$TEST_DATABASE_URL" -v ON_ERROR_STOP=1 -f supabase/migrations/20261219000001_payout_integrity.sql
-          psql "$TEST_DATABASE_URL" -v ON_ERROR_STOP=1 -f supabase/migrations/20261219000002_audit_anchor.sql
-          psql "$TEST_DATABASE_URL" -v ON_ERROR_STOP=1 -f supabase/migrations/20261220000001_rate_limits.sql
+          DATABASE_URL="$TEST_DATABASE_URL" node scripts/migrate.mjs up --create-supabase-roles --skip 20261210000001_initial_schema.sql
+          DATABASE_URL="$TEST_DATABASE_URL" node scripts/migrate.mjs validate --skip 20261210000001_initial_schema.sql
       - name: Postgres store tests + 100% coverage
         run: npm run test:pg
 
