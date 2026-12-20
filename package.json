@@ -4,6 +4,7 @@
   "private": true,
   "description": "Urithi — Independent M-PESA Succession Claim Navigator Prototype (Kenya)",
   "scripts": {
+    "prebuild": "node scripts/patch-next.mjs",
     "dev": "next dev",
     "build": "next build",
     "start": "next start",

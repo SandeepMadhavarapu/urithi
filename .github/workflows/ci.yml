@@ -98,6 +98,8 @@ jobs:
           done
           curl -sI localhost:3000/ | grep -qi "content-security-policy: .*nonce-"
           test "$(curl -s -o /dev/null -w "%{http_code}" -X POST localhost:3000/start)" = 405
+          # The Next.js router-header patch is inside the image too
+          test "$(curl -s -o /dev/null -w "%{http_code}" -H "RSC: 1" -H "Next-Router-State-Tree: garbage" localhost:3000/)" = 200
           codes=$(for i in $(seq 1 320); do curl -s -o /dev/null -w "%{http_code}\n" -H "x-forwarded-for: 203.0.113.5" localhost:3000/terms; done | sort | uniq -c)
           echo "$codes"
           echo "$codes" | grep -q " 429"
