@@ -1,4 +1,6 @@
-![Urithi system flow](https://raw.githubusercontent.com/SandeepMadhavarapu/SandeepMadhavarapu/main/field/system2.gif)
+[![Make missing dates explicit · animated illustration](https://raw.githubusercontent.com/SandeepMadhavarapu/SandeepMadhavarapu/main/covers/3.gif)](engineering/decisions/01.md)
+
+[**Engineering challenge**](engineering/decisions/01.md) · [View data](engineering/results.csv) · [Inspect code](https://github.com/SandeepMadhavarapu/urithi/blob/c0d5ae10bc9c8cd69b0eec04fa049703a34df28b/lib/rules/engine.ts#L215-L242) · [Run checks](engineering/decisions/01.md#reproduce)
 
 [**Live demo**](https://urithi-ke.vercel.app/) · [Inspect architecture](https://sandeepmadhavarapu.github.io/SandeepMadhavarapu/os/#engineer/2) · [Reproduce results](https://sandeepmadhavarapu.github.io/SandeepMadhavarapu/os/#engineer/2/run) · [Try an edge case](https://sandeepmadhavarapu.github.io/SandeepMadhavarapu/os/#play/2)
 

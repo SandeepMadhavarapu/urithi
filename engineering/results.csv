@@ -1,0 +1,3 @@
+postgres_load_test,requests,copies_per_payout,HTTP_200
+status_callbacks,10000,5,10000
+forged_inputs,5000,,
