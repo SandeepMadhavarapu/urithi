@@ -1,4 +1,6 @@
-Live site: https://urithi-ke.vercel.app
+![Urithi project overview](docs/project-banner.svg)
+
+[Try the prototype](https://urithi-ke.vercel.app/) · [Engineering guide](ENGINEERING.md) · [Contribute](CONTRIBUTING.md) · [Security](SECURITY.md)
 
 # Urithi — claim a loved one's M-PESA money
 
