@@ -1,4 +1,17 @@
-![Urithi project overview](docs/project-banner.svg)
+![Urithi system flow](https://raw.githubusercontent.com/SandeepMadhavarapu/SandeepMadhavarapu/main/field/system2.gif)
+
+<details>
+<summary>Engineering X-ray · Architecture, trade-offs and tests</summary>
+
+A family needs to know what to bring before visiting an office. I built a six-question flow in English and Kiswahili that prepares a checklist and letters locally.
+
+**Design decision** — Balance bands avoid asking for exact amounts. In the simulated online flow a seven-day objection window cannot prove affirmative consent. No money moves.
+
+**Evidence** — The README records 62 unit tests and 100% line and branch coverage for the rules engine. This scope excludes external payment and identity systems. [Test scope](README.md#test-it)
+
+**Try it** — Try a contested case in the simulation. Check the referral path and run the coverage report with `npm run test:coverage`. [Setup and test commands](ENGINEERING.md#reproduce-a-check) · [Static system diagram](docs/project-banner.svg)
+
+</details>
 
 [Try the prototype](https://urithi-ke.vercel.app/) · [Engineering guide](ENGINEERING.md) · [Contribute](CONTRIBUTING.md) · [Security](SECURITY.md)
 
