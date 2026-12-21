@@ -11,6 +11,8 @@ flowchart LR
  A["Six questions"] --> B["Balance rules"] --> C["Visit pack"]
 ```
 
+Urithi Verify simulates a seven-day family objection window and two-person approval. A relative can object through a link. The absence of an objection does not establish affirmative consent from every family member. All checks are simulated and no money moves.
+
 ## Evidence and scope
 
 The guided flow produces a checklist and letters locally. The proposed online claim is a simulation. This is a project snapshot. Use the repository’s Actions history for recent automated checks.
