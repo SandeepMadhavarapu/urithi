@@ -88,7 +88,7 @@ jobs:
       - name: Run locked down and check it serves families
         run: |
           set -euo pipefail
-          docker run -d --name urithi -p 3000:3000 --read-only --tmpfs /tmp --tmpfs /app/.next/cache:uid=1000,gid=1000 \
+          docker run -d --name urithi -p 127.0.0.1:3000:3000 --read-only --tmpfs /tmp --tmpfs /app/.next/cache:uid=1000,gid=1000 \
             --cap-drop ALL --security-opt no-new-privileges urithi:ci
           for i in $(seq 1 30); do curl -sf localhost:3000/api/health >/dev/null && break; sleep 2; done
           curl -sf localhost:3000/api/health | grep -q '"ok":true'
@@ -100,9 +100,12 @@ jobs:
           test "$(curl -s -o /dev/null -w "%{http_code}" -X POST localhost:3000/start)" = 405
           # The Next.js router-header patch is inside the image too
           test "$(curl -s -o /dev/null -w "%{http_code}" -H "RSC: 1" -H "Next-Router-State-Tree: garbage" localhost:3000/)" = 200
-          codes=$(for i in $(seq 1 320); do curl -s -o /dev/null -w "%{http_code}\n" -H "x-forwarded-for: 203.0.113.5" localhost:3000/terms; done | sort | uniq -c)
+          # GCRA refills five slots per second. Leave room for slow CI hosts.
+          codes=$(for i in $(seq 1 450); do curl -s -o /dev/null -w "%{http_code}\n" -H "x-forwarded-for: 203.0.113.5" localhost:3000/terms; done | sort | uniq -c)
           echo "$codes"
+          echo "$codes" | grep -q " 200"
           echo "$codes" | grep -q " 429"
+          if echo "$codes" | grep -Ev " (200|429)$"; then exit 1; fi
       - name: Container logs
         if: always()
         run: docker logs urithi 2>&1 | tail -40
