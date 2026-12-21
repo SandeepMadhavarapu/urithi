@@ -19,11 +19,16 @@ The guided flow produces a checklist and letters locally. The proposed online cl
 
 ## Reproduce a check
 
-Start in the repository root after completing the README setup. Run npm install first. For a local coverage report use `npm run test:coverage`.
+[Configure a Codespace](https://codespaces.new/SandeepMadhavarapu/urithi) · [Clean runner logs](https://github.com/SandeepMadhavarapu/SandeepMadhavarapu/actions/workflows/reproduce.yml)
+
+From the repository root, use Node 24 and a Bash shell. Codespaces runs the installation line during setup. Check your account quota before starting a workspace.
 
 ```sh
+npm ci
 npm test
 ```
+
+Tests use simulated cases. Live financial systems are outside this check.
 
 Use fictional families. Check adjacent balance tiers, both languages and the printed checklist. Keep concept screens distinct from live integrations.
 
