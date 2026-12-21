@@ -1,5 +1,7 @@
 ![Urithi system flow](https://raw.githubusercontent.com/SandeepMadhavarapu/SandeepMadhavarapu/main/field/system2.gif)
 
+[**Live demo**](https://urithi-ke.vercel.app/) · [Inspect architecture](https://sandeepmadhavarapu.github.io/SandeepMadhavarapu/os/#engineer/2) · [Reproduce results](https://sandeepmadhavarapu.github.io/SandeepMadhavarapu/os/#engineer/2/run) · [Try an edge case](https://sandeepmadhavarapu.github.io/SandeepMadhavarapu/os/#play/2)
+
 <details>
 <summary>Engineering X-ray · Architecture, trade-offs and tests</summary>
 
